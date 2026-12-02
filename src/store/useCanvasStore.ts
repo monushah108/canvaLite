@@ -1,0 +1,591 @@
+import { create } from 'zustand';
+import type {
+  CanvasConfig,
+  CanvasState,
+  DraftDocument,
+  FilterPreset,
+  HistorySnapshot,
+  ImageAdjustments,
+  ImageLayer,
+  Layer,
+  ShapeLayer,
+  ShapeType,
+  TextLayer,
+} from '@/types/canvas';
+
+const MAX_HISTORY = 40;
+
+const DEFAULT_ADJUSTMENTS: ImageAdjustments = {
+  brightness: 0,
+  contrast: 1,
+  saturation: 1,
+  blur: 0,
+};
+
+function createId(prefix: string): string {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function cloneSnapshot(state: CanvasState): HistorySnapshot {
+  return {
+    layers: state.layers.map((layer) =>
+      layer.type === 'image'
+        ? { ...layer, adjustments: { ...layer.adjustments } }
+        : { ...layer }
+    ),
+    canvasConfig: { ...state.canvasConfig },
+    selectedLayerId: state.selectedLayerId,
+  };
+}
+
+function normalizeZIndices(layers: Layer[]): Layer[] {
+  const sorted = [...layers].sort((a, b) => a.zIndex - b.zIndex);
+  return sorted.map((layer, index) => ({ ...layer, zIndex: index }));
+}
+
+function pushHistory(state: CanvasState): HistorySnapshot[] {
+  const nextPast = [...state.past, cloneSnapshot(state)];
+  if (nextPast.length > MAX_HISTORY) {
+    return nextPast.slice(nextPast.length - MAX_HISTORY);
+  }
+  return nextPast;
+}
+
+interface AddImageParams {
+  uri: string;
+  naturalWidth: number;
+  naturalHeight: number;
+  name?: string;
+}
+
+interface AddTextParams {
+  text?: string;
+}
+
+interface AddShapeParams {
+  shapeType: ShapeType;
+  fillColor?: string;
+}
+
+export interface CanvasActions {
+  initNewCanvas: (config: CanvasConfig, title?: string, initialImage?: AddImageParams) => void;
+  loadDraft: (draft: DraftDocument) => void;
+  setDraftMeta: (draftId: string, title: string) => void;
+
+  selectLayer: (id: string | null) => void;
+  addImageLayer: (params: AddImageParams) => string;
+  addTextLayer: (params?: AddTextParams) => string;
+  addShapeLayer: (params: AddShapeParams) => string;
+
+  /** Updates a layer without pushing history (for continuous sliders, paired with commitHistorySnapshot) */
+  updateLayerTransient: (id: string, patch: Partial<Layer>) => void;
+  /** Commits a snapshot before or after continuous edits */
+  pushSnapshot: () => void;
+  /** Updates a layer and records an undo snapshot */
+  updateLayer: (id: string, patch: Partial<Layer>) => void;
+  updateImageAdjustments: (
+    id: string,
+    patch: Partial<ImageAdjustments>,
+    recordHistory?: boolean
+  ) => void;
+  setImageFilter: (id: string, filter: FilterPreset) => void;
+  replaceImageSource: (id: string, uri: string, naturalWidth: number, naturalHeight: number) => void;
+
+  commitLayerTransform: (
+    id: string,
+    transform: { x: number; y: number; scale: number; rotation: number }
+  ) => void;
+
+  duplicateLayer: (id: string) => string | null;
+  deleteLayer: (id: string) => void;
+  toggleLayerVisibility: (id: string) => void;
+  toggleLayerLock: (id: string) => void;
+  bringForward: (id: string) => void;
+  sendBackward: (id: string) => void;
+
+  setBackgroundColor: (color: string) => void;
+  undo: () => void;
+  redo: () => void;
+}
+
+export type CanvasStore = CanvasState & CanvasActions;
+
+export const useCanvasStore = create<CanvasStore>((set, get) => ({
+  draftId: null,
+  draftTitle: 'Untitled Design',
+  layers: [],
+  selectedLayerId: null,
+  canvasConfig: {
+    width: 1080,
+    height: 1080,
+    backgroundColor: '#FFFFFF',
+  },
+  past: [],
+  future: [],
+
+  initNewCanvas: (config, title = 'Untitled Design', initialImage) => {
+    const draftId = createId('draft');
+    const layers: Layer[] = [];
+    let selectedLayerId: string | null = null;
+
+    if (initialImage) {
+      const ratio = initialImage.naturalWidth / Math.max(1, initialImage.naturalHeight);
+      let fitWidth = config.width;
+      let fitHeight = fitWidth / ratio;
+      if (fitHeight > config.height) {
+        fitHeight = config.height;
+        fitWidth = fitHeight * ratio;
+      }
+
+      const imgLayer: ImageLayer = {
+        id: createId('img'),
+        type: 'image',
+        name: initialImage.name ?? 'Photo',
+        uri: initialImage.uri,
+        naturalWidth: initialImage.naturalWidth,
+        naturalHeight: initialImage.naturalHeight,
+        x: config.width / 2,
+        y: config.height / 2,
+        width: fitWidth,
+        height: fitHeight,
+        scale: 1,
+        rotation: 0,
+        opacity: 1,
+        visible: true,
+        locked: false,
+        zIndex: 0,
+        filter: 'original',
+        adjustments: { ...DEFAULT_ADJUSTMENTS },
+      };
+      layers.push(imgLayer);
+      selectedLayerId = imgLayer.id;
+    }
+
+    set({
+      draftId,
+      draftTitle: title,
+      canvasConfig: { ...config },
+      layers,
+      selectedLayerId,
+      past: [],
+      future: [],
+    });
+  },
+
+  loadDraft: (draft) => {
+    set({
+      draftId: draft.id,
+      draftTitle: draft.title,
+      canvasConfig: { ...draft.canvasConfig },
+      layers: normalizeZIndices(draft.layers),
+      selectedLayerId: null,
+      past: [],
+      future: [],
+    });
+  },
+
+  setDraftMeta: (draftId, title) => {
+    set({ draftId, draftTitle: title });
+  },
+
+  selectLayer: (id) => {
+    const target = id ? get().layers.find((l) => l.id === id) : null;
+    if (target && target.locked) {
+      return;
+    }
+    set({ selectedLayerId: id });
+  },
+
+  addImageLayer: ({ uri, naturalWidth, naturalHeight, name }) => {
+    const state = get();
+    const { width: cw, height: ch } = state.canvasConfig;
+    const ratio = naturalWidth / Math.max(1, naturalHeight);
+    const maxW = cw * 0.72;
+    const maxH = ch * 0.72;
+
+    let layerW = maxW;
+    let layerH = layerW / ratio;
+    if (layerH > maxH) {
+      layerH = maxH;
+      layerW = layerH * ratio;
+    }
+
+    const id = createId('img');
+    const newLayer: ImageLayer = {
+      id,
+      type: 'image',
+      name: name ?? `Photo ${state.layers.filter((l) => l.type === 'image').length + 1}`,
+      uri,
+      naturalWidth,
+      naturalHeight,
+      x: cw / 2,
+      y: ch / 2,
+      width: Math.round(layerW),
+      height: Math.round(layerH),
+      scale: 1,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      zIndex: state.layers.length,
+      filter: 'original',
+      adjustments: { ...DEFAULT_ADJUSTMENTS },
+    };
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: normalizeZIndices([...state.layers, newLayer]),
+      selectedLayerId: id,
+    });
+    return id;
+  },
+
+  addTextLayer: (params) => {
+    const state = get();
+    const { width: cw, height: ch } = state.canvasConfig;
+    const baseSize = Math.round(Math.min(cw, ch) * 0.075);
+    const boxWidth = Math.round(cw * 0.72);
+    const boxHeight = Math.round(baseSize * 2.4);
+
+    const id = createId('txt');
+    const newLayer: TextLayer = {
+      id,
+      type: 'text',
+      name: `Text ${state.layers.filter((l) => l.type === 'text').length + 1}`,
+      text: params?.text ?? 'Double tap to edit',
+      fontSize: Math.max(28, baseSize),
+      fontFamily: 'System',
+      color: state.canvasConfig.backgroundColor === '#111827' ? '#FFFFFF' : '#111827',
+      textAlign: 'center',
+      bold: false,
+      italic: false,
+      x: cw / 2,
+      y: ch / 2,
+      width: boxWidth,
+      height: boxHeight,
+      scale: 1,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      zIndex: state.layers.length,
+    };
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: normalizeZIndices([...state.layers, newLayer]),
+      selectedLayerId: id,
+    });
+    return id;
+  },
+
+  addShapeLayer: ({ shapeType, fillColor = '#111827' }) => {
+    const state = get();
+    const { width: cw, height: ch } = state.canvasConfig;
+    const size = Math.round(Math.min(cw, ch) * 0.34);
+    const width = shapeType === 'pill' ? Math.round(size * 1.5) : size;
+    const height = shapeType === 'pill' ? Math.round(size * 0.55) : size;
+
+    const id = createId('shp');
+    const newLayer: ShapeLayer = {
+      id,
+      type: 'shape',
+      name: shapeType.charAt(0).toUpperCase() + shapeType.slice(1),
+      shapeType,
+      fillColor,
+      strokeColor: '#111827',
+      strokeWidth: 0,
+      cornerRadius: shapeType === 'roundedRect' ? Math.round(size * 0.16) : 0,
+      x: cw / 2,
+      y: ch / 2,
+      width,
+      height,
+      scale: 1,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      zIndex: state.layers.length,
+    };
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: normalizeZIndices([...state.layers, newLayer]),
+      selectedLayerId: id,
+    });
+    return id;
+  },
+
+  pushSnapshot: () => {
+    const state = get();
+    set({
+      past: pushHistory(state),
+      future: [],
+    });
+  },
+
+  updateLayerTransient: (id, patch) => {
+    set((state) => ({
+      layers: state.layers.map((layer) =>
+        layer.id === id ? ({ ...layer, ...patch } as Layer) : layer
+      ),
+    }));
+  },
+
+  updateLayer: (id, patch) => {
+    const state = get();
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: state.layers.map((layer) =>
+        layer.id === id ? ({ ...layer, ...patch } as Layer) : layer
+      ),
+    });
+  },
+
+  updateImageAdjustments: (id, patch, recordHistory = false) => {
+    const state = get();
+    const updater = (layer: Layer): Layer => {
+      if (layer.id !== id || layer.type !== 'image') return layer;
+      return {
+        ...layer,
+        adjustments: {
+          ...layer.adjustments,
+          ...patch,
+        },
+      };
+    };
+
+    if (recordHistory) {
+      set({
+        past: pushHistory(state),
+        future: [],
+        layers: state.layers.map(updater),
+      });
+    } else {
+      set({
+        layers: state.layers.map(updater),
+      });
+    }
+  },
+
+  setImageFilter: (id, filter) => {
+    const state = get();
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: state.layers.map((layer) =>
+        layer.id === id && layer.type === 'image' ? { ...layer, filter } : layer
+      ),
+    });
+  },
+
+  replaceImageSource: (id, uri, naturalWidth, naturalHeight) => {
+    const state = get();
+    const target = state.layers.find((l) => l.id === id);
+    if (!target || target.type !== 'image') return;
+
+    const ratio = naturalWidth / Math.max(1, naturalHeight);
+    const nextHeight = Math.round(target.width / ratio);
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: state.layers.map((layer) =>
+        layer.id === id && layer.type === 'image'
+          ? {
+              ...layer,
+              uri,
+              naturalWidth,
+              naturalHeight,
+              height: Math.max(40, nextHeight),
+            }
+          : layer
+      ),
+    });
+  },
+
+  commitLayerTransform: (id, transform) => {
+    const state = get();
+    const target = state.layers.find((l) => l.id === id);
+    if (!target) return;
+
+    const unchanged =
+      Math.abs(target.x - transform.x) < 0.01 &&
+      Math.abs(target.y - transform.y) < 0.01 &&
+      Math.abs(target.scale - transform.scale) < 0.001 &&
+      Math.abs(target.rotation - transform.rotation) < 0.001;
+
+    if (unchanged) return;
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: state.layers.map((layer) =>
+        layer.id === id ? { ...layer, ...transform } : layer
+      ),
+    });
+  },
+
+  duplicateLayer: (id) => {
+    const state = get();
+    const source = state.layers.find((l) => l.id === id);
+    if (!source) return null;
+
+    const newId = createId(source.type);
+    const offset = Math.round(Math.min(state.canvasConfig.width, state.canvasConfig.height) * 0.04);
+
+    const copy: Layer =
+      source.type === 'image'
+        ? {
+            ...source,
+            id: newId,
+            name: `${source.name} Copy`,
+            x: source.x + offset,
+            y: source.y + offset,
+            zIndex: state.layers.length,
+            locked: false,
+            adjustments: { ...source.adjustments },
+          }
+        : {
+            ...source,
+            id: newId,
+            name: `${source.name} Copy`,
+            x: source.x + offset,
+            y: source.y + offset,
+            zIndex: state.layers.length,
+            locked: false,
+          };
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: normalizeZIndices([...state.layers, copy]),
+      selectedLayerId: newId,
+    });
+    return newId;
+  },
+
+  deleteLayer: (id) => {
+    const state = get();
+    const remaining = state.layers.filter((l) => l.id !== id);
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: normalizeZIndices(remaining),
+      selectedLayerId: state.selectedLayerId === id ? null : state.selectedLayerId,
+    });
+  },
+
+  toggleLayerVisibility: (id) => {
+    const state = get();
+    const target = state.layers.find((l) => l.id === id);
+    if (!target) return;
+    const nextVisible = !target.visible;
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: state.layers.map((l) => (l.id === id ? { ...l, visible: nextVisible } : l)),
+      selectedLayerId: !nextVisible && state.selectedLayerId === id ? null : state.selectedLayerId,
+    });
+  },
+
+  toggleLayerLock: (id) => {
+    const state = get();
+    const target = state.layers.find((l) => l.id === id);
+    if (!target) return;
+    const nextLocked = !target.locked;
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: state.layers.map((l) => (l.id === id ? { ...l, locked: nextLocked } : l)),
+      selectedLayerId: nextLocked && state.selectedLayerId === id ? null : state.selectedLayerId,
+    });
+  },
+
+  bringForward: (id) => {
+    const state = get();
+    const sorted = normalizeZIndices(state.layers);
+    const idx = sorted.findIndex((l) => l.id === id);
+    if (idx < 0 || idx === sorted.length - 1) return;
+
+    const swapped = [...sorted];
+    const current = swapped[idx];
+    const above = swapped[idx + 1];
+    swapped[idx] = { ...above, zIndex: idx };
+    swapped[idx + 1] = { ...current, zIndex: idx + 1 };
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: swapped,
+    });
+  },
+
+  sendBackward: (id) => {
+    const state = get();
+    const sorted = normalizeZIndices(state.layers);
+    const idx = sorted.findIndex((l) => l.id === id);
+    if (idx <= 0) return;
+
+    const swapped = [...sorted];
+    const current = swapped[idx];
+    const below = swapped[idx - 1];
+    swapped[idx - 1] = { ...current, zIndex: idx - 1 };
+    swapped[idx] = { ...below, zIndex: idx };
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: swapped,
+    });
+  },
+
+  setBackgroundColor: (color) => {
+    const state = get();
+    if (state.canvasConfig.backgroundColor === color) return;
+    set({
+      past: pushHistory(state),
+      future: [],
+      canvasConfig: {
+        ...state.canvasConfig,
+        backgroundColor: color,
+      },
+    });
+  },
+
+  undo: () => {
+    const state = get();
+    if (state.past.length === 0) return;
+    const previous = state.past[state.past.length - 1];
+    const nextPast = state.past.slice(0, state.past.length - 1);
+    const currentSnapshot = cloneSnapshot(state);
+
+    set({
+      layers: previous.layers,
+      canvasConfig: previous.canvasConfig,
+      selectedLayerId: previous.selectedLayerId,
+      past: nextPast,
+      future: [currentSnapshot, ...state.future].slice(0, MAX_HISTORY),
+    });
+  },
+
+  redo: () => {
+    const state = get();
+    if (state.future.length === 0) return;
+    const next = state.future[0];
+    const nextFuture = state.future.slice(1);
+    const currentSnapshot = cloneSnapshot(state);
+
+    set({
+      layers: next.layers,
+      canvasConfig: next.canvasConfig,
+      selectedLayerId: next.selectedLayerId,
+      past: [...state.past, currentSnapshot].slice(-MAX_HISTORY),
+      future: nextFuture,
+    });
+  },
+}));
