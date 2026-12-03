@@ -1,8 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
 import type { DraftDocument, DraftSummary } from '@/types/canvas';
 
 const DRAFTS_INDEX_KEY = '@canvas_studio_drafts_v1';
+const WEB_DRAFT_DOC_PREFIX = '@canvas_studio_draft_doc_v1_';
 const DRAFTS_FOLDER_NAME = 'canvas-drafts';
 const ASSETS_FOLDER_NAME = 'canvas-assets';
 
@@ -24,9 +26,13 @@ function getAssetsDirectory(): Directory {
 
 /**
  * Copies a temporary/picked image into the app's persistent document directory
- * so saved drafts continue working even if OS cache files are purged.
+ * on native so saved drafts continue working even if OS cache files are purged.
  */
 export async function persistAssetUri(sourceUri: string): Promise<string> {
+  if (Platform.OS === 'web') {
+    return sourceUri;
+  }
+
   try {
     const assetsDir = getAssetsDirectory();
     if (sourceUri.startsWith(assetsDir.uri)) {
@@ -59,6 +65,11 @@ export async function listDraftSummaries(): Promise<DraftSummary[]> {
 
 export async function loadDraftDocument(draftId: string): Promise<DraftDocument | null> {
   try {
+    if (Platform.OS === 'web') {
+      const raw = await AsyncStorage.getItem(`${WEB_DRAFT_DOC_PREFIX}${draftId}`);
+      return raw ? (JSON.parse(raw) as DraftDocument) : null;
+    }
+
     const draftsDir = getDraftsDirectory();
     const docFile = new File(draftsDir, `${draftId}.json`);
     if (!docFile.exists) {
@@ -75,9 +86,51 @@ export async function saveDraftDocument(
   doc: DraftDocument,
   thumbnailBase64?: string | null
 ): Promise<DraftSummary> {
-  const draftsDir = getDraftsDirectory();
   let thumbnailUri = doc.thumbnailUri;
 
+  if (Platform.OS === 'web') {
+    if (thumbnailBase64) {
+      thumbnailUri = `data:image/png;base64,${thumbnailBase64}`;
+    }
+    const persistedDoc: DraftDocument = {
+      ...doc,
+      thumbnailUri,
+      updatedAt: Date.now(),
+    };
+
+    try {
+      await AsyncStorage.setItem(
+        `${WEB_DRAFT_DOC_PREFIX}${doc.id}`,
+        JSON.stringify(persistedDoc)
+      );
+    } catch {
+      // If web localStorage quota is tight with embedded thumbnail, retry without thumbnail
+      await AsyncStorage.setItem(
+        `${WEB_DRAFT_DOC_PREFIX}${doc.id}`,
+        JSON.stringify({ ...persistedDoc, thumbnailUri: null })
+      );
+      thumbnailUri = null;
+    }
+
+    const summary: DraftSummary = {
+      id: persistedDoc.id,
+      title: persistedDoc.title,
+      width: persistedDoc.canvasConfig.width,
+      height: persistedDoc.canvasConfig.height,
+      backgroundColor: persistedDoc.canvasConfig.backgroundColor,
+      layerCount: persistedDoc.layers.length,
+      thumbnailUri,
+      updatedAt: persistedDoc.updatedAt,
+    };
+
+    const existing = await listDraftSummaries();
+    const filtered = existing.filter((item) => item.id !== summary.id);
+    const next = [summary, ...filtered].slice(0, 30);
+    await AsyncStorage.setItem(DRAFTS_INDEX_KEY, JSON.stringify(next));
+    return summary;
+  }
+
+  const draftsDir = getDraftsDirectory();
   if (thumbnailBase64) {
     const thumbFile = new File(draftsDir, `${doc.id}-thumb.png`);
     if (thumbFile.exists) {
@@ -118,14 +171,18 @@ export async function saveDraftDocument(
 
 export async function deleteDraftDocument(draftId: string): Promise<void> {
   try {
-    const draftsDir = getDraftsDirectory();
-    const docFile = new File(draftsDir, `${draftId}.json`);
-    if (docFile.exists) {
-      docFile.delete();
-    }
-    const thumbFile = new File(draftsDir, `${draftId}-thumb.png`);
-    if (thumbFile.exists) {
-      thumbFile.delete();
+    if (Platform.OS === 'web') {
+      await AsyncStorage.removeItem(`${WEB_DRAFT_DOC_PREFIX}${draftId}`);
+    } else {
+      const draftsDir = getDraftsDirectory();
+      const docFile = new File(draftsDir, `${draftId}.json`);
+      if (docFile.exists) {
+        docFile.delete();
+      }
+      const thumbFile = new File(draftsDir, `${draftId}-thumb.png`);
+      if (thumbFile.exists) {
+        thumbFile.delete();
+      }
     }
 
     const existing = await listDraftSummaries();

@@ -4,6 +4,7 @@ import {
   Alert,
   Image,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -78,6 +79,29 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     setStatusMessage(null);
 
     try {
+      if (Platform.OS === 'web') {
+        const skImage = await stageRef.current?.exportAtResolution(multiplier);
+        if (!skImage) {
+          Alert.alert('Export failed', 'Could not capture canvas snapshot.');
+          setIsExporting(false);
+          return;
+        }
+        const skiaFormat = format === 'png' ? ImageFormat.PNG : ImageFormat.JPEG;
+        const quality = format === 'png' ? 100 : 92;
+        const base64 = skImage.encodeToBase64(skiaFormat, quality);
+        const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+        const ext = format === 'png' ? 'png' : 'jpg';
+        const link = globalThis.document?.createElement('a');
+        if (link) {
+          link.href = `data:${mime};base64,${base64}`;
+          link.download = `canvas_export_${Date.now()}.${ext}`;
+          link.click();
+          setStatusMessage('Download started.');
+        }
+        setIsExporting(false);
+        return;
+      }
+
       const permission = await MediaLibrary.requestPermissionsAsync(true);
       if (!permission.granted) {
         Alert.alert(
