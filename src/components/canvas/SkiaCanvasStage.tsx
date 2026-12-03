@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import {
   Blur,
   Canvas,
@@ -12,6 +12,7 @@ import {
   Rect,
   RoundedRect,
   Skia,
+  Text as SkiaText,
   TextAlign,
   FontSlant,
   FontWeight,
@@ -167,7 +168,15 @@ interface TextNodeProps {
 }
 
 const TextNode: React.FC<TextNodeProps> = ({ layer }) => {
+  const isWeb = Platform.OS === 'web';
+
+  const webFont = useMemo(() => {
+    if (!isWeb) return null;
+    return Skia.Font(undefined, layer.fontSize);
+  }, [isWeb, layer.fontSize]);
+
   const paragraph = useMemo(() => {
+    if (isWeb) return null;
     const alignMap: Record<TextLayer['textAlign'], TextAlign> = {
       left: TextAlign.Left,
       center: TextAlign.Center,
@@ -195,6 +204,7 @@ const TextNode: React.FC<TextNodeProps> = ({ layer }) => {
     built.layout(layer.width);
     return built;
   }, [
+    isWeb,
     layer.text,
     layer.textAlign,
     layer.color,
@@ -205,6 +215,37 @@ const TextNode: React.FC<TextNodeProps> = ({ layer }) => {
     layer.width,
   ]);
 
+  if (isWeb && webFont) {
+    const lines = (layer.text.length > 0 ? layer.text : ' ').split('\n');
+    const lineHeight = layer.fontSize * 1.25;
+    const totalHeight = lines.length * lineHeight;
+    return (
+      <>
+        {lines.map((line, index) => {
+          const textWidth = webFont.measureText(line).width;
+          let xPos = -textWidth / 2;
+          if (layer.textAlign === 'left') {
+            xPos = -layer.width / 2;
+          } else if (layer.textAlign === 'right') {
+            xPos = layer.width / 2 - textWidth;
+          }
+          const yPos = -totalHeight / 2 + (index + 0.82) * lineHeight;
+          return (
+            <SkiaText
+              key={`${index}-${line}`}
+              x={xPos}
+              y={yPos}
+              text={line}
+              font={webFont}
+              color={layer.color}
+            />
+          );
+        })}
+      </>
+    );
+  }
+
+  if (!paragraph) return null;
   const paraHeight = paragraph.getHeight();
 
   return (
