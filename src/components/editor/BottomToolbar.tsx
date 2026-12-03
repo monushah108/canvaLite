@@ -10,20 +10,29 @@ import { Feather } from '@expo/vector-icons';
 import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  BACKGROUND_GRADIENTS,
+  BACKGROUND_PATTERNS,
   BACKGROUND_SWATCHES,
   COLOR_PALETTE,
   FILTER_OPTIONS,
   FONT_OPTIONS,
   SHAPE_OPTIONS,
+  STICKER_CATALOG,
   THEME,
 } from '@/constants/theme';
 import type {
+  BackgroundGradient,
+  BackgroundPattern,
+  CanvasConfig,
   FilterPreset,
   ImageAdjustments,
   ImageLayer,
   Layer,
   ShapeLayer,
   ShapeType,
+  StickerId,
+  StickerLayer,
+  StickerVariant,
   TextAlignOption,
   TextLayer,
 } from '@/types/canvas';
@@ -31,6 +40,7 @@ import type {
 type ActivePanel =
   | null
   | 'shapes'
+  | 'stickers'
   | 'background'
   | 'text-font'
   | 'text-size'
@@ -42,16 +52,24 @@ type ActivePanel =
   | 'img-opacity'
   | 'shape-fill'
   | 'shape-stroke'
-  | 'shape-opacity';
+  | 'shape-opacity'
+  | 'sticker-color'
+  | 'sticker-style'
+  | 'sticker-opacity';
+
+type BackgroundTab = 'solids' | 'gradients' | 'patterns';
 
 interface BottomToolbarProps {
   selectedLayer: Layer | null;
-  backgroundColor: string;
+  canvasConfig: CanvasConfig;
   onAddPhoto: () => void;
   onAddText: () => void;
   onAddShape: (shapeType: ShapeType) => void;
+  onAddSticker: (stickerId: StickerId) => void;
   onSelectTopImageOrAlert: () => void;
   onChangeBackground: (color: string) => void;
+  onChangeBackgroundGradient: (gradient: BackgroundGradient | null) => void;
+  onChangeBackgroundPattern: (pattern: BackgroundPattern) => void;
   onOpenLayers: () => void;
   onOpenTextEdit: (layer: TextLayer) => void;
   onOpenCropRotate: (layer: ImageLayer) => void;
@@ -117,12 +135,15 @@ const ToolButton: React.FC<ToolButtonProps> = ({
 
 export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   selectedLayer,
-  backgroundColor,
+  canvasConfig,
   onAddPhoto,
   onAddText,
   onAddShape,
+  onAddSticker,
   onSelectTopImageOrAlert,
   onChangeBackground,
+  onChangeBackgroundGradient,
+  onChangeBackgroundPattern,
   onOpenLayers,
   onOpenTextEdit,
   onOpenCropRotate,
@@ -141,6 +162,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     layerKey,
     panel: null,
   });
+  const [bgTab, setBgTab] = useState<BackgroundTab>('solids');
 
   const panel: ActivePanel = panelState.layerKey === layerKey ? panelState.panel : null;
 
@@ -189,35 +211,176 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       );
     }
 
-    if (panel === 'background') {
+    if (panel === 'stickers') {
+      const badges = STICKER_CATALOG.filter((s) => s.kind === 'badge');
+      const icons = STICKER_CATALOG.filter((s) => s.kind === 'icon');
       return (
         <View style={styles.subPanel}>
           <View style={styles.subHeader}>
-            <Text style={styles.subTitle}>Canvas Background</Text>
+            <Text style={styles.subTitle}>Instagram Stickers & Badges</Text>
             <Pressable onPress={() => setPanel(null)} hitSlop={8}>
               <Feather name="x" size={16} color={THEME.textMuted} />
             </Pressable>
           </View>
+          <Text style={styles.subGroupLabel}>Social Badges</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.swatchRow}
+            contentContainerStyle={[styles.horizontalRow, { marginBottom: 10 }]}
           >
-            {BACKGROUND_SWATCHES.map((swatch) => {
-              const isSelected = backgroundColor.toLowerCase() === swatch.toLowerCase();
-              return (
-                <Pressable
-                  key={swatch}
-                  onPress={() => onChangeBackground(swatch)}
-                  style={[
-                    styles.swatch,
-                    { backgroundColor: swatch },
-                    isSelected ? styles.swatchActive : null,
-                  ]}
-                />
-              );
-            })}
+            {badges.map((item) => (
+              <Pressable
+                key={item.id}
+                onPress={() => {
+                  onAddSticker(item.id);
+                  setPanel(null);
+                }}
+                style={[styles.stickerBadgePreview, { backgroundColor: item.defaultColor }]}
+              >
+                <Text style={styles.stickerBadgeText}>{item.label}</Text>
+              </Pressable>
+            ))}
           </ScrollView>
+          <Text style={styles.subGroupLabel}>Aesthetic Icons</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.horizontalRow}
+          >
+            {icons.map((item) => (
+              <Pressable
+                key={item.id}
+                onPress={() => {
+                  onAddSticker(item.id);
+                  setPanel(null);
+                }}
+                style={styles.chipBtn}
+              >
+                <View style={[styles.dotIndicator, { backgroundColor: item.defaultColor }]} />
+                <Text style={styles.chipText}>{item.name}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      );
+    }
+
+    if (panel === 'background') {
+      const currentPattern = canvasConfig.backgroundPattern ?? 'none';
+      return (
+        <View style={styles.subPanel}>
+          <View style={styles.subHeader}>
+            <View style={styles.tabRow}>
+              {(
+                [
+                  { id: 'solids', label: 'Colors' },
+                  { id: 'gradients', label: 'Gradients' },
+                  { id: 'patterns', label: 'Pattern' },
+                ] as { id: BackgroundTab; label: string }[]
+              ).map((tab) => {
+                const active = bgTab === tab.id;
+                return (
+                  <Pressable
+                    key={tab.id}
+                    onPress={() => setBgTab(tab.id)}
+                    style={[styles.tabPill, active ? styles.tabPillActive : null]}
+                  >
+                    <Text style={[styles.tabPillText, active ? styles.tabPillTextActive : null]}>
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Pressable onPress={() => setPanel(null)} hitSlop={8}>
+              <Feather name="x" size={16} color={THEME.textMuted} />
+            </Pressable>
+          </View>
+
+          {bgTab === 'solids' ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.swatchRow}
+            >
+              {BACKGROUND_SWATCHES.map((swatch) => {
+                const isSelected =
+                  !canvasConfig.backgroundGradient &&
+                  canvasConfig.backgroundColor.toLowerCase() === swatch.toLowerCase();
+                return (
+                  <Pressable
+                    key={swatch}
+                    onPress={() => onChangeBackground(swatch)}
+                    style={[
+                      styles.swatch,
+                      { backgroundColor: swatch },
+                      isSelected ? styles.swatchActive : null,
+                    ]}
+                  />
+                );
+              })}
+            </ScrollView>
+          ) : null}
+
+          {bgTab === 'gradients' ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalRow}
+            >
+              <Pressable
+                onPress={() => onChangeBackgroundGradient(null)}
+                style={[
+                  styles.chipBtn,
+                  !canvasConfig.backgroundGradient ? styles.chipBtnActive : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    !canvasConfig.backgroundGradient ? styles.chipTextActive : null,
+                  ]}
+                >
+                  Solid
+                </Text>
+              </Pressable>
+              {BACKGROUND_GRADIENTS.map((grad) => {
+                const active = canvasConfig.backgroundGradient?.id === grad.id;
+                return (
+                  <Pressable
+                    key={grad.id}
+                    onPress={() => onChangeBackgroundGradient(grad)}
+                    style={[styles.gradientChip, active ? styles.gradientChipActive : null]}
+                  >
+                    <View style={styles.gradientPreview}>
+                      <View style={[styles.gradientHalf, { backgroundColor: grad.colors[0] }]} />
+                      <View style={[styles.gradientHalf, { backgroundColor: grad.colors[1] }]} />
+                    </View>
+                    <Text style={styles.chipText}>{grad.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          ) : null}
+
+          {bgTab === 'patterns' ? (
+            <View style={styles.segmentRow}>
+              {BACKGROUND_PATTERNS.map((pat) => {
+                const active = currentPattern === pat.id;
+                return (
+                  <Pressable
+                    key={pat.id}
+                    onPress={() => onChangeBackgroundPattern(pat.id)}
+                    style={[styles.segmentBtn, active ? styles.segmentBtnActive : null]}
+                  >
+                    <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
+                      {pat.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
         </View>
       );
     }
@@ -697,6 +860,103 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       }
     }
 
+    if (selectedLayer?.type === 'sticker') {
+      if (panel === 'sticker-color') {
+        return (
+          <View style={styles.subPanel}>
+            <View style={styles.subHeader}>
+              <Text style={styles.subTitle}>Sticker Color</Text>
+              <Pressable onPress={() => setPanel(null)} hitSlop={8}>
+                <Feather name="x" size={16} color={THEME.textMuted} />
+              </Pressable>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.swatchRow}
+            >
+              {COLOR_PALETTE.map((swatch) => {
+                const active = selectedLayer.color.toLowerCase() === swatch.toLowerCase();
+                return (
+                  <Pressable
+                    key={swatch}
+                    onPress={() => onUpdateLayer(selectedLayer.id, { color: swatch })}
+                    style={[
+                      styles.swatch,
+                      { backgroundColor: swatch },
+                      active ? styles.swatchActive : null,
+                    ]}
+                  />
+                );
+              })}
+            </ScrollView>
+          </View>
+        );
+      }
+
+      if (panel === 'sticker-style') {
+        const variants: { id: StickerVariant; label: string }[] = [
+          { id: 'filled', label: 'Filled' },
+          { id: 'soft', label: 'Soft Tint' },
+          { id: 'outline', label: 'Outline' },
+        ];
+        return (
+          <View style={styles.subPanel}>
+            <View style={styles.subHeader}>
+              <Text style={styles.subTitle}>Sticker Style</Text>
+              <Pressable onPress={() => setPanel(null)} hitSlop={8}>
+                <Feather name="x" size={16} color={THEME.textMuted} />
+              </Pressable>
+            </View>
+            <View style={styles.segmentRow}>
+              {variants.map((v) => {
+                const active = selectedLayer.variant === v.id;
+                return (
+                  <Pressable
+                    key={v.id}
+                    onPress={() => onUpdateLayer(selectedLayer.id, { variant: v.id })}
+                    style={[styles.segmentBtn, active ? styles.segmentBtnActive : null]}
+                  >
+                    <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
+                      {v.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        );
+      }
+
+      if (panel === 'sticker-opacity') {
+        return (
+          <View style={styles.subPanel}>
+            <View style={styles.subHeader}>
+              <Text style={styles.subTitle}>
+                Opacity · {Math.round(selectedLayer.opacity * 100)}%
+              </Text>
+              <Pressable onPress={() => setPanel(null)} hitSlop={8}>
+                <Feather name="x" size={16} color={THEME.textMuted} />
+              </Pressable>
+            </View>
+            <Slider
+              minimumValue={0.05}
+              maximumValue={1}
+              step={0.02}
+              value={selectedLayer.opacity}
+              minimumTrackTintColor={THEME.accent}
+              maximumTrackTintColor={THEME.borderStrong}
+              thumbTintColor={THEME.accent}
+              onSlidingStart={onPushSnapshot}
+              onValueChange={(val) =>
+                onUpdateLayerTransient(selectedLayer.id, { opacity: val })
+              }
+            />
+          </View>
+        );
+      }
+    }
+
     return null;
   };
 
@@ -706,6 +966,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         <>
           <ToolButton icon="image" label="Add Photo" onPress={onAddPhoto} />
           <ToolButton icon="type" label="Add Text" onPress={onAddText} />
+          <ToolButton
+            icon="star"
+            label="Stickers"
+            active={panel === 'stickers'}
+            onPress={() => togglePanel('stickers')}
+          />
           <ToolButton
             icon="square"
             label="Shapes"
@@ -822,6 +1088,43 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       );
     }
 
+    if (selectedLayer.type === 'sticker') {
+      const stickerLayer = selectedLayer as StickerLayer;
+      return (
+        <>
+          <ToolButton
+            icon="droplet"
+            label="Color"
+            active={panel === 'sticker-color'}
+            onPress={() => togglePanel('sticker-color')}
+          />
+          <ToolButton
+            icon="layers"
+            label="Style"
+            active={panel === 'sticker-style'}
+            onPress={() => togglePanel('sticker-style')}
+          />
+          <ToolButton
+            icon="sun"
+            label="Opacity"
+            active={panel === 'sticker-opacity'}
+            onPress={() => togglePanel('sticker-opacity')}
+          />
+          <ToolButton
+            icon="copy"
+            label="Duplicate"
+            onPress={() => onDuplicateLayer(stickerLayer.id)}
+          />
+          <ToolButton
+            icon="trash-2"
+            label="Delete"
+            danger
+            onPress={() => onDeleteLayer(stickerLayer.id)}
+          />
+        </>
+      );
+    }
+
     // Shape selected
     const shapeLayer = selectedLayer as ShapeLayer;
     return (
@@ -903,6 +1206,14 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: THEME.textPrimary,
   },
+  subGroupLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: THEME.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+    marginBottom: 6,
+  },
   headerRightActions: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -913,11 +1224,38 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.textSecondary,
   },
+  tabRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  tabPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: THEME.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  tabPillActive: {
+    backgroundColor: THEME.accent,
+    borderColor: THEME.accent,
+  },
+  tabPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: THEME.textPrimary,
+  },
+  tabPillTextActive: {
+    color: THEME.accentText,
+  },
   horizontalRow: {
     gap: 8,
     paddingRight: 8,
   },
   chipBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 10,
@@ -936,6 +1274,52 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: THEME.accentText,
+  },
+  dotIndicator: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  stickerBadgePreview: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stickerBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    color: '#FFFFFF',
+  },
+  gradientChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    backgroundColor: THEME.surfaceSubtle,
+  },
+  gradientChipActive: {
+    borderColor: THEME.accent,
+    borderWidth: 2,
+  },
+  gradientPreview: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    overflow: 'hidden',
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+  },
+  gradientHalf: {
+    flex: 1,
+    height: '100%',
   },
   swatchRow: {
     gap: 10,

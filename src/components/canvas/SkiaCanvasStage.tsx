@@ -7,6 +7,7 @@ import {
   ColorMatrix,
   Group,
   Image as SkiaImageView,
+  LinearGradient,
   Paragraph,
   Path,
   Rect,
@@ -19,6 +20,7 @@ import {
   drawAsImage,
   useCanvasRef,
   useImage,
+  vec,
 } from '@shopify/react-native-skia';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import type { SkImage } from '@shopify/react-native-skia';
@@ -30,6 +32,8 @@ import type {
   ImageLayer,
   Layer,
   ShapeLayer,
+  StickerId,
+  StickerLayer,
   TextLayer,
 } from '@/types/canvas';
 
@@ -54,6 +58,21 @@ interface SkiaCanvasStageProps {
   displayScale: number;
   activeTransform: ActiveTransformValues;
 }
+
+const VECTOR_STICKER_SVG: Partial<Record<StickerId, string>> = {
+  'icon-sparkle':
+    'M12 1 L14.8 9.2 L23 12 L14.8 14.8 L12 23 L9.2 14.8 L1 12 L9.2 9.2 Z',
+  'icon-heart':
+    'M12 21.35 L10.55 20.03 C5.4 15.36 2 12.28 2 8.5 C2 5.42 4.42 3 7.5 3 C9.24 3 10.91 3.81 12 5.09 C13.09 3.81 14.76 3 16.5 3 C19.58 3 22 5.42 22 8.5 C22 12.28 18.6 15.36 13.45 20.04 L12 21.35 Z',
+  'icon-verified':
+    'M12 2 L14.9 4.1 L18.5 4.2 L19.7 7.6 L22.5 9.8 L21.4 13.2 L22.5 16.6 L19.7 18.8 L18.5 22.2 L14.9 22.3 L12 24 L9.1 22.3 L5.5 22.2 L4.3 18.8 L1.5 16.6 L2.6 13.2 L1.5 9.8 L4.3 7.6 L5.5 4.2 L9.1 4.1 Z',
+  'icon-pin':
+    'M12 2 C8.13 2 5 5.13 5 9 C5 14.25 12 22 12 22 C12 22 19 14.25 19 9 C19 5.13 15.87 2 12 2 Z',
+  'icon-arrow':
+    'M4 11 H16.17 L10.58 5.41 L12 4 L20 12 L12 20 L10.59 18.59 L16.17 13 H4 V11 Z',
+  'icon-starburst':
+    'M12 1 L14.5 6.5 L20.5 4.5 L18.5 10.5 L23.5 13 L18.5 15.5 L20.5 21.5 L14.5 19.5 L12 24 L9.5 19.5 L3.5 21.5 L5.5 15.5 L0.5 13 L5.5 10.5 L3.5 4.5 L9.5 6.5 Z',
+};
 
 function buildTrianglePath(width: number, height: number) {
   const hw = width / 2;
@@ -85,6 +104,90 @@ function buildStarPath(width: number, height: number) {
 
   return Skia.Path.Polygon(points, true);
 }
+
+function isDarkHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.55;
+}
+
+function buildPatternPath(
+  pattern: 'dots' | 'grid',
+  width: number,
+  height: number
+) {
+  const builder = Skia.PathBuilder.Make();
+  const step = Math.max(48, Math.round(Math.min(width, height) / 14));
+
+  if (pattern === 'grid') {
+    for (let x = step; x < width; x += step) {
+      builder.moveTo(x, 0);
+      builder.lineTo(x, height);
+    }
+    for (let y = step; y < height; y += step) {
+      builder.moveTo(0, y);
+      builder.lineTo(width, y);
+    }
+    return builder.detach();
+  }
+
+  const radius = Math.max(2, Math.round(step * 0.045));
+  for (let x = step / 2; x < width; x += step) {
+    for (let y = step / 2; y < height; y += step) {
+      builder.addCircle(x, y, radius);
+    }
+  }
+  return builder.detach();
+}
+
+interface BackgroundLayerProps {
+  canvasConfig: CanvasConfig;
+}
+
+const CanvasBackground: React.FC<BackgroundLayerProps> = ({ canvasConfig }) => {
+  const { width, height, backgroundColor, backgroundGradient, backgroundPattern = 'none' } =
+    canvasConfig;
+
+  const patternPath = useMemo(() => {
+    if (backgroundPattern === 'none') return null;
+    return buildPatternPath(backgroundPattern, width, height);
+  }, [backgroundPattern, width, height]);
+
+  const baseColor = backgroundGradient ? backgroundGradient.colors[0] : backgroundColor;
+  const patternColor = isDarkHex(baseColor)
+    ? 'rgba(255, 255, 255, 0.12)'
+    : 'rgba(17, 24, 39, 0.08)';
+
+  return (
+    <>
+      <Rect x={0} y={0} width={width} height={height} color={backgroundColor}>
+        {backgroundGradient ? (
+          <LinearGradient
+            start={vec(0, 0)}
+            end={
+              backgroundGradient.direction === 'diagonal'
+                ? vec(width, height)
+                : vec(0, height)
+            }
+            colors={backgroundGradient.colors}
+          />
+        ) : null}
+      </Rect>
+      {patternPath ? (
+        <Path
+          path={patternPath}
+          color={patternColor}
+          style={backgroundPattern === 'grid' ? 'stroke' : 'fill'}
+          strokeWidth={backgroundPattern === 'grid' ? 2 : 0}
+        />
+      ) : null}
+    </>
+  );
+};
 
 interface LiveLayerTransformProps {
   layer: Layer;
@@ -362,6 +465,177 @@ const ShapeNode: React.FC<ShapeNodeProps> = ({ layer }) => {
   );
 };
 
+interface StickerNodeProps {
+  layer: StickerLayer;
+}
+
+const StickerNode: React.FC<StickerNodeProps> = ({ layer }) => {
+  const isWeb = Platform.OS === 'web';
+  const svgStr = VECTOR_STICKER_SVG[layer.stickerId];
+
+  const vectorPath = useMemo(() => {
+    if (!svgStr) return null;
+    return Skia.Path.MakeFromSVGString(svgStr);
+  }, [svgStr]);
+
+  const checkPath = useMemo(() => {
+    if (layer.stickerId !== 'icon-verified') return null;
+    return Skia.Path.MakeFromSVGString('M9.5 16.2 L5.8 12.5 L7.2 11.1 L9.5 13.4 L16.8 6.1 L18.2 7.5 Z');
+  }, [layer.stickerId]);
+
+  const badgeFontSize = Math.max(18, Math.round(layer.height * 0.36));
+
+  const webFont = useMemo(() => {
+    if (!isWeb || svgStr) return null;
+    return Skia.Font(undefined, badgeFontSize);
+  }, [isWeb, svgStr, badgeFontSize]);
+
+  const badgeTextColor =
+    layer.variant === 'filled'
+      ? isDarkHex(layer.color)
+        ? '#FFFFFF'
+        : '#111827'
+      : layer.color;
+
+  const badgeParagraph = useMemo(() => {
+    if (isWeb || svgStr) return null;
+    const builder = Skia.ParagraphBuilder.Make({
+      textAlign: TextAlign.Center,
+    });
+    builder.pushStyle({
+      color: Skia.Color(badgeTextColor),
+      fontFamilies: resolveFontFamilies('System'),
+      fontSize: badgeFontSize,
+      letterSpacing: 1.5,
+      fontStyle: {
+        weight: FontWeight.Bold,
+        slant: FontSlant.Upright,
+      },
+    });
+    builder.addText(layer.label);
+    builder.pop();
+    const built = builder.build();
+    built.layout(layer.width);
+    return built;
+  }, [isWeb, svgStr, badgeTextColor, badgeFontSize, layer.label, layer.width]);
+
+  if (vectorPath) {
+    const iconScale = Math.min(layer.width, layer.height) / 24;
+    const innerColor = isDarkHex(layer.color) ? '#FFFFFF' : '#111827';
+    return (
+      <Group
+        transform={[
+          { translateX: -layer.width / 2 },
+          { translateY: -layer.height / 2 },
+          { scale: iconScale },
+        ]}
+      >
+        {layer.variant === 'soft' ? (
+          <Path path={vectorPath} color={layer.color} opacity={0.22} style="fill" />
+        ) : null}
+        <Path
+          path={vectorPath}
+          color={layer.color}
+          style={layer.variant === 'outline' ? 'stroke' : 'fill'}
+          strokeWidth={layer.variant === 'outline' ? 1.8 : 0}
+        />
+        {layer.stickerId === 'icon-pin' ? (
+          <Circle
+            cx={12}
+            cy={9.2}
+            r={2.5}
+            color={layer.variant === 'outline' ? layer.color : innerColor}
+          />
+        ) : null}
+        {layer.stickerId === 'icon-verified' && checkPath ? (
+          <Path
+            path={checkPath}
+            color={layer.variant === 'outline' ? layer.color : innerColor}
+            style="fill"
+          />
+        ) : null}
+      </Group>
+    );
+  }
+
+  // Instagram Pill Badge Sticker
+  const radius = layer.height / 2;
+  const x = -layer.width / 2;
+  const y = -layer.height / 2;
+
+  return (
+    <>
+      {layer.variant === 'filled' ? (
+        <RoundedRect
+          x={x}
+          y={y}
+          width={layer.width}
+          height={layer.height}
+          r={radius}
+          color={layer.color}
+          style="fill"
+        />
+      ) : null}
+
+      {layer.variant === 'soft' ? (
+        <>
+          <RoundedRect
+            x={x}
+            y={y}
+            width={layer.width}
+            height={layer.height}
+            r={radius}
+            color={layer.color}
+            opacity={0.14}
+            style="fill"
+          />
+          <RoundedRect
+            x={x}
+            y={y}
+            width={layer.width}
+            height={layer.height}
+            r={radius}
+            color={layer.color}
+            opacity={0.35}
+            style="stroke"
+            strokeWidth={3}
+          />
+        </>
+      ) : null}
+
+      {layer.variant === 'outline' ? (
+        <RoundedRect
+          x={x}
+          y={y}
+          width={layer.width}
+          height={layer.height}
+          r={radius}
+          color={layer.color}
+          style="stroke"
+          strokeWidth={4}
+        />
+      ) : null}
+
+      {isWeb && webFont ? (
+        <SkiaText
+          x={-webFont.measureText(layer.label).width / 2}
+          y={badgeFontSize * 0.35}
+          text={layer.label}
+          font={webFont}
+          color={badgeTextColor}
+        />
+      ) : badgeParagraph ? (
+        <Paragraph
+          paragraph={badgeParagraph}
+          x={x}
+          y={-badgeParagraph.getHeight() / 2}
+          width={layer.width}
+        />
+      ) : null}
+    </>
+  );
+};
+
 interface StaticExportSceneProps {
   canvasConfig: CanvasConfig;
   layers: Layer[];
@@ -381,13 +655,7 @@ const StaticExportScene: React.FC<StaticExportSceneProps> = ({
 
   return (
     <Group transform={[{ scale }]}>
-      <Rect
-        x={0}
-        y={0}
-        width={canvasConfig.width}
-        height={canvasConfig.height}
-        color={canvasConfig.backgroundColor}
-      />
+      <CanvasBackground canvasConfig={canvasConfig} />
       {sortedVisible.map((layer) => (
         <Group
           key={layer.id}
@@ -404,6 +672,7 @@ const StaticExportScene: React.FC<StaticExportSceneProps> = ({
           ) : null}
           {layer.type === 'text' ? <TextNode layer={layer} /> : null}
           {layer.type === 'shape' ? <ShapeNode layer={layer} /> : null}
+          {layer.type === 'sticker' ? <StickerNode layer={layer} /> : null}
         </Group>
       ))}
     </Group>
@@ -474,13 +743,7 @@ export const SkiaCanvasStage = forwardRef<SkiaCanvasStageHandle, SkiaCanvasStage
           opaque
         >
           <Group transform={[{ scale: displayScale }]}>
-            <Rect
-              x={0}
-              y={0}
-              width={canvasConfig.width}
-              height={canvasConfig.height}
-              color={canvasConfig.backgroundColor}
-            />
+            <CanvasBackground canvasConfig={canvasConfig} />
             {sortedVisibleLayers.map((layer) => (
               <LiveLayerGroup
                 key={layer.id}
@@ -495,6 +758,7 @@ export const SkiaCanvasStage = forwardRef<SkiaCanvasStageHandle, SkiaCanvasStage
                 ) : null}
                 {layer.type === 'text' ? <TextNode layer={layer} /> : null}
                 {layer.type === 'shape' ? <ShapeNode layer={layer} /> : null}
+                {layer.type === 'sticker' ? <StickerNode layer={layer} /> : null}
               </LiveLayerGroup>
             ))}
           </Group>

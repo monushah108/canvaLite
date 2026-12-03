@@ -1,5 +1,8 @@
 import { create } from 'zustand';
+import { STICKER_CATALOG } from '@/constants/theme';
 import type {
+  BackgroundGradient,
+  BackgroundPattern,
   CanvasConfig,
   CanvasState,
   DraftDocument,
@@ -7,9 +10,12 @@ import type {
   HistorySnapshot,
   ImageAdjustments,
   ImageLayer,
+  InstagramTemplate,
   Layer,
   ShapeLayer,
   ShapeType,
+  StickerId,
+  StickerLayer,
   TextLayer,
 } from '@/types/canvas';
 
@@ -33,7 +39,12 @@ function cloneSnapshot(state: CanvasState): HistorySnapshot {
         ? { ...layer, adjustments: { ...layer.adjustments } }
         : { ...layer }
     ),
-    canvasConfig: { ...state.canvasConfig },
+    canvasConfig: {
+      ...state.canvasConfig,
+      backgroundGradient: state.canvasConfig.backgroundGradient
+        ? { ...state.canvasConfig.backgroundGradient, colors: [...state.canvasConfig.backgroundGradient.colors] }
+        : null,
+    },
     selectedLayerId: state.selectedLayerId,
   };
 }
@@ -67,8 +78,13 @@ interface AddShapeParams {
   fillColor?: string;
 }
 
+interface AddStickerParams {
+  stickerId: StickerId;
+}
+
 export interface CanvasActions {
   initNewCanvas: (config: CanvasConfig, title?: string, initialImage?: AddImageParams) => void;
+  initFromTemplate: (template: InstagramTemplate) => void;
   loadDraft: (draft: DraftDocument) => void;
   setDraftMeta: (draftId: string, title: string) => void;
 
@@ -76,10 +92,11 @@ export interface CanvasActions {
   addImageLayer: (params: AddImageParams) => string;
   addTextLayer: (params?: AddTextParams) => string;
   addShapeLayer: (params: AddShapeParams) => string;
+  addStickerLayer: (params: AddStickerParams) => string;
 
-  /** Updates a layer without pushing history (for continuous sliders, paired with commitHistorySnapshot) */
+  /** Updates a layer without pushing history (for continuous sliders, paired with pushSnapshot) */
   updateLayerTransient: (id: string, patch: Partial<Layer>) => void;
-  /** Commits a snapshot before or after continuous edits */
+  /** Commits a snapshot before continuous edits */
   pushSnapshot: () => void;
   /** Updates a layer and records an undo snapshot */
   updateLayer: (id: string, patch: Partial<Layer>) => void;
@@ -104,6 +121,8 @@ export interface CanvasActions {
   sendBackward: (id: string) => void;
 
   setBackgroundColor: (color: string) => void;
+  setBackgroundGradient: (gradient: BackgroundGradient | null) => void;
+  setBackgroundPattern: (pattern: BackgroundPattern) => void;
   undo: () => void;
   redo: () => void;
 }
@@ -119,6 +138,8 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
     width: 1080,
     height: 1080,
     backgroundColor: '#FFFFFF',
+    backgroundGradient: null,
+    backgroundPattern: 'none',
   },
   past: [],
   future: [],
@@ -164,9 +185,40 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
     set({
       draftId,
       draftTitle: title,
-      canvasConfig: { ...config },
+      canvasConfig: {
+        backgroundGradient: null,
+        backgroundPattern: 'none',
+        ...config,
+      },
       layers,
       selectedLayerId,
+      past: [],
+      future: [],
+    });
+  },
+
+  initFromTemplate: (template) => {
+    const draftId = createId('draft');
+    const hydratedLayers: Layer[] = template.layers.map((layer) => ({
+      ...layer,
+      id: createId(layer.type),
+    })) as Layer[];
+
+    set({
+      draftId,
+      draftTitle: template.title,
+      canvasConfig: {
+        ...template.canvasConfig,
+        backgroundGradient: template.canvasConfig.backgroundGradient
+          ? {
+              ...template.canvasConfig.backgroundGradient,
+              colors: [...template.canvasConfig.backgroundGradient.colors],
+            }
+          : null,
+        backgroundPattern: template.canvasConfig.backgroundPattern ?? 'none',
+      },
+      layers: normalizeZIndices(hydratedLayers),
+      selectedLayerId: null,
       past: [],
       future: [],
     });
@@ -176,7 +228,11 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
     set({
       draftId: draft.id,
       draftTitle: draft.title,
-      canvasConfig: { ...draft.canvasConfig },
+      canvasConfig: {
+        backgroundGradient: null,
+        backgroundPattern: 'none',
+        ...draft.canvasConfig,
+      },
       layers: normalizeZIndices(draft.layers),
       selectedLayerId: null,
       past: [],
@@ -249,6 +305,10 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
     const boxHeight = Math.round(baseSize * 2.4);
 
     const id = createId('txt');
+    const isDarkBg =
+      state.canvasConfig.backgroundColor === '#111827' ||
+      state.canvasConfig.backgroundGradient?.id === 'midnight-ink';
+
     const newLayer: TextLayer = {
       id,
       type: 'text',
@@ -256,7 +316,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
       text: params?.text ?? 'Double tap to edit',
       fontSize: Math.max(28, baseSize),
       fontFamily: 'System',
-      color: state.canvasConfig.backgroundColor === '#111827' ? '#FFFFFF' : '#111827',
+      color: isDarkBg ? '#FFFFFF' : '#111827',
       textAlign: 'center',
       bold: false,
       italic: false,
@@ -298,6 +358,46 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
       strokeColor: '#111827',
       strokeWidth: 0,
       cornerRadius: shapeType === 'roundedRect' ? Math.round(size * 0.16) : 0,
+      x: cw / 2,
+      y: ch / 2,
+      width,
+      height,
+      scale: 1,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      zIndex: state.layers.length,
+    };
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: normalizeZIndices([...state.layers, newLayer]),
+      selectedLayerId: id,
+    });
+    return id;
+  },
+
+  addStickerLayer: ({ stickerId }) => {
+    const state = get();
+    const { width: cw, height: ch } = state.canvasConfig;
+    const item = STICKER_CATALOG.find((s) => s.id === stickerId) ?? STICKER_CATALOG[0];
+    const minEdge = Math.min(cw, ch);
+
+    const isBadge = item.kind === 'badge';
+    const width = isBadge ? Math.round(minEdge * 0.34) : Math.round(minEdge * 0.14);
+    const height = isBadge ? Math.round(minEdge * 0.095) : Math.round(minEdge * 0.14);
+
+    const id = createId('stk');
+    const newLayer: StickerLayer = {
+      id,
+      type: 'sticker',
+      name: item.name,
+      stickerId: item.id,
+      label: item.label,
+      color: item.defaultColor,
+      variant: 'filled',
       x: cw / 2,
       y: ch / 2,
       width,
@@ -546,13 +646,45 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
 
   setBackgroundColor: (color) => {
     const state = get();
-    if (state.canvasConfig.backgroundColor === color) return;
+    if (
+      state.canvasConfig.backgroundColor === color &&
+      !state.canvasConfig.backgroundGradient
+    ) {
+      return;
+    }
     set({
       past: pushHistory(state),
       future: [],
       canvasConfig: {
         ...state.canvasConfig,
         backgroundColor: color,
+        backgroundGradient: null,
+      },
+    });
+  },
+
+  setBackgroundGradient: (gradient) => {
+    const state = get();
+    set({
+      past: pushHistory(state),
+      future: [],
+      canvasConfig: {
+        ...state.canvasConfig,
+        backgroundColor: gradient ? gradient.colors[0] : state.canvasConfig.backgroundColor,
+        backgroundGradient: gradient,
+      },
+    });
+  },
+
+  setBackgroundPattern: (pattern) => {
+    const state = get();
+    if ((state.canvasConfig.backgroundPattern ?? 'none') === pattern) return;
+    set({
+      past: pushHistory(state),
+      future: [],
+      canvasConfig: {
+        ...state.canvasConfig,
+        backgroundPattern: pattern,
       },
     });
   },

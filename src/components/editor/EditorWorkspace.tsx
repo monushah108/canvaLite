@@ -32,7 +32,7 @@ import { LayersSheet } from '@/components/editor/LayersSheet';
 import { TextEditModal } from '@/components/editor/TextEditModal';
 import { THEME } from '@/constants/theme';
 import { useCanvasStore } from '@/store/useCanvasStore';
-import type { ImageLayer, ShapeType, TextLayer } from '@/types/canvas';
+import type { ImageLayer, ShapeType, StickerId, TextLayer } from '@/types/canvas';
 import { persistAssetUri, saveDraftDocument } from '@/utils/draftStorage';
 
 export default function EditorWorkspace() {
@@ -51,6 +51,7 @@ export default function EditorWorkspace() {
   const addImageLayer = useCanvasStore((s) => s.addImageLayer);
   const addTextLayer = useCanvasStore((s) => s.addTextLayer);
   const addShapeLayer = useCanvasStore((s) => s.addShapeLayer);
+  const addStickerLayer = useCanvasStore((s) => s.addStickerLayer);
   const pushSnapshot = useCanvasStore((s) => s.pushSnapshot);
   const updateLayerTransient = useCanvasStore((s) => s.updateLayerTransient);
   const updateLayer = useCanvasStore((s) => s.updateLayer);
@@ -65,6 +66,8 @@ export default function EditorWorkspace() {
   const bringForward = useCanvasStore((s) => s.bringForward);
   const sendBackward = useCanvasStore((s) => s.sendBackward);
   const setBackgroundColor = useCanvasStore((s) => s.setBackgroundColor);
+  const setBackgroundGradient = useCanvasStore((s) => s.setBackgroundGradient);
+  const setBackgroundPattern = useCanvasStore((s) => s.setBackgroundPattern);
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
 
@@ -251,6 +254,10 @@ export default function EditorWorkspace() {
     addShapeLayer({ shapeType });
   };
 
+  const handleAddSticker = (stickerId: StickerId) => {
+    addStickerLayer({ stickerId });
+  };
+
   const handleSelectTopImageOrAlert = () => {
     const topImage = [...layers]
       .filter((l) => l.type === 'image' && l.visible && !l.locked)
@@ -372,12 +379,15 @@ export default function EditorWorkspace() {
       {/* Dynamic Contextual Bottom Toolbar */}
       <BottomToolbar
         selectedLayer={selectedLayer}
-        backgroundColor={canvasConfig.backgroundColor}
+        canvasConfig={canvasConfig}
         onAddPhoto={() => void handleAddPhoto()}
         onAddText={handleAddText}
         onAddShape={handleAddShape}
+        onAddSticker={handleAddSticker}
         onSelectTopImageOrAlert={handleSelectTopImageOrAlert}
         onChangeBackground={setBackgroundColor}
+        onChangeBackgroundGradient={setBackgroundGradient}
+        onChangeBackgroundPattern={setBackgroundPattern}
         onOpenLayers={() => setLayersVisible(true)}
         onOpenTextEdit={(layer) => setEditingTextLayer(layer)}
         onOpenCropRotate={(layer) => setCroppingImageLayer(layer)}

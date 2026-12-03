@@ -17,9 +17,10 @@ import { Feather } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { INSTAGRAM_TEMPLATES } from '@/constants/templates';
 import { CANVAS_PRESETS, THEME } from '@/constants/theme';
 import { useCanvasStore } from '@/store/useCanvasStore';
-import type { CanvasPreset, DraftSummary } from '@/types/canvas';
+import type { CanvasPreset, DraftSummary, InstagramTemplate } from '@/types/canvas';
 import {
   deleteDraftDocument,
   listDraftSummaries,
@@ -50,11 +51,13 @@ function getPreviewBoxDimensions(width: number, height: number): { w: number; h:
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const initNewCanvas = useCanvasStore((s) => s.initNewCanvas);
+  const initFromTemplate = useCanvasStore((s) => s.initFromTemplate);
   const loadDraft = useCanvasStore((s) => s.loadDraft);
 
   const [drafts, setDrafts] = useState<DraftSummary[]>([]);
   const [isLoadingDrafts, setIsLoadingDrafts] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
+  const [templateFilter, setTemplateFilter] = useState<'All' | 'Post' | 'Carousel' | 'Story'>('All');
 
   const [customModalVisible, setCustomModalVisible] = useState(false);
   const [customWidth, setCustomWidth] = useState('1080');
@@ -92,6 +95,16 @@ export default function HomeScreen() {
     );
     router.push('/editor');
   };
+
+  const handleSelectTemplate = (template: InstagramTemplate) => {
+    initFromTemplate(template);
+    router.push('/editor');
+  };
+
+  const filteredTemplates =
+    templateFilter === 'All'
+      ? INSTAGRAM_TEMPLATES
+      : INSTAGRAM_TEMPLATES.filter((t) => t.category === templateFilter);
 
   const handleCreateCustom = () => {
     const parsedW = Number.parseInt(customWidth, 10);
@@ -302,6 +315,93 @@ export default function HomeScreen() {
             <Text style={styles.presetLabel}>Custom Size</Text>
             <Text style={styles.presetSub}>Width × Height px</Text>
           </Pressable>
+        </ScrollView>
+
+        {/* Instagram Templates */}
+        <View style={[styles.sectionHeader, { marginTop: 26 }]}>
+          <Text style={styles.sectionTitle}>Instagram Templates</Text>
+          <View style={styles.filterPills}>
+            {(['All', 'Post', 'Carousel', 'Story'] as const).map((cat) => {
+              const active = templateFilter === cat;
+              return (
+                <Pressable
+                  key={cat}
+                  onPress={() => setTemplateFilter(cat)}
+                  style={[styles.filterPill, active ? styles.filterPillActive : null]}
+                >
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      active ? styles.filterPillTextActive : null,
+                    ]}
+                  >
+                    {cat}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.presetsRow}
+        >
+          {filteredTemplates.map((tpl) => {
+            const box = getPreviewBoxDimensions(
+              tpl.canvasConfig.width,
+              tpl.canvasConfig.height
+            );
+            const bgColor = tpl.canvasConfig.backgroundGradient
+              ? tpl.canvasConfig.backgroundGradient.colors[0]
+              : tpl.canvasConfig.backgroundColor;
+            const isDark = bgColor === '#111827' || tpl.canvasConfig.backgroundGradient?.id === 'midnight-ink';
+
+            return (
+              <Pressable
+                key={tpl.id}
+                onPress={() => handleSelectTemplate(tpl)}
+                style={styles.templateCard}
+              >
+                <View style={[styles.templateStage, { backgroundColor: bgColor }]}>
+                  <View
+                    style={[
+                      styles.templateMiniCard,
+                      {
+                        width: Math.round(box.w * 1.45),
+                        height: Math.round(box.h * 1.45),
+                        borderColor: isDark ? 'rgba(255,255,255,0.28)' : THEME.borderStrong,
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.78)',
+                      },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.templateMiniLine,
+                        { backgroundColor: isDark ? '#FFFFFF' : '#111827' },
+                      ]}
+                    />
+                    <View
+                      style={[
+                        styles.templateMiniSubLine,
+                        { backgroundColor: isDark ? 'rgba(255,255,255,0.5)' : '#9CA3AF' },
+                      ]}
+                    />
+                  </View>
+                  <View style={styles.templateBadge}>
+                    <Text style={styles.templateBadgeText}>{tpl.aspectLabel}</Text>
+                  </View>
+                </View>
+                <Text style={styles.presetLabel} numberOfLines={1}>
+                  {tpl.title}
+                </Text>
+                <Text style={styles.presetSub}>
+                  {tpl.category} · {tpl.layers.length} layers
+                </Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
 
         {/* Recent Drafts */}
@@ -575,6 +675,83 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: THEME.textMuted,
     marginTop: 2,
+  },
+  filterPills: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  filterPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: THEME.surface,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  filterPillActive: {
+    backgroundColor: THEME.accent,
+    borderColor: THEME.accent,
+  },
+  filterPillText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: THEME.textSecondary,
+  },
+  filterPillTextActive: {
+    color: THEME.accentText,
+  },
+  templateCard: {
+    width: 148,
+    padding: 10,
+    borderRadius: 14,
+    backgroundColor: THEME.surface,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  templateStage: {
+    height: 98,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  templateMiniCard: {
+    borderRadius: 6,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    gap: 4,
+  },
+  templateMiniLine: {
+    width: '72%',
+    height: 4,
+    borderRadius: 2,
+  },
+  templateMiniSubLine: {
+    width: '48%',
+    height: 3,
+    borderRadius: 2,
+  },
+  templateBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  templateBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: THEME.textPrimary,
   },
   emptyBox: {
     marginHorizontal: 20,

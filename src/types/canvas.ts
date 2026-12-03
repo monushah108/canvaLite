@@ -33,6 +33,27 @@ export type ShapeType =
   | 'star'
   | 'pill';
 
+export type StickerId =
+  | 'badge-new-post'
+  | 'badge-link-bio'
+  | 'badge-save-this'
+  | 'badge-swipe-up'
+  | 'badge-out-now'
+  | 'badge-limited'
+  | 'badge-tap-here'
+  | 'badge-qa'
+  | 'icon-sparkle'
+  | 'icon-heart'
+  | 'icon-verified'
+  | 'icon-pin'
+  | 'icon-arrow'
+  | 'icon-starburst'
+  | 'icon-fire'
+  | 'icon-crown'
+  | 'icon-camera';
+
+export type StickerVariant = 'filled' | 'outline' | 'soft';
+
 export interface BaseLayer {
   id: string;
   name: string;
@@ -84,12 +105,31 @@ export interface ShapeLayer extends BaseLayer {
   cornerRadius: number;
 }
 
-export type Layer = ImageLayer | TextLayer | ShapeLayer;
+export interface StickerLayer extends BaseLayer {
+  type: 'sticker';
+  stickerId: StickerId;
+  label: string;
+  color: string;
+  variant: StickerVariant;
+}
+
+export type Layer = ImageLayer | TextLayer | ShapeLayer | StickerLayer;
+
+export type BackgroundPattern = 'none' | 'dots' | 'grid';
+
+export interface BackgroundGradient {
+  id: string;
+  label: string;
+  colors: [string, string];
+  direction: 'vertical' | 'diagonal';
+}
 
 export interface CanvasConfig {
   width: number;
   height: number;
   backgroundColor: string;
+  backgroundGradient?: BackgroundGradient | null;
+  backgroundPattern?: BackgroundPattern;
 }
 
 export interface HistorySnapshot {
@@ -115,6 +155,21 @@ export interface CanvasPreset {
   width: number;
   height: number;
   aspectRatioLabel: string;
+}
+
+export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+
+export type TemplateLayer = DistributiveOmit<Layer, 'id'>;
+
+export interface InstagramTemplate {
+  id: string;
+  title: string;
+  category: 'Post' | 'Story' | 'Carousel';
+  aspectLabel: string;
+  canvasConfig: CanvasConfig;
+  layers: TemplateLayer[];
 }
 
 export interface DraftSummary {

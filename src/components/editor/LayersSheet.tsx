@@ -28,6 +28,7 @@ interface LayersSheetProps {
 function getLayerIconName(layer: Layer): keyof typeof Feather.glyphMap {
   if (layer.type === 'image') return 'image';
   if (layer.type === 'text') return 'type';
+  if (layer.type === 'sticker') return 'star';
   return 'square';
 }
 
@@ -38,6 +39,9 @@ function getLayerSubtitle(layer: Layer): string {
   }
   if (layer.type === 'image') {
     return `${layer.naturalWidth} × ${layer.naturalHeight}`;
+  }
+  if (layer.type === 'sticker') {
+    return `Sticker · ${layer.label}`;
   }
   return layer.shapeType;
 }
