@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -27,12 +27,6 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
 }) => {
   const [draft, setDraft] = useState(initialText);
   const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    if (visible) {
-      setDraft(initialText);
-    }
-  }, [visible, initialText]);
 
   const handleConfirm = () => {
     const cleaned = draft.trim().length > 0 ? draft : 'Text';

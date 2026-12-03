@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -39,18 +39,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [isExporting, setIsExporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!visible) {
-      setStatusMessage(null);
-      return;
-    }
-
+  const handleCapturePreview = () => {
+    setStatusMessage(null);
     const snap = stageRef.current?.makeImageSnapshot();
     if (snap) {
       const base64 = snap.encodeToBase64(ImageFormat.PNG, 90);
       setPreviewDataUri(`data:image/png;base64,${base64}`);
+    } else {
+      setPreviewDataUri(null);
     }
-  }, [visible, stageRef]);
+  };
+
+  const handleClose = () => {
+    setStatusMessage(null);
+    onClose();
+  };
 
   const renderExportFile = async (): Promise<File | null> => {
     const skImage = await stageRef.current?.exportAtResolution(multiplier);
@@ -136,9 +139,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const outputHeight = canvasConfig.height * multiplier;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onShow={handleCapturePreview}
+      onRequestClose={handleClose}
+    >
       <View style={styles.backdrop}>
-        <Pressable style={styles.backdropDismiss} onPress={onClose} />
+        <Pressable style={styles.backdropDismiss} onPress={handleClose} />
         <View style={[styles.sheet, { paddingBottom: Math.max(22, insets.bottom + 10) }]}>
           <View style={styles.handleBar} />
 
@@ -149,7 +158,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 {outputWidth} × {outputHeight} px
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8}>
+            <Pressable onPress={handleClose} style={styles.closeBtn} hitSlop={8}>
               <Feather name="x" size={18} color={THEME.textPrimary} />
             </Pressable>
           </View>

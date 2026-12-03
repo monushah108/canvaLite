@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -47,16 +47,6 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
   const [flipV, setFlipV] = useState(false);
   const [aspect, setAspect] = useState<AspectOption>('original');
   const [isProcessing, setIsProcessing] = useState(false);
-
-  useEffect(() => {
-    if (visible) {
-      setRotationDeg(0);
-      setFlipH(false);
-      setFlipV(false);
-      setAspect('original');
-      setIsProcessing(false);
-    }
-  }, [visible, uri]);
 
   const handleApply = async () => {
     if (isProcessing) return;

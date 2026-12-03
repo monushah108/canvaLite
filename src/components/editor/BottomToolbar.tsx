@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -136,14 +136,23 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onDeleteLayer,
 }) => {
   const insets = useSafeAreaInsets();
-  const [panel, setPanel] = useState<ActivePanel>(null);
+  const layerKey = `${selectedLayer?.id ?? 'none'}:${selectedLayer?.type ?? 'none'}`;
+  const [panelState, setPanelState] = useState<{ layerKey: string; panel: ActivePanel }>({
+    layerKey,
+    panel: null,
+  });
 
-  useEffect(() => {
-    setPanel(null);
-  }, [selectedLayer?.id, selectedLayer?.type]);
+  const panel: ActivePanel = panelState.layerKey === layerKey ? panelState.panel : null;
+
+  const setPanel = (next: ActivePanel) => {
+    setPanelState({ layerKey, panel: next });
+  };
 
   const togglePanel = (next: ActivePanel) => {
-    setPanel((prev) => (prev === next ? null : next));
+    setPanelState((prev) => ({
+      layerKey,
+      panel: prev.layerKey === layerKey && prev.panel === next ? null : next,
+    }));
   };
 
   const renderSubPanel = () => {
