@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import {
   Alert,
+  Image,
   LayoutChangeEvent,
   Pressable,
   StyleSheet,
@@ -364,6 +365,29 @@ export default function EditorWorkspace() {
           </Animated.View>
         </GestureDetector>
 
+        {selectedLayer ? (
+          <View style={styles.selectionPill}>
+            <Text style={styles.selectionPillName} numberOfLines={1}>
+              {selectedLayer.name}
+            </Text>
+            <View style={styles.selectionPillDivider} />
+            <Pressable
+              onPress={() => duplicateLayer(selectedLayer.id)}
+              style={styles.selectionPillBtn}
+              hitSlop={6}
+            >
+              <Feather name="copy" size={13} color={THEME.textPrimary} />
+            </Pressable>
+            <Pressable
+              onPress={() => deleteLayer(selectedLayer.id)}
+              style={styles.selectionPillBtn}
+              hitSlop={6}
+            >
+              <Feather name="trash-2" size={13} color={THEME.danger} />
+            </Pressable>
+          </View>
+        ) : null}
+
         {zoomPercent !== 100 ? (
           <Pressable onPress={handleResetViewport} style={styles.zoomBadge}>
             <Feather name="maximize-2" size={12} color={THEME.textPrimary} />
@@ -447,13 +471,26 @@ export default function EditorWorkspace() {
         visible={stickersVisible}
         onClose={() => setStickersVisible(false)}
         onSelectStudioSticker={handleAddSticker}
-        onSelectTenorSticker={(item) => {
-          addImageLayer({
-            uri: item.mediaUrl,
-            naturalWidth: item.width,
-            naturalHeight: item.height,
-            name: item.title,
-          });
+        onSelectRemoteSticker={(item) => {
+          Image.getSize(
+            item.mediaUrl,
+            (w, h) => {
+              addImageLayer({
+                uri: item.mediaUrl,
+                naturalWidth: w > 0 ? w : item.width,
+                naturalHeight: h > 0 ? h : item.height,
+                name: item.title,
+              });
+            },
+            () => {
+              addImageLayer({
+                uri: item.mediaUrl,
+                naturalWidth: item.width,
+                naturalHeight: item.height,
+                name: item.title,
+              });
+            }
+          );
         }}
       />
 
@@ -566,5 +603,44 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: THEME.textPrimary,
+  },
+  selectionPill: {
+    position: 'absolute',
+    top: 12,
+    left: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingLeft: 10,
+    paddingRight: 6,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: THEME.surface,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    maxWidth: 210,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  selectionPillName: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: THEME.textPrimary,
+    maxWidth: 110,
+  },
+  selectionPillDivider: {
+    width: 1,
+    height: 14,
+    backgroundColor: THEME.border,
+  },
+  selectionPillBtn: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

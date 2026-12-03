@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -51,30 +51,26 @@ const UnselectedLayerHitbox: React.FC<UnselectedLayerHitboxProps> = ({
   const left = layer.x * displayScale - boxW / 2;
   const top = layer.y * displayScale - boxH / 2;
 
-  const tapGesture = Gesture.Tap().onEnd((_e, success) => {
-    if (success) {
-      runOnJS(onSelect)(layer.id);
-    }
-  });
-
   return (
-    <GestureDetector gesture={tapGesture}>
-      <Animated.View
-        style={[
-          styles.hitbox,
-          {
-            left,
-            top,
-            width: boxW,
-            height: boxH,
-            transform: [
-              { rotate: `${layer.rotation}rad` },
-              { scale: layer.scale },
-            ],
-          },
-        ]}
-      />
-    </GestureDetector>
+    <Pressable
+      onPress={(e) => {
+        e.stopPropagation();
+        onSelect(layer.id);
+      }}
+      style={[
+        styles.hitbox,
+        {
+          left,
+          top,
+          width: boxW,
+          height: boxH,
+          transform: [
+            { rotate: `${layer.rotation}rad` },
+            { scale: layer.scale },
+          ],
+        },
+      ]}
+    />
   );
 };
 
@@ -294,12 +290,6 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
     onCommitTransform(selectedLayer.id, { x, y, scale, rotation });
   };
 
-  const bgTap = Gesture.Tap().onEnd((_e, success) => {
-    if (success) {
-      runOnJS(onSelectLayer)(null);
-    }
-  });
-
   const panGesture = Gesture.Pan()
     .minDistance(2)
     .onStart(() => {
@@ -390,14 +380,6 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
     rotateGesture
   );
 
-  const deleteTapGesture = Gesture.Tap()
-    .maxDuration(400)
-    .onEnd((_e, success) => {
-      if (success && selectedLayer) {
-        runOnJS(onDeleteSelected)(selectedLayer.id);
-      }
-    });
-
   const selectedBoxStyle = useAnimatedStyle(() => {
     if (!selectedLayer) {
       return { opacity: 0 };
@@ -459,9 +441,10 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
       pointerEvents="box-none"
     >
       {/* Background deselect target */}
-      <GestureDetector gesture={bgTap}>
-        <View style={StyleSheet.absoluteFill} />
-      </GestureDetector>
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={() => onSelectLayer(null)}
+      />
 
       {/* Unselected layers */}
       {sortedLayers.map((layer) =>
@@ -546,13 +529,18 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
             onCommit={commitFromUI}
           />
 
-          <GestureDetector gesture={deleteTapGesture}>
-            <Animated.View style={[styles.deleteBadgeWrap, deleteBadgeStyle]}>
-              <View style={styles.deleteBadge}>
-                <Feather name="trash-2" size={13} color={THEME.danger} />
-              </View>
-            </Animated.View>
-          </GestureDetector>
+          <Animated.View style={[styles.deleteBadgeWrap, deleteBadgeStyle]}>
+            <Pressable
+              onPress={(e) => {
+                e.stopPropagation();
+                onDeleteSelected(selectedLayer.id);
+              }}
+              style={styles.deleteBadge}
+              hitSlop={10}
+            >
+              <Feather name="trash-2" size={13} color={THEME.danger} />
+            </Pressable>
+          </Animated.View>
         </>
       ) : null}
     </View>

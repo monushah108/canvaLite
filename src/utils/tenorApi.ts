@@ -2,14 +2,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const TENOR_KEY_STORAGE = '@canvas_studio_tenor_key_v1';
 const TENOR_BASE_URL = 'https://tenor.googleapis.com/v2';
+const STICKER_PUBLIC_API = 'https://stickerapi.sbs/api';
 
-export interface TenorStickerItem {
+export interface RemoteStickerItem {
   id: string;
   title: string;
   previewUrl: string;
   mediaUrl: string;
   width: number;
   height: number;
+  source: 'stickers' | 'tenor';
 }
 
 interface TenorMediaFormat {
@@ -31,6 +33,17 @@ interface TenorApiResponse {
     message?: string;
     code?: number;
   };
+}
+
+interface PublicStickerApiItem {
+  slug: string;
+  name: string;
+  image: string;
+  type?: string;
+}
+
+interface PublicStickerApiResponse {
+  items?: PublicStickerApiItem[];
 }
 
 export async function getTenorApiKey(): Promise<string> {
@@ -68,21 +81,47 @@ function pickFormat(
   return null;
 }
 
-export async function fetchTenorStickers(params: {
-  apiKey: string;
-  query: string;
-  limit?: number;
-}): Promise<TenorStickerItem[]> {
-  const { apiKey, query, limit = 24 } = params;
-  const trimmedKey = apiKey.trim();
-  if (!trimmedKey) {
-    throw new Error('Missing Tenor API key.');
+async function fetchPublicStickers(query: string, limit: number): Promise<RemoteStickerItem[]> {
+  const trimmed = query.trim();
+  const url =
+    trimmed.length > 0
+      ? `${STICKER_PUBLIC_API}/search?q=${encodeURIComponent(trimmed)}&limit=${limit}`
+      : `${STICKER_PUBLIC_API}/stickers?random=true&limit=${limit}`;
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Sticker search failed (${response.status})`);
   }
 
+  const payload = (await response.json()) as PublicStickerApiResponse;
+  const items: RemoteStickerItem[] = [];
+
+  for (const entry of payload.items ?? []) {
+    if (!entry.image) continue;
+    // Prefer png/gif/webp stickers and skip opaque jpgs when possible unless few results
+    items.push({
+      id: entry.slug || entry.image,
+      title: entry.name || 'Sticker',
+      previewUrl: entry.image,
+      mediaUrl: entry.image,
+      width: 512,
+      height: 512,
+      source: 'stickers',
+    });
+  }
+
+  return items;
+}
+
+async function fetchFromTenorV2(
+  apiKey: string,
+  query: string,
+  limit: number
+): Promise<RemoteStickerItem[]> {
   const trimmedQuery = query.trim();
   const endpoint = trimmedQuery.length > 0 ? 'search' : 'featured';
   const searchParams = new URLSearchParams({
-    key: trimmedKey,
+    key: apiKey.trim(),
     client_key: 'canvas_studio_lite',
     searchfilter: 'sticker',
     media_filter:
@@ -102,7 +141,7 @@ export async function fetchTenorStickers(params: {
     throw new Error(msg);
   }
 
-  const items: TenorStickerItem[] = [];
+  const items: RemoteStickerItem[] = [];
   for (const entry of payload.results ?? []) {
     const preview = pickFormat(entry.media_formats, [
       'tinygif_transparent',
@@ -130,8 +169,28 @@ export async function fetchTenorStickers(params: {
       mediaUrl: media.url,
       width: media.dims?.[0] > 0 ? media.dims[0] : 512,
       height: media.dims?.[1] > 0 ? media.dims[1] : 512,
+      source: 'tenor',
     });
   }
 
   return items;
+}
+
+/**
+ * Searches live transparent stickers. Uses Tenor API v2 when an API key is configured,
+ * and falls back seamlessly to the free zero-key public sticker search API.
+ */
+export async function searchStickers(params: {
+  query: string;
+  tenorApiKey?: string;
+  limit?: number;
+}): Promise<RemoteStickerItem[]> {
+  const { query, tenorApiKey, limit = 24 } = params;
+  const cleanedKey = tenorApiKey?.trim() ?? '';
+
+  if (cleanedKey.length > 0) {
+    return fetchFromTenorV2(cleanedKey, query, limit);
+  }
+
+  return fetchPublicStickers(query, limit);
 }

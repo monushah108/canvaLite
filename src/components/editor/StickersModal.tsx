@@ -18,118 +18,105 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { STICKER_CATALOG, THEME, type StickerCatalogItem } from '@/constants/theme';
 import type { StickerId } from '@/types/canvas';
 import {
-  fetchTenorStickers,
   getTenorApiKey,
   saveTenorApiKey,
-  type TenorStickerItem,
+  searchStickers,
+  type RemoteStickerItem,
 } from '@/utils/tenorApi';
 
-type StickerTab = 'studio' | 'tenor';
+type StickerTab = 'discover' | 'studio';
 
-const TENOR_CATEGORIES = [
+const STICKER_CATEGORIES = [
   { id: 'trending', label: 'Trending', query: '' },
-  { id: 'love', label: 'Love', query: 'love heart' },
-  { id: 'sparkle', label: 'Sparkle', query: 'sparkle aesthetic' },
-  { id: 'vibes', label: 'Vibes', query: 'good vibes' },
-  { id: 'party', label: 'Party', query: 'celebration confetti' },
-  { id: 'arrow', label: 'Arrows', query: 'arrow pointer' },
-  { id: 'minimal', label: 'Minimal', query: 'minimal aesthetic' },
-  { id: 'fire', label: 'Hype', query: 'fire hype' },
+  { id: 'love', label: 'Love', query: 'love' },
+  { id: 'sparkle', label: 'Sparkle', query: 'sparkle' },
+  { id: 'cute', label: 'Cute', query: 'cute' },
+  { id: 'cat', label: 'Cats', query: 'cat' },
+  { id: 'happy', label: 'Happy', query: 'happy' },
+  { id: 'fire', label: 'Fire', query: 'fire' },
+  { id: 'aesthetic', label: 'Aesthetic', query: 'flower' },
 ];
 
 interface StickersModalProps {
   visible: boolean;
   onClose: () => void;
   onSelectStudioSticker: (stickerId: StickerId) => void;
-  onSelectTenorSticker: (item: TenorStickerItem) => void;
+  onSelectRemoteSticker: (item: RemoteStickerItem) => void;
 }
 
 export const StickersModal: React.FC<StickersModalProps> = ({
   visible,
   onClose,
   onSelectStudioSticker,
-  onSelectTenorSticker,
+  onSelectRemoteSticker,
 }) => {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<StickerTab>('studio');
+  const [activeTab, setActiveTab] = useState<StickerTab>('discover');
 
-  // Tenor state
-  const [apiKey, setApiKey] = useState('');
+  const [tenorKey, setTenorKey] = useState('');
   const [keyInput, setKeyInput] = useState('');
   const [showKeyEditor, setShowKeyEditor] = useState(false);
+
   const [searchText, setSearchText] = useState('');
   const [activeCategory, setActiveCategory] = useState('trending');
-  const [tenorResults, setTenorResults] = useState<TenorStickerItem[]>([]);
-  const [isLoadingTenor, setIsLoadingTenor] = useState(false);
-  const [tenorError, setTenorError] = useState<string | null>(null);
+  const [remoteResults, setRemoteResults] = useState<RemoteStickerItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const loadTenor = async (keyToUse: string, query: string) => {
-    if (!keyToUse.trim()) {
-      setTenorResults([]);
-      setTenorError(null);
-      return;
-    }
-    setIsLoadingTenor(true);
-    setTenorError(null);
+  const [studioSearch, setStudioSearch] = useState('');
+
+  const runStickerSearch = async (query: string, keyOverride?: string) => {
+    setIsLoading(true);
+    setErrorMsg(null);
     try {
-      const results = await fetchTenorStickers({
-        apiKey: keyToUse,
+      const results = await searchStickers({
         query,
+        tenorApiKey: keyOverride ?? tenorKey,
         limit: 24,
       });
-      setTenorResults(results);
+      setRemoteResults(results);
     } catch (err) {
-      setTenorError(err instanceof Error ? err.message : 'Unable to load Tenor stickers.');
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to load stickers.');
     } finally {
-      setIsLoadingTenor(false);
+      setIsLoading(false);
     }
   };
 
   const handleModalShow = async () => {
     const existingKey = await getTenorApiKey();
-    setApiKey(existingKey);
+    setTenorKey(existingKey);
     setKeyInput(existingKey);
-    if (existingKey && activeTab === 'tenor' && tenorResults.length === 0) {
-      void loadTenor(existingKey, searchText);
-    }
-  };
-
-  const handleSwitchTab = async (tab: StickerTab) => {
-    setActiveTab(tab);
-    if (tab === 'tenor') {
-      const existingKey = apiKey || (await getTenorApiKey());
-      if (existingKey && !apiKey) {
-        setApiKey(existingKey);
-        setKeyInput(existingKey);
-      }
-      if (existingKey && tenorResults.length === 0 && !isLoadingTenor) {
-        void loadTenor(existingKey, searchText);
-      }
+    if (remoteResults.length === 0 && !isLoading) {
+      void runStickerSearch(searchText, existingKey);
     }
   };
 
   const handleSaveKey = async () => {
     const cleaned = keyInput.trim();
     await saveTenorApiKey(cleaned);
-    setApiKey(cleaned);
+    setTenorKey(cleaned);
     setShowKeyEditor(false);
-    if (cleaned) {
-      void loadTenor(cleaned, searchText);
-    } else {
-      setTenorResults([]);
-    }
+    void runStickerSearch(searchText, cleaned);
   };
 
   const handleSearchSubmit = () => {
     setActiveCategory('');
-    void loadTenor(apiKey, searchText);
+    void runStickerSearch(searchText);
   };
 
   const handleSelectCategory = (catId: string, query: string) => {
     setActiveCategory(catId);
     setSearchText(query);
-    void loadTenor(apiKey, query);
+    void runStickerSearch(query);
   };
+
+  const filteredStudioItems = studioSearch.trim()
+    ? STICKER_CATALOG.filter(
+        (item) =>
+          item.name.toLowerCase().includes(studioSearch.trim().toLowerCase()) ||
+          item.label.toLowerCase().includes(studioSearch.trim().toLowerCase())
+      )
+    : STICKER_CATALOG;
 
   const renderStudioItem = ({ item }: { item: StickerCatalogItem }) => {
     if (item.kind === 'badge') {
@@ -186,23 +173,26 @@ export const StickersModal: React.FC<StickersModalProps> = ({
     );
   };
 
-  const renderTenorItem = ({ item }: { item: TenorStickerItem }) => (
+  const renderRemoteItem = ({ item }: { item: RemoteStickerItem }) => (
     <Pressable
       onPress={() => {
-        onSelectTenorSticker(item);
+        onSelectRemoteSticker(item);
         onClose();
       }}
-      style={styles.tenorCard}
+      style={styles.remoteCard}
     >
-      <Image
-        source={{ uri: item.previewUrl }}
-        style={styles.tenorImage}
-        resizeMode="contain"
-      />
+      <View style={styles.remotePreviewWrap}>
+        <Image
+          source={{ uri: item.previewUrl }}
+          style={styles.remoteImage}
+          resizeMode="contain"
+        />
+      </View>
+      <Text style={styles.cardLabel} numberOfLines={1}>
+        {item.title}
+      </Text>
     </Pressable>
   );
-
-  const hasApiKey = apiKey.trim().length > 0;
 
   return (
     <Modal
@@ -220,11 +210,28 @@ export const StickersModal: React.FC<StickersModalProps> = ({
         <View style={[styles.sheet, { paddingBottom: Math.max(16, insets.bottom + 8) }]}>
           <View style={styles.handleBar} />
 
-          {/* Header */}
+          {/* Header Tabs */}
           <View style={styles.header}>
             <View style={styles.tabGroup}>
               <Pressable
-                onPress={() => void handleSwitchTab('studio')}
+                onPress={() => setActiveTab('discover')}
+                style={[
+                  styles.tabBtn,
+                  activeTab === 'discover' ? styles.tabBtnActive : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.tabBtnText,
+                    activeTab === 'discover' ? styles.tabBtnTextActive : null,
+                  ]}
+                >
+                  Discover Stickers
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => setActiveTab('studio')}
                 style={[
                   styles.tabBtn,
                   activeTab === 'studio' ? styles.tabBtnActive : null,
@@ -236,36 +243,26 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                     activeTab === 'studio' ? styles.tabBtnTextActive : null,
                   ]}
                 >
-                  Studio Stickers
-                </Text>
-              </Pressable>
-
-              <Pressable
-                onPress={() => void handleSwitchTab('tenor')}
-                style={[
-                  styles.tabBtn,
-                  activeTab === 'tenor' ? styles.tabBtnActive : null,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.tabBtnText,
-                    activeTab === 'tenor' ? styles.tabBtnTextActive : null,
-                  ]}
-                >
-                  Tenor Stickers
+                  IG Badges
                 </Text>
               </Pressable>
             </View>
 
             <View style={styles.headerActions}>
-              {activeTab === 'tenor' && hasApiKey ? (
+              {activeTab === 'discover' ? (
                 <Pressable
                   onPress={() => setShowKeyEditor((prev) => !prev)}
-                  style={styles.keyIconBtn}
+                  style={[
+                    styles.keyIconBtn,
+                    tenorKey ? styles.keyIconBtnActive : null,
+                  ]}
                   hitSlop={8}
                 >
-                  <Feather name="key" size={15} color={THEME.textSecondary} />
+                  <Feather
+                    name="key"
+                    size={14}
+                    color={tenorKey ? THEME.accentText : THEME.textSecondary}
+                  />
                 </Pressable>
               ) : null}
               <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8}>
@@ -274,150 +271,159 @@ export const StickersModal: React.FC<StickersModalProps> = ({
             </View>
           </View>
 
-          {activeTab === 'studio' ? (
-            <FlatList
-              key="studio-grid"
-              data={STICKER_CATALOG}
-              keyExtractor={(item) => item.id}
-              numColumns={3}
-              renderItem={renderStudioItem}
-              contentContainerStyle={styles.gridContent}
-              columnWrapperStyle={styles.gridRow}
-              showsVerticalScrollIndicator={false}
-            />
-          ) : (
-            <View style={styles.tenorContainer}>
-              {!hasApiKey || showKeyEditor ? (
+          {activeTab === 'discover' ? (
+            <View style={styles.flexOne}>
+              {showKeyEditor ? (
                 <View style={styles.keySetupCard}>
-                  <View style={styles.keySetupHeader}>
-                    <Feather name="key" size={16} color={THEME.textPrimary} />
-                    <Text style={styles.keySetupTitle}>Connect Tenor Stickers</Text>
-                  </View>
+                  <Text style={styles.keySetupTitle}>Optional Tenor API v2 Key</Text>
                   <Text style={styles.keySetupDesc}>
-                    Enter your free Google Tenor API v2 key (or set{' '}
-                    <Text style={styles.codeInline}>EXPO_PUBLIC_TENOR_API_KEY</Text> in{' '}
-                    <Text style={styles.codeInline}>.env</Text>) to search live transparent
-                    Tenor stickers.
+                    Stickers already work out of the box. Paste a Google Tenor API v2 key here
+                    if you want to switch to Tenor’s catalog.
                   </Text>
                   <TextInput
                     value={keyInput}
                     onChangeText={setKeyInput}
-                    placeholder="Paste Tenor API Key..."
+                    placeholder="Optional Tenor API Key (leave empty for default)..."
                     placeholderTextColor={THEME.textMuted}
                     autoCapitalize="none"
                     autoCorrect={false}
                     style={styles.keyInput}
                   />
                   <View style={styles.keyBtnRow}>
-                    {showKeyEditor ? (
-                      <Pressable
-                        onPress={() => setShowKeyEditor(false)}
-                        style={styles.keyCancelBtn}
-                      >
-                        <Text style={styles.keyCancelText}>Cancel</Text>
-                      </Pressable>
-                    ) : null}
+                    <Pressable
+                      onPress={() => setShowKeyEditor(false)}
+                      style={styles.keyCancelBtn}
+                    >
+                      <Text style={styles.keyCancelText}>Cancel</Text>
+                    </Pressable>
                     <Pressable onPress={() => void handleSaveKey()} style={styles.keySaveBtn}>
-                      <Text style={styles.keySaveText}>Save & Load Stickers</Text>
+                      <Text style={styles.keySaveText}>Apply</Text>
                     </Pressable>
                   </View>
                 </View>
               ) : null}
 
-              {hasApiKey ? (
-                <>
-                  {/* Search Bar */}
-                  <View style={styles.searchBar}>
-                    <Feather name="search" size={16} color={THEME.textMuted} />
-                    <TextInput
-                      value={searchText}
-                      onChangeText={setSearchText}
-                      onSubmitEditing={handleSearchSubmit}
-                      returnKeyType="search"
-                      placeholder="Search Tenor stickers (e.g. sparkle, love)..."
-                      placeholderTextColor={THEME.textMuted}
-                      style={styles.searchInput}
-                    />
-                    {searchText.length > 0 ? (
-                      <Pressable
-                        onPress={() => {
-                          setSearchText('');
-                          setActiveCategory('trending');
-                          void loadTenor(apiKey, '');
-                        }}
-                        hitSlop={8}
-                      >
-                        <Feather name="x-circle" size={16} color={THEME.textMuted} />
-                      </Pressable>
-                    ) : null}
-                    <Pressable onPress={handleSearchSubmit} style={styles.searchGoBtn}>
-                      <Text style={styles.searchGoText}>Go</Text>
-                    </Pressable>
-                  </View>
-
-                  {/* Category Pills */}
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={styles.catScroll}
-                    contentContainerStyle={styles.catRow}
+              {/* Search Bar */}
+              <View style={styles.searchBar}>
+                <Feather name="search" size={16} color={THEME.textMuted} />
+                <TextInput
+                  value={searchText}
+                  onChangeText={setSearchText}
+                  onSubmitEditing={handleSearchSubmit}
+                  returnKeyType="search"
+                  placeholder="Search stickers (e.g. heart, sparkle, cat)..."
+                  placeholderTextColor={THEME.textMuted}
+                  style={styles.searchInput}
+                />
+                {searchText.length > 0 ? (
+                  <Pressable
+                    onPress={() => {
+                      setSearchText('');
+                      setActiveCategory('trending');
+                      void runStickerSearch('');
+                    }}
+                    hitSlop={8}
                   >
-                    {TENOR_CATEGORIES.map((cat) => {
-                      const active = activeCategory === cat.id;
-                      return (
-                        <Pressable
-                          key={cat.id}
-                          onPress={() => handleSelectCategory(cat.id, cat.query)}
-                          style={[styles.catPill, active ? styles.catPillActive : null]}
-                        >
-                          <Text
-                            style={[
-                              styles.catPillText,
-                              active ? styles.catPillTextActive : null,
-                            ]}
-                          >
-                            {cat.label}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
+                    <Feather name="x-circle" size={16} color={THEME.textMuted} />
+                  </Pressable>
+                ) : null}
+                <Pressable onPress={handleSearchSubmit} style={styles.searchGoBtn}>
+                  <Text style={styles.searchGoText}>Search</Text>
+                </Pressable>
+              </View>
 
-                  {isLoadingTenor ? (
-                    <View style={styles.centerBox}>
-                      <ActivityIndicator size="small" color={THEME.textPrimary} />
-                      <Text style={styles.centerText}>Loading Tenor stickers…</Text>
-                    </View>
-                  ) : tenorError ? (
-                    <View style={styles.centerBox}>
-                      <Feather name="alert-circle" size={22} color={THEME.danger} />
-                      <Text style={styles.errorText}>{tenorError}</Text>
-                      <Pressable
-                        onPress={() => setShowKeyEditor(true)}
-                        style={styles.retryBtn}
+              {/* Category Chips */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.catScroll}
+                contentContainerStyle={styles.catRow}
+              >
+                {STICKER_CATEGORIES.map((cat) => {
+                  const active = activeCategory === cat.id;
+                  return (
+                    <Pressable
+                      key={cat.id}
+                      onPress={() => handleSelectCategory(cat.id, cat.query)}
+                      style={[styles.catPill, active ? styles.catPillActive : null]}
+                    >
+                      <Text
+                        style={[
+                          styles.catPillText,
+                          active ? styles.catPillTextActive : null,
+                        ]}
                       >
-                        <Text style={styles.retryText}>Update API Key</Text>
-                      </Pressable>
-                    </View>
-                  ) : tenorResults.length === 0 ? (
-                    <View style={styles.centerBox}>
-                      <Feather name="smile" size={24} color={THEME.textMuted} />
-                      <Text style={styles.centerText}>No stickers found for that search.</Text>
-                    </View>
-                  ) : (
-                    <FlatList
-                      key="tenor-grid"
-                      data={tenorResults}
-                      keyExtractor={(item) => item.id}
-                      numColumns={3}
-                      renderItem={renderTenorItem}
-                      contentContainerStyle={styles.gridContent}
-                      columnWrapperStyle={styles.gridRow}
-                      showsVerticalScrollIndicator={false}
-                    />
-                  )}
-                </>
-              ) : null}
+                        {cat.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+
+              {isLoading ? (
+                <View style={styles.centerBox}>
+                  <ActivityIndicator size="small" color={THEME.textPrimary} />
+                  <Text style={styles.centerText}>Loading stickers…</Text>
+                </View>
+              ) : errorMsg ? (
+                <View style={styles.centerBox}>
+                  <Feather name="alert-circle" size={22} color={THEME.danger} />
+                  <Text style={styles.errorText}>{errorMsg}</Text>
+                  <Pressable
+                    onPress={() => void runStickerSearch(searchText)}
+                    style={styles.retryBtn}
+                  >
+                    <Text style={styles.retryText}>Retry</Text>
+                  </Pressable>
+                </View>
+              ) : remoteResults.length === 0 ? (
+                <View style={styles.centerBox}>
+                  <Feather name="smile" size={24} color={THEME.textMuted} />
+                  <Text style={styles.centerText}>
+                    No stickers found. Try another keyword like &quot;love&quot; or &quot;cat&quot;.
+                  </Text>
+                </View>
+              ) : (
+                <FlatList
+                  key="remote-grid"
+                  data={remoteResults}
+                  keyExtractor={(item) => item.id}
+                  numColumns={3}
+                  renderItem={renderRemoteItem}
+                  contentContainerStyle={styles.gridContent}
+                  columnWrapperStyle={styles.gridRow}
+                  showsVerticalScrollIndicator={false}
+                />
+              )}
+            </View>
+          ) : (
+            <View style={styles.flexOne}>
+              <View style={styles.searchBar}>
+                <Feather name="search" size={16} color={THEME.textMuted} />
+                <TextInput
+                  value={studioSearch}
+                  onChangeText={setStudioSearch}
+                  placeholder="Filter IG badges & icons..."
+                  placeholderTextColor={THEME.textMuted}
+                  style={styles.searchInput}
+                />
+                {studioSearch.length > 0 ? (
+                  <Pressable onPress={() => setStudioSearch('')} hitSlop={8}>
+                    <Feather name="x-circle" size={16} color={THEME.textMuted} />
+                  </Pressable>
+                ) : null}
+              </View>
+
+              <FlatList
+                key="studio-grid"
+                data={filteredStudioItems}
+                keyExtractor={(item) => item.id}
+                numColumns={3}
+                renderItem={renderStudioItem}
+                contentContainerStyle={styles.gridContent}
+                columnWrapperStyle={styles.gridRow}
+                showsVerticalScrollIndicator={false}
+              />
             </View>
           )}
         </View>
@@ -441,7 +447,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 22,
     borderTopWidth: 1,
     borderColor: THEME.border,
-    height: '74%',
+    height: '76%',
     paddingTop: 10,
   },
   handleBar: {
@@ -466,7 +472,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tabBtn: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 999,
     backgroundColor: THEME.surfaceSubtle,
@@ -500,6 +506,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  keyIconBtnActive: {
+    backgroundColor: THEME.accent,
+    borderColor: THEME.accent,
+  },
   closeBtn: {
     width: 32,
     height: 32,
@@ -507,6 +517,9 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.surfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  flexOne: {
+    flex: 1,
   },
   gridContent: {
     padding: 14,
@@ -559,40 +572,29 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: THEME.textPrimary,
   },
-  tenorContainer: {
-    flex: 1,
-  },
   keySetupCard: {
-    margin: 16,
-    padding: 16,
+    marginHorizontal: 14,
+    marginTop: 12,
+    padding: 14,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: THEME.border,
     backgroundColor: THEME.surfaceSubtle,
   },
-  keySetupHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
-  },
   keySetupTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     color: THEME.textPrimary,
+    marginBottom: 4,
   },
   keySetupDesc: {
     fontSize: 12,
     color: THEME.textSecondary,
-    lineHeight: 18,
-    marginBottom: 12,
-  },
-  codeInline: {
-    fontWeight: '700',
-    color: THEME.textPrimary,
+    lineHeight: 17,
+    marginBottom: 10,
   },
   keyInput: {
-    height: 42,
+    height: 40,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: THEME.borderStrong,
@@ -608,7 +610,7 @@ const styles = StyleSheet.create({
   },
   keyCancelBtn: {
     flex: 1,
-    height: 40,
+    height: 38,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: THEME.border,
@@ -617,20 +619,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   keyCancelText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
     color: THEME.textSecondary,
   },
   keySaveBtn: {
-    flex: 2,
-    height: 40,
+    flex: 1.5,
+    height: 38,
     borderRadius: 10,
     backgroundColor: THEME.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   keySaveText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
     color: THEME.accentText,
   },
@@ -691,19 +693,27 @@ const styles = StyleSheet.create({
   catPillTextActive: {
     color: THEME.accentText,
   },
-  tenorCard: {
+  remoteCard: {
     flex: 1,
     maxWidth: '32%',
-    aspectRatio: 1,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: THEME.border,
-    backgroundColor: THEME.surfaceSubtle,
+    backgroundColor: THEME.surface,
     padding: 8,
+    alignItems: 'center',
+  },
+  remotePreviewWrap: {
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: 8,
+    backgroundColor: THEME.surfaceSubtle,
+    padding: 6,
+    marginBottom: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tenorImage: {
+  remoteImage: {
     width: '100%',
     height: '100%',
   },
