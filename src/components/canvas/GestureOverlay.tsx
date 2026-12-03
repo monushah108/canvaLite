@@ -6,7 +6,6 @@ import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  type SharedValue,
 } from 'react-native-reanimated';
 import { THEME } from '@/constants/theme';
 import type { ActiveTransformValues } from '@/components/canvas/SkiaCanvasStage';
@@ -98,20 +97,22 @@ const CornerHandle: React.FC<CornerHandleProps> = ({
   activeTransform,
   onCommit,
 }) => {
+  const { x: activeX, y: activeY, scale: activeScale, rotation: activeRotation } = activeTransform;
   const startScale = useSharedValue(1);
   const startVecX = useSharedValue(0);
   const startVecY = useSharedValue(0);
 
   const panGesture = Gesture.Pan()
     .onStart(() => {
-      startScale.value = activeTransform.scale.value;
-      const lx = cornerX * baseHalfW * activeTransform.scale.value * displayScale;
-      const ly = cornerY * baseHalfH * activeTransform.scale.value * displayScale;
-      const rot = activeTransform.rotation.value;
+      const currentScale = activeScale.value;
+      startScale.set(currentScale);
+      const lx = cornerX * baseHalfW * currentScale * displayScale;
+      const ly = cornerY * baseHalfH * currentScale * displayScale;
+      const rot = activeRotation.value;
       const cos = Math.cos(rot);
       const sin = Math.sin(rot);
-      startVecX.value = lx * cos - ly * sin;
-      startVecY.value = lx * sin + ly * cos;
+      startVecX.set(lx * cos - ly * sin);
+      startVecY.set(lx * sin + ly * cos);
     })
     .onUpdate((e) => {
       const r0 = Math.hypot(startVecX.value, startVecY.value);
@@ -123,22 +124,22 @@ const CornerHandle: React.FC<CornerHandleProps> = ({
       const projected = nx * ux + ny * uy;
       const ratio = projected / r0;
       const nextScale = Math.min(8, Math.max(0.15, startScale.value * ratio));
-      activeTransform.scale.value = nextScale;
+      activeScale.set(nextScale);
     })
     .onEnd(() => {
       runOnJS(onCommit)(
-        activeTransform.x.value,
-        activeTransform.y.value,
-        activeTransform.scale.value,
-        activeTransform.rotation.value
+        activeX.value,
+        activeY.value,
+        activeScale.value,
+        activeRotation.value
       );
     });
 
   const handleStyle = useAnimatedStyle(() => {
-    const cx = activeTransform.x.value * displayScale;
-    const cy = activeTransform.y.value * displayScale;
-    const sc = activeTransform.scale.value;
-    const rot = activeTransform.rotation.value;
+    const cx = activeX.value * displayScale;
+    const cy = activeY.value * displayScale;
+    const sc = activeScale.value;
+    const rot = activeRotation.value;
     const lx = cornerX * baseHalfW * sc * displayScale;
     const ly = cornerY * baseHalfH * sc * displayScale;
     const rx = lx * Math.cos(rot) - ly * Math.sin(rot);
@@ -174,17 +175,18 @@ const RotationHandle: React.FC<RotationHandleProps> = ({
   activeTransform,
   onCommit,
 }) => {
+  const { x: activeX, y: activeY, scale: activeScale, rotation: activeRotation } = activeTransform;
   const startRotation = useSharedValue(0);
   const startVecX = useSharedValue(0);
   const startVecY = useSharedValue(0);
 
   const panGesture = Gesture.Pan()
     .onStart(() => {
-      startRotation.value = activeTransform.rotation.value;
-      const ly = -(baseHalfH * activeTransform.scale.value * displayScale + ROTATION_HANDLE_OFFSET);
-      const rot = activeTransform.rotation.value;
-      startVecX.value = -ly * Math.sin(rot);
-      startVecY.value = ly * Math.cos(rot);
+      const rot = activeRotation.value;
+      startRotation.set(rot);
+      const ly = -(baseHalfH * activeScale.value * displayScale + ROTATION_HANDLE_OFFSET);
+      startVecX.set(-ly * Math.sin(rot));
+      startVecY.set(ly * Math.cos(rot));
     })
     .onUpdate((e) => {
       const startAngle = Math.atan2(startVecY.value, startVecX.value);
@@ -193,28 +195,27 @@ const RotationHandle: React.FC<RotationHandleProps> = ({
         startVecX.value + e.translationX
       );
       let nextRot = startRotation.value + (curAngle - startAngle);
-      // Gentle magnetic snap near 0, 90, -90, 180 degrees
       const snapStep = Math.PI / 2;
       const nearest = Math.round(nextRot / snapStep) * snapStep;
       if (Math.abs(nextRot - nearest) < 0.045) {
         nextRot = nearest;
       }
-      activeTransform.rotation.value = nextRot;
+      activeRotation.set(nextRot);
     })
     .onEnd(() => {
       runOnJS(onCommit)(
-        activeTransform.x.value,
-        activeTransform.y.value,
-        activeTransform.scale.value,
-        activeTransform.rotation.value
+        activeX.value,
+        activeY.value,
+        activeScale.value,
+        activeRotation.value
       );
     });
 
   const handleStyle = useAnimatedStyle(() => {
-    const cx = activeTransform.x.value * displayScale;
-    const cy = activeTransform.y.value * displayScale;
-    const sc = activeTransform.scale.value;
-    const rot = activeTransform.rotation.value;
+    const cx = activeX.value * displayScale;
+    const cy = activeY.value * displayScale;
+    const sc = activeScale.value;
+    const rot = activeRotation.value;
     const ly = -(baseHalfH * sc * displayScale + ROTATION_HANDLE_OFFSET);
     const rx = -ly * Math.sin(rot);
     const ry = ly * Math.cos(rot);
@@ -252,6 +253,14 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
   onCommitTransform,
   onDeleteSelected,
 }) => {
+  const {
+    layerId: activeLayerId,
+    x: activeX,
+    y: activeY,
+    scale: activeScale,
+    rotation: activeRotation,
+  } = activeTransform;
+
   const selectedLayer = layers.find((l) => l.id === selectedLayerId && l.visible) ?? null;
 
   const startX = useSharedValue(0);
@@ -263,21 +272,21 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
 
   useEffect(() => {
     if (selectedLayer) {
-      activeTransform.layerId.value = selectedLayer.id;
-      activeTransform.x.value = selectedLayer.x;
-      activeTransform.y.value = selectedLayer.y;
-      activeTransform.scale.value = selectedLayer.scale;
-      activeTransform.rotation.value = selectedLayer.rotation;
+      activeLayerId.set(selectedLayer.id);
+      activeX.set(selectedLayer.x);
+      activeY.set(selectedLayer.y);
+      activeScale.set(selectedLayer.scale);
+      activeRotation.set(selectedLayer.rotation);
     } else {
-      activeTransform.layerId.value = null;
+      activeLayerId.set(null);
     }
   }, [
-    selectedLayer?.id,
-    selectedLayer?.x,
-    selectedLayer?.y,
-    selectedLayer?.scale,
-    selectedLayer?.rotation,
-    activeTransform,
+    selectedLayer,
+    activeLayerId,
+    activeX,
+    activeY,
+    activeScale,
+    activeRotation,
   ]);
 
   const commitFromUI = (x: number, y: number, scale: number, rotation: number) => {
@@ -294,8 +303,8 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
   const panGesture = Gesture.Pan()
     .minDistance(2)
     .onStart(() => {
-      startX.value = activeTransform.x.value;
-      startY.value = activeTransform.y.value;
+      startX.set(activeX.value);
+      startY.set(activeY.value);
     })
     .onUpdate((e) => {
       const snapThresholdCanvas = SNAP_DISPLAY_THRESHOLD / Math.max(0.05, displayScale);
@@ -307,62 +316,62 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
 
       if (Math.abs(nextX - centerX) < snapThresholdCanvas) {
         nextX = centerX;
-        showSnapX.value = true;
+        showSnapX.set(true);
       } else {
-        showSnapX.value = false;
+        showSnapX.set(false);
       }
 
       if (Math.abs(nextY - centerY) < snapThresholdCanvas) {
         nextY = centerY;
-        showSnapY.value = true;
+        showSnapY.set(true);
       } else {
-        showSnapY.value = false;
+        showSnapY.set(false);
       }
 
-      activeTransform.x.value = nextX;
-      activeTransform.y.value = nextY;
+      activeX.set(nextX);
+      activeY.set(nextY);
     })
     .onFinalize(() => {
-      showSnapX.value = false;
-      showSnapY.value = false;
+      showSnapX.set(false);
+      showSnapY.set(false);
       runOnJS(commitFromUI)(
-        activeTransform.x.value,
-        activeTransform.y.value,
-        activeTransform.scale.value,
-        activeTransform.rotation.value
+        activeX.value,
+        activeY.value,
+        activeScale.value,
+        activeRotation.value
       );
     });
 
   const pinchGesture = Gesture.Pinch()
     .onStart(() => {
-      startScale.value = activeTransform.scale.value;
+      startScale.set(activeScale.value);
     })
     .onUpdate((e) => {
       const nextScale = Math.min(8, Math.max(0.15, startScale.value * e.scale));
-      activeTransform.scale.value = nextScale;
+      activeScale.set(nextScale);
     })
     .onFinalize(() => {
       runOnJS(commitFromUI)(
-        activeTransform.x.value,
-        activeTransform.y.value,
-        activeTransform.scale.value,
-        activeTransform.rotation.value
+        activeX.value,
+        activeY.value,
+        activeScale.value,
+        activeRotation.value
       );
     });
 
   const rotateGesture = Gesture.Rotation()
     .onStart(() => {
-      startRotation.value = activeTransform.rotation.value;
+      startRotation.set(activeRotation.value);
     })
     .onUpdate((e) => {
-      activeTransform.rotation.value = startRotation.value + e.rotation;
+      activeRotation.set(startRotation.value + e.rotation);
     })
     .onFinalize(() => {
       runOnJS(commitFromUI)(
-        activeTransform.x.value,
-        activeTransform.y.value,
-        activeTransform.scale.value,
-        activeTransform.rotation.value
+        activeX.value,
+        activeY.value,
+        activeScale.value,
+        activeRotation.value
       );
     });
 
@@ -385,10 +394,10 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
     if (!selectedLayer) {
       return { opacity: 0 };
     }
-    const w = selectedLayer.width * activeTransform.scale.value * displayScale;
-    const h = selectedLayer.height * activeTransform.scale.value * displayScale;
-    const cx = activeTransform.x.value * displayScale;
-    const cy = activeTransform.y.value * displayScale;
+    const w = selectedLayer.width * activeScale.value * displayScale;
+    const h = selectedLayer.height * activeScale.value * displayScale;
+    const cx = activeX.value * displayScale;
+    const cy = activeY.value * displayScale;
 
     return {
       opacity: 1,
@@ -397,7 +406,7 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
       transform: [
         { translateX: cx - w / 2 },
         { translateY: cy - h / 2 },
-        { rotate: `${activeTransform.rotation.value}rad` },
+        { rotate: `${activeRotation.value}rad` },
       ],
     };
   }, [selectedLayer?.id, selectedLayer?.width, selectedLayer?.height, displayScale]);
@@ -406,10 +415,10 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
     if (!selectedLayer) {
       return { opacity: 0 };
     }
-    const cx = activeTransform.x.value * displayScale;
-    const cy = activeTransform.y.value * displayScale;
-    const sc = activeTransform.scale.value;
-    const rot = activeTransform.rotation.value;
+    const cx = activeX.value * displayScale;
+    const cy = activeY.value * displayScale;
+    const sc = activeScale.value;
+    const rot = activeRotation.value;
     const ly = (selectedLayer.height / 2) * sc * displayScale + DELETE_HANDLE_OFFSET;
     const rx = -ly * Math.sin(rot);
     const ry = ly * Math.cos(rot);

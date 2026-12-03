@@ -142,9 +142,9 @@ export default function EditorScreen() {
   }));
 
   const handleResetViewport = () => {
-    vpScale.value = withTiming(1, { duration: 180 });
-    vpTranslateX.value = withTiming(0, { duration: 180 });
-    vpTranslateY.value = withTiming(0, { duration: 180 });
+    vpScale.set(withTiming(1, { duration: 180 }));
+    vpTranslateX.set(withTiming(0, { duration: 180 }));
+    vpTranslateY.set(withTiming(0, { duration: 180 }));
     setZoomPercent(100);
   };
 
@@ -412,30 +412,32 @@ export default function EditorScreen() {
         onDeleteLayer={deleteLayer}
       />
 
-      <TextEditModal
-        visible={editingTextLayer !== null}
-        initialText={editingTextLayer?.text ?? ''}
-        onCancel={() => setEditingTextLayer(null)}
-        onSave={(nextText) => {
-          if (editingTextLayer) {
+      {editingTextLayer ? (
+        <TextEditModal
+          key={editingTextLayer.id}
+          visible
+          initialText={editingTextLayer.text}
+          onCancel={() => setEditingTextLayer(null)}
+          onSave={(nextText) => {
             updateLayer(editingTextLayer.id, { text: nextText });
-          }
-          setEditingTextLayer(null);
-        }}
-      />
+            setEditingTextLayer(null);
+          }}
+        />
+      ) : null}
 
-      <CropRotateModal
-        visible={croppingImageLayer !== null}
-        uri={croppingImageLayer?.uri ?? ''}
-        naturalWidth={croppingImageLayer?.naturalWidth ?? 1}
-        naturalHeight={croppingImageLayer?.naturalHeight ?? 1}
-        onClose={() => setCroppingImageLayer(null)}
-        onApply={(nextUri, nextW, nextH) => {
-          if (croppingImageLayer) {
+      {croppingImageLayer ? (
+        <CropRotateModal
+          key={croppingImageLayer.id}
+          visible
+          uri={croppingImageLayer.uri}
+          naturalWidth={croppingImageLayer.naturalWidth}
+          naturalHeight={croppingImageLayer.naturalHeight}
+          onClose={() => setCroppingImageLayer(null)}
+          onApply={(nextUri, nextW, nextH) => {
             replaceImageSource(croppingImageLayer.id, nextUri, nextW, nextH);
-          }
-        }}
-      />
+          }}
+        />
+      ) : null}
 
       <ExportModal
         visible={exportVisible}
