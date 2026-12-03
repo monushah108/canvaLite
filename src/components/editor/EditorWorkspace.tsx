@@ -29,6 +29,7 @@ import {
 import { BottomToolbar } from '@/components/editor/BottomToolbar';
 import { CropRotateModal } from '@/components/editor/CropRotateModal';
 import { LayersSheet } from '@/components/editor/LayersSheet';
+import { StickersModal } from '@/components/editor/StickersModal';
 import { TextEditModal } from '@/components/editor/TextEditModal';
 import { THEME } from '@/constants/theme';
 import { useCanvasStore } from '@/store/useCanvasStore';
@@ -73,6 +74,7 @@ export default function EditorWorkspace() {
 
   const [stageLayout, setStageLayout] = useState({ width: 320, height: 420 });
   const [layersVisible, setLayersVisible] = useState(false);
+  const [stickersVisible, setStickersVisible] = useState(false);
   const [exportVisible, setExportVisible] = useState(false);
   const [editingTextLayer, setEditingTextLayer] = useState<TextLayer | null>(null);
   const [croppingImageLayer, setCroppingImageLayer] = useState<ImageLayer | null>(null);
@@ -122,17 +124,7 @@ export default function EditorWorkspace() {
       vpTranslateY.value = vpSavedY.value + e.translationY;
     });
 
-  const viewportBgTap = Gesture.Tap().onEnd((_e, success) => {
-    if (success) {
-      runOnJS(selectLayer)(null);
-    }
-  });
-
-  const viewportGesture = Gesture.Simultaneous(
-    viewportBgTap,
-    viewportPinch,
-    viewportPan
-  );
+  const viewportGesture = Gesture.Simultaneous(viewportPinch, viewportPan);
 
   const viewportStyle = useAnimatedStyle(() => ({
     transform: [
@@ -332,6 +324,10 @@ export default function EditorWorkspace() {
 
       {/* Center Stage */}
       <View style={styles.stageContainer} onLayout={handleStageLayout}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => selectLayer(null)}
+        />
         <GestureDetector gesture={viewportGesture}>
           <Animated.View style={[styles.viewportWrap, viewportStyle]}>
             <View
@@ -383,7 +379,7 @@ export default function EditorWorkspace() {
         onAddPhoto={() => void handleAddPhoto()}
         onAddText={handleAddText}
         onAddShape={handleAddShape}
-        onAddSticker={handleAddSticker}
+        onOpenStickers={() => setStickersVisible(true)}
         onSelectTopImageOrAlert={handleSelectTopImageOrAlert}
         onChangeBackground={setBackgroundColor}
         onChangeBackgroundGradient={setBackgroundGradient}
@@ -446,6 +442,20 @@ export default function EditorWorkspace() {
           }}
         />
       ) : null}
+
+      <StickersModal
+        visible={stickersVisible}
+        onClose={() => setStickersVisible(false)}
+        onSelectStudioSticker={handleAddSticker}
+        onSelectTenorSticker={(item) => {
+          addImageLayer({
+            uri: item.mediaUrl,
+            naturalWidth: item.width,
+            naturalHeight: item.height,
+            name: item.title,
+          });
+        }}
+      />
 
       <ExportModal
         visible={exportVisible}

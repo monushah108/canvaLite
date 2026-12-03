@@ -17,7 +17,6 @@ import {
   FILTER_OPTIONS,
   FONT_OPTIONS,
   SHAPE_OPTIONS,
-  STICKER_CATALOG,
   THEME,
 } from '@/constants/theme';
 import type {
@@ -30,7 +29,6 @@ import type {
   Layer,
   ShapeLayer,
   ShapeType,
-  StickerId,
   StickerLayer,
   StickerVariant,
   TextAlignOption,
@@ -40,7 +38,6 @@ import type {
 type ActivePanel =
   | null
   | 'shapes'
-  | 'stickers'
   | 'background'
   | 'text-font'
   | 'text-size'
@@ -65,7 +62,7 @@ interface BottomToolbarProps {
   onAddPhoto: () => void;
   onAddText: () => void;
   onAddShape: (shapeType: ShapeType) => void;
-  onAddSticker: (stickerId: StickerId) => void;
+  onOpenStickers: () => void;
   onSelectTopImageOrAlert: () => void;
   onChangeBackground: (color: string) => void;
   onChangeBackgroundGradient: (gradient: BackgroundGradient | null) => void;
@@ -139,7 +136,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onAddPhoto,
   onAddText,
   onAddShape,
-  onAddSticker,
+  onOpenStickers,
   onSelectTopImageOrAlert,
   onChangeBackground,
   onChangeBackgroundGradient,
@@ -204,60 +201,6 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 style={styles.chipBtn}
               >
                 <Text style={styles.chipText}>{item.label}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      );
-    }
-
-    if (panel === 'stickers') {
-      const badges = STICKER_CATALOG.filter((s) => s.kind === 'badge');
-      const icons = STICKER_CATALOG.filter((s) => s.kind === 'icon');
-      return (
-        <View style={styles.subPanel}>
-          <View style={styles.subHeader}>
-            <Text style={styles.subTitle}>Instagram Stickers & Badges</Text>
-            <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-              <Feather name="x" size={16} color={THEME.textMuted} />
-            </Pressable>
-          </View>
-          <Text style={styles.subGroupLabel}>Social Badges</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={[styles.horizontalRow, { marginBottom: 10 }]}
-          >
-            {badges.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => {
-                  onAddSticker(item.id);
-                  setPanel(null);
-                }}
-                style={[styles.stickerBadgePreview, { backgroundColor: item.defaultColor }]}
-              >
-                <Text style={styles.stickerBadgeText}>{item.label}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-          <Text style={styles.subGroupLabel}>Aesthetic Icons</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalRow}
-          >
-            {icons.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => {
-                  onAddSticker(item.id);
-                  setPanel(null);
-                }}
-                style={styles.chipBtn}
-              >
-                <View style={[styles.dotIndicator, { backgroundColor: item.defaultColor }]} />
-                <Text style={styles.chipText}>{item.name}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -969,8 +912,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           <ToolButton
             icon="star"
             label="Stickers"
-            active={panel === 'stickers'}
-            onPress={() => togglePanel('stickers')}
+            onPress={onOpenStickers}
           />
           <ToolButton
             icon="square"

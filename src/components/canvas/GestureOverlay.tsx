@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -46,8 +46,8 @@ const UnselectedLayerHitbox: React.FC<UnselectedLayerHitboxProps> = ({
 }) => {
   if (!layer.visible || layer.locked) return null;
 
-  const boxW = layer.width * displayScale;
-  const boxH = layer.height * displayScale;
+  const boxW = Math.max(40, layer.width * displayScale);
+  const boxH = Math.max(40, layer.height * displayScale);
   const left = layer.x * displayScale - boxW / 2;
   const top = layer.y * displayScale - boxH / 2;
 
@@ -390,6 +390,14 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
     rotateGesture
   );
 
+  const deleteTapGesture = Gesture.Tap()
+    .maxDuration(400)
+    .onEnd((_e, success) => {
+      if (success && selectedLayer) {
+        runOnJS(onDeleteSelected)(selectedLayer.id);
+      }
+    });
+
   const selectedBoxStyle = useAnimatedStyle(() => {
     if (!selectedLayer) {
       return { opacity: 0 };
@@ -538,15 +546,13 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
             onCommit={commitFromUI}
           />
 
-          <Animated.View style={[styles.deleteBadgeWrap, deleteBadgeStyle]}>
-            <Pressable
-              onPress={() => onDeleteSelected(selectedLayer.id)}
-              style={styles.deleteBadge}
-              hitSlop={8}
-            >
-              <Feather name="trash-2" size={12} color={THEME.danger} />
-            </Pressable>
-          </Animated.View>
+          <GestureDetector gesture={deleteTapGesture}>
+            <Animated.View style={[styles.deleteBadgeWrap, deleteBadgeStyle]}>
+              <View style={styles.deleteBadge}>
+                <Feather name="trash-2" size={13} color={THEME.danger} />
+              </View>
+            </Animated.View>
+          </GestureDetector>
         </>
       ) : null}
     </View>
@@ -623,15 +629,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    width: 28,
-    height: 28,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 20,
   },
   deleteBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     backgroundColor: THEME.surface,
     borderWidth: 1,
     borderColor: THEME.border,
@@ -639,9 +646,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.14,
     shadowRadius: 3,
-    elevation: 2,
+    elevation: 3,
   },
   snapLineVertical: {
     position: 'absolute',
