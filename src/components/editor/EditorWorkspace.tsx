@@ -11,7 +11,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { ImageFormat } from '@shopify/react-native-skia';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -73,9 +73,10 @@ export default function EditorWorkspace() {
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
 
+  const { openStickers } = useLocalSearchParams<{ openStickers?: string }>();
   const [stageLayout, setStageLayout] = useState({ width: 320, height: 420 });
   const [layersVisible, setLayersVisible] = useState(false);
-  const [stickersVisible, setStickersVisible] = useState(false);
+  const [stickersVisible, setStickersVisible] = useState(openStickers === '1');
   const [exportVisible, setExportVisible] = useState(false);
   const [editingTextLayer, setEditingTextLayer] = useState<TextLayer | null>(null);
   const [croppingImageLayer, setCroppingImageLayer] = useState<ImageLayer | null>(null);
