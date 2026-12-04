@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import type { Ionicons } from '@expo/vector-icons';
 import type {
   BackgroundGradient,
   BackgroundPattern,
@@ -245,7 +246,7 @@ export interface StickerCatalogItem {
   label: string;
   kind: 'badge' | 'icon';
   defaultColor: string;
-  previewIcon?: string;
+  previewIcon?: keyof typeof Ionicons.glyphMap;
 }
 
 export const STICKER_CATALOG: StickerCatalogItem[] = [

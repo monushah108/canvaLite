@@ -3,7 +3,12 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { resolveFontFamilies, STICKER_CATALOG } from '@/constants/theme';
-import type { BackgroundPattern, InstagramTemplate, TemplateLayer } from '@/types/canvas';
+import type {
+  BackgroundPattern,
+  InstagramTemplate,
+  StickerId,
+  TemplateLayer,
+} from '@/types/canvas';
 
 interface TemplatePreviewProps {
   template: InstagramTemplate;
@@ -12,7 +17,7 @@ interface TemplatePreviewProps {
   borderRadius?: number;
 }
 
-const STICKER_ICON_MAP = new Map(
+const STICKER_ICON_MAP = new Map<StickerId, keyof typeof Ionicons.glyphMap>(
   STICKER_CATALOG.map((item) => [item.id, item.previewIcon ?? 'sparkles'])
 );
 

@@ -39,7 +39,7 @@ import type {
   InstagramTemplate,
 } from '@/types/canvas';
 import {
-  getStoredTenorKey,
+  getTenorApiKey,
   searchStickers,
   type RemoteStickerItem,
 } from '@/utils/tenorApi';
@@ -100,14 +100,14 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
     const loadStickers = async () => {
       try {
-        const key = await getStoredTenorKey();
-        const result = await searchStickers({
+        const key = await getTenorApiKey();
+        const items = await searchStickers({
           query: searchQuery.trim() || 'trending',
           tenorApiKey: key || undefined,
           limit: 10,
         });
         if (!cancelled) {
-          setRemoteStickers(result.items);
+          setRemoteStickers(items);
         }
       } catch {
         // Keep previously loaded items or fallback to catalog badges cleanly
