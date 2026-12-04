@@ -27,6 +27,7 @@ import type { SkImage } from '@shopify/react-native-skia';
 import { resolveFontFamilies } from '@/constants/theme';
 import { buildImageColorMatrix } from '@/utils/colorMatrix';
 import type {
+  BackgroundPattern,
   CanvasConfig,
   ExportMultiplier,
   ImageLayer,
@@ -122,12 +123,13 @@ function isDarkHex(hex: string): boolean {
 }
 
 function buildPatternPath(
-  pattern: 'dots' | 'grid',
+  pattern: Exclude<BackgroundPattern, 'none'>,
   width: number,
   height: number
 ) {
   const builder = Skia.PathBuilder.Make();
-  const step = Math.max(48, Math.round(Math.min(width, height) / 14));
+  const minSide = Math.min(width, height);
+  const step = Math.max(48, Math.round(minSide / 14));
 
   if (pattern === 'grid') {
     for (let x = step; x < width; x += step) {
@@ -137,6 +139,26 @@ function buildPatternPath(
     for (let y = step; y < height; y += step) {
       builder.moveTo(0, y);
       builder.lineTo(width, y);
+    }
+    return builder.detach();
+  }
+
+  if (pattern === 'stripes') {
+    const stripeStep = Math.max(64, Math.round(minSide / 10));
+    for (let offset = -height; offset < width + height; offset += stripeStep) {
+      builder.moveTo(offset, 0);
+      builder.lineTo(offset + height * 0.65, height);
+    }
+    return builder.detach();
+  }
+
+  if (pattern === 'rings') {
+    const cx = width * 0.5;
+    const cy = height * 0.45;
+    const ringStep = Math.max(96, Math.round(minSide / 6));
+    const maxRadius = Math.hypot(width, height) * 0.65;
+    for (let r = ringStep; r < maxRadius; r += ringStep) {
+      builder.addCircle(cx, cy, r);
     }
     return builder.detach();
   }
@@ -152,11 +174,33 @@ function buildPatternPath(
 
 interface BackgroundLayerProps {
   canvasConfig: CanvasConfig;
+  preloadedImage?: SkImage | null;
+  onImageLoaded?: (uri: string, image: SkImage) => void;
 }
 
-const CanvasBackground: React.FC<BackgroundLayerProps> = ({ canvasConfig }) => {
-  const { width, height, backgroundColor, backgroundGradient, backgroundPattern = 'none' } =
-    canvasConfig;
+const CanvasBackground: React.FC<BackgroundLayerProps> = ({
+  canvasConfig,
+  preloadedImage,
+  onImageLoaded,
+}) => {
+  const {
+    width,
+    height,
+    backgroundColor,
+    backgroundGradient,
+    backgroundPattern = 'none',
+    backgroundImageUri,
+    backgroundImageOverlay,
+  } = canvasConfig;
+
+  const hookBgImage = useImage(preloadedImage ? null : backgroundImageUri ?? null);
+  const bgImage = preloadedImage ?? hookBgImage;
+
+  useEffect(() => {
+    if (backgroundImageUri && bgImage && onImageLoaded) {
+      onImageLoaded(backgroundImageUri, bgImage);
+    }
+  }, [backgroundImageUri, bgImage, onImageLoaded]);
 
   const patternPath = useMemo(() => {
     if (backgroundPattern === 'none') return null;
@@ -164,9 +208,14 @@ const CanvasBackground: React.FC<BackgroundLayerProps> = ({ canvasConfig }) => {
   }, [backgroundPattern, width, height]);
 
   const baseColor = backgroundGradient ? backgroundGradient.colors[0] : backgroundColor;
-  const patternColor = isDarkHex(baseColor)
+  const isDarkSurface = Boolean(backgroundImageUri) || isDarkHex(baseColor);
+  const patternColor = isDarkSurface
     ? 'rgba(255, 255, 255, 0.12)'
     : 'rgba(17, 24, 39, 0.08)';
+  const isStrokePattern =
+    backgroundPattern === 'grid' ||
+    backgroundPattern === 'stripes' ||
+    backgroundPattern === 'rings';
 
   return (
     <>
@@ -183,12 +232,45 @@ const CanvasBackground: React.FC<BackgroundLayerProps> = ({ canvasConfig }) => {
           />
         ) : null}
       </Rect>
+      {backgroundGradient?.glowColor && !backgroundImageUri ? (
+        <Group opacity={0.55}>
+          <Circle
+            cx={width * 0.78}
+            cy={height * 0.22}
+            r={Math.min(width, height) * 0.36}
+            color={backgroundGradient.glowColor}
+          >
+            <Blur blur={120} mode="clamp" />
+          </Circle>
+          <Circle
+            cx={width * 0.2}
+            cy={height * 0.8}
+            r={Math.min(width, height) * 0.3}
+            color={backgroundGradient.glowColor}
+          >
+            <Blur blur={120} mode="clamp" />
+          </Circle>
+        </Group>
+      ) : null}
+      {bgImage ? (
+        <SkiaImageView
+          image={bgImage}
+          x={0}
+          y={0}
+          width={width}
+          height={height}
+          fit="cover"
+        />
+      ) : null}
+      {backgroundImageUri && backgroundImageOverlay ? (
+        <Rect x={0} y={0} width={width} height={height} color={backgroundImageOverlay} />
+      ) : null}
       {patternPath ? (
         <Path
           path={patternPath}
           color={patternColor}
-          style={backgroundPattern === 'grid' ? 'stroke' : 'fill'}
-          strokeWidth={backgroundPattern === 'grid' ? 2 : 0}
+          style={isStrokePattern ? 'stroke' : 'fill'}
+          strokeWidth={isStrokePattern ? (backgroundPattern === 'stripes' ? 3 : 2) : 0}
         />
       ) : null}
     </>
@@ -659,9 +741,16 @@ const StaticExportScene: React.FC<StaticExportSceneProps> = ({
     .filter((l) => l.visible)
     .sort((a, b) => a.zIndex - b.zIndex);
 
+  const preloadedBgImage = canvasConfig.backgroundImageUri
+    ? imageCache[canvasConfig.backgroundImageUri] ?? null
+    : null;
+
   return (
     <Group transform={[{ scale }]}>
-      <CanvasBackground canvasConfig={canvasConfig} />
+      <CanvasBackground
+        canvasConfig={canvasConfig}
+        preloadedImage={preloadedBgImage}
+      />
       {sortedVisible.map((layer) => (
         <Group
           key={layer.id}
@@ -749,7 +838,10 @@ export const SkiaCanvasStage = forwardRef<SkiaCanvasStageHandle, SkiaCanvasStage
           opaque
         >
           <Group transform={[{ scale: displayScale }]}>
-            <CanvasBackground canvasConfig={canvasConfig} />
+            <CanvasBackground
+              canvasConfig={canvasConfig}
+              onImageLoaded={handleImageLoaded}
+            />
             {sortedVisibleLayers.map((layer) => (
               <LiveLayerGroup
                 key={layer.id}

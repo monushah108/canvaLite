@@ -123,6 +123,7 @@ export interface CanvasActions {
   setBackgroundColor: (color: string) => void;
   setBackgroundGradient: (gradient: BackgroundGradient | null) => void;
   setBackgroundPattern: (pattern: BackgroundPattern) => void;
+  setBackgroundImage: (imageUri: string | null, overlayColor?: string | null) => void;
   undo: () => void;
   redo: () => void;
 }
@@ -648,7 +649,8 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
     const state = get();
     if (
       state.canvasConfig.backgroundColor === color &&
-      !state.canvasConfig.backgroundGradient
+      !state.canvasConfig.backgroundGradient &&
+      !state.canvasConfig.backgroundImageUri
     ) {
       return;
     }
@@ -659,6 +661,8 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
         ...state.canvasConfig,
         backgroundColor: color,
         backgroundGradient: null,
+        backgroundImageUri: null,
+        backgroundImageOverlay: null,
       },
     });
   },
@@ -672,6 +676,8 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
         ...state.canvasConfig,
         backgroundColor: gradient ? gradient.colors[0] : state.canvasConfig.backgroundColor,
         backgroundGradient: gradient,
+        backgroundImageUri: null,
+        backgroundImageOverlay: null,
       },
     });
   },
@@ -685,6 +691,20 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
       canvasConfig: {
         ...state.canvasConfig,
         backgroundPattern: pattern,
+      },
+    });
+  },
+
+  setBackgroundImage: (imageUri, overlayColor = null) => {
+    const state = get();
+    set({
+      past: pushHistory(state),
+      future: [],
+      canvasConfig: {
+        ...state.canvasConfig,
+        backgroundImageUri: imageUri,
+        backgroundImageOverlay: overlayColor,
+        backgroundGradient: imageUri ? null : state.canvasConfig.backgroundGradient,
       },
     });
   },

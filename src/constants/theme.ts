@@ -3,6 +3,7 @@ import type {
   BackgroundGradient,
   BackgroundPattern,
   CanvasPreset,
+  CreativeBackdropPreset,
   FilterPreset,
   FontFamilyOption,
   ShapeType,
@@ -110,46 +111,60 @@ export const BACKGROUND_SWATCHES: string[] = [
 
 export const BACKGROUND_GRADIENTS: BackgroundGradient[] = [
   {
+    id: 'sunset-aura',
+    label: 'Sunset Aura',
+    colors: ['#FDE68A', '#F9A8D4'],
+    direction: 'diagonal',
+    glowColor: 'rgba(249, 115, 22, 0.35)',
+  },
+  {
     id: 'warm-linen',
     label: 'Warm Linen',
     colors: ['#FAF7F2', '#EADBC8'],
     direction: 'vertical',
+    glowColor: 'rgba(217, 119, 6, 0.16)',
   },
   {
     id: 'soft-peach',
     label: 'Peach Glow',
     colors: ['#FFF1E6', '#FAD2E1'],
     direction: 'diagonal',
+    glowColor: 'rgba(236, 72, 153, 0.22)',
   },
   {
     id: 'matcha-mist',
     label: 'Matcha',
-    colors: ['#F0FDF4', '#BBF7D0'],
+    colors: ['#ECFDF5', '#A7F3D0'],
     direction: 'vertical',
+    glowColor: 'rgba(16, 185, 129, 0.22)',
   },
   {
     id: 'morning-sky',
-    label: 'Morning Sky',
-    colors: ['#EFF6FF', '#DBEAFE'],
+    label: 'Electric Sky',
+    colors: ['#EFF6FF', '#93C5FD'],
     direction: 'diagonal',
+    glowColor: 'rgba(59, 130, 246, 0.28)',
   },
   {
     id: 'lavender-haze',
-    label: 'Lavender',
-    colors: ['#F5F3FF', '#E9D5FF'],
+    label: 'Lavender Aura',
+    colors: ['#F5F3FF', '#C4B5FD'],
     direction: 'diagonal',
+    glowColor: 'rgba(139, 92, 246, 0.28)',
   },
   {
-    id: 'editorial-stone',
-    label: 'Stone',
-    colors: ['#F9FAFB', '#D1D5DB'],
-    direction: 'vertical',
+    id: 'cyber-dusk',
+    label: 'Cyber Dusk',
+    colors: ['#4C1D95', '#DB2777'],
+    direction: 'diagonal',
+    glowColor: 'rgba(56, 189, 248, 0.32)',
   },
   {
     id: 'midnight-ink',
-    label: 'Midnight',
-    colors: ['#1F2937', '#030712'],
+    label: 'Midnight Aura',
+    colors: ['#1E293B', '#030712'],
     direction: 'vertical',
+    glowColor: 'rgba(99, 102, 241, 0.28)',
   },
 ];
 
@@ -157,6 +172,53 @@ export const BACKGROUND_PATTERNS: { id: BackgroundPattern; label: string }[] = [
   { id: 'none', label: 'None' },
   { id: 'dots', label: 'Dot Grid' },
   { id: 'grid', label: 'Line Grid' },
+  { id: 'stripes', label: 'Stripes' },
+  { id: 'rings', label: 'Aura Rings' },
+];
+
+export const CREATIVE_BACKDROPS: CreativeBackdropPreset[] = [
+  {
+    id: 'backdrop-holo',
+    label: 'Holo Silk',
+    imageUrl:
+      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80',
+    overlayColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  {
+    id: 'backdrop-pastel',
+    label: 'Pastel Wave',
+    imageUrl:
+      'https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=900&q=80',
+    overlayColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  {
+    id: 'backdrop-clouds',
+    label: 'Dream Clouds',
+    imageUrl:
+      'https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=900&q=80',
+    overlayColor: 'rgba(255, 255, 255, 0.14)',
+  },
+  {
+    id: 'backdrop-sunlight',
+    label: 'Warm Shadow',
+    imageUrl:
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+    overlayColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  {
+    id: 'backdrop-neon',
+    label: 'Neon Bokeh',
+    imageUrl:
+      'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=900&q=80',
+    overlayColor: 'rgba(17, 24, 39, 0.15)',
+  },
+  {
+    id: 'backdrop-paper',
+    label: 'Stone Paper',
+    imageUrl:
+      'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=900&q=80',
+    overlayColor: 'rgba(255, 255, 255, 0.22)',
+  },
 ];
 
 export const FILTER_OPTIONS: { id: FilterPreset; label: string }[] = [

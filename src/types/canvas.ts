@@ -115,13 +115,21 @@ export interface StickerLayer extends BaseLayer {
 
 export type Layer = ImageLayer | TextLayer | ShapeLayer | StickerLayer;
 
-export type BackgroundPattern = 'none' | 'dots' | 'grid';
+export type BackgroundPattern = 'none' | 'dots' | 'grid' | 'stripes' | 'rings';
 
 export interface BackgroundGradient {
   id: string;
   label: string;
   colors: [string, string];
   direction: 'vertical' | 'diagonal';
+  glowColor?: string;
+}
+
+export interface CreativeBackdropPreset {
+  id: string;
+  label: string;
+  imageUrl: string;
+  overlayColor?: string;
 }
 
 export interface CanvasConfig {
@@ -130,6 +138,8 @@ export interface CanvasConfig {
   backgroundColor: string;
   backgroundGradient?: BackgroundGradient | null;
   backgroundPattern?: BackgroundPattern;
+  backgroundImageUri?: string | null;
+  backgroundImageOverlay?: string | null;
 }
 
 export interface HistorySnapshot {

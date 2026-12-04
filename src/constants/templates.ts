@@ -15,8 +15,9 @@ export const INSTAGRAM_TEMPLATES: InstagramTemplate[] = [
         label: 'Warm Linen',
         colors: ['#FAF7F2', '#EADBC8'],
         direction: 'vertical',
+        glowColor: 'rgba(217, 119, 6, 0.16)',
       },
-      backgroundPattern: 'none',
+      backgroundPattern: 'rings',
     },
     layers: [
       {
@@ -108,8 +109,14 @@ export const INSTAGRAM_TEMPLATES: InstagramTemplate[] = [
     canvasConfig: {
       width: 1080,
       height: 1080,
-      backgroundColor: '#FFFFFF',
-      backgroundGradient: null,
+      backgroundColor: '#FDE68A',
+      backgroundGradient: {
+        id: 'sunset-aura',
+        label: 'Sunset Aura',
+        colors: ['#FDE68A', '#F9A8D4'],
+        direction: 'diagonal',
+        glowColor: 'rgba(249, 115, 22, 0.35)',
+      },
       backgroundPattern: 'grid',
     },
     layers: [
@@ -199,12 +206,13 @@ export const INSTAGRAM_TEMPLATES: InstagramTemplate[] = [
     canvasConfig: {
       width: 1080,
       height: 1350,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: '#EFF6FF',
       backgroundGradient: {
         id: 'morning-sky',
-        label: 'Morning Sky',
-        colors: ['#EFF6FF', '#DBEAFE'],
+        label: 'Electric Sky',
+        colors: ['#EFF6FF', '#93C5FD'],
         direction: 'diagonal',
+        glowColor: 'rgba(59, 130, 246, 0.28)',
       },
       backgroundPattern: 'dots',
     },
@@ -295,14 +303,15 @@ export const INSTAGRAM_TEMPLATES: InstagramTemplate[] = [
     canvasConfig: {
       width: 1080,
       height: 1920,
-      backgroundColor: '#111827',
+      backgroundColor: '#1E293B',
       backgroundGradient: {
-        id: 'midnight-ink',
-        label: 'Midnight',
-        colors: ['#1F2937', '#030712'],
-        direction: 'vertical',
+        id: 'cyber-dusk',
+        label: 'Cyber Dusk',
+        colors: ['#4C1D95', '#DB2777'],
+        direction: 'diagonal',
+        glowColor: 'rgba(56, 189, 248, 0.32)',
       },
-      backgroundPattern: 'none',
+      backgroundPattern: 'rings',
     },
     layers: [
       {
@@ -410,12 +419,13 @@ export const INSTAGRAM_TEMPLATES: InstagramTemplate[] = [
     canvasConfig: {
       width: 1080,
       height: 1920,
-      backgroundColor: '#F0FDF4',
+      backgroundColor: '#ECFDF5',
       backgroundGradient: {
         id: 'matcha-mist',
         label: 'Matcha',
-        colors: ['#F0FDF4', '#BBF7D0'],
+        colors: ['#ECFDF5', '#A7F3D0'],
         direction: 'vertical',
+        glowColor: 'rgba(16, 185, 129, 0.22)',
       },
       backgroundPattern: 'dots',
     },
@@ -515,8 +525,9 @@ export const INSTAGRAM_TEMPLATES: InstagramTemplate[] = [
         label: 'Peach Glow',
         colors: ['#FFF1E6', '#FAD2E1'],
         direction: 'diagonal',
+        glowColor: 'rgba(236, 72, 153, 0.22)',
       },
-      backgroundPattern: 'none',
+      backgroundPattern: 'stripes',
     },
     layers: [
       {

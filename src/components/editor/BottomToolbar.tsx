@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -7,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -14,6 +16,7 @@ import {
   BACKGROUND_PATTERNS,
   BACKGROUND_SWATCHES,
   COLOR_PALETTE,
+  CREATIVE_BACKDROPS,
   FILTER_OPTIONS,
   FONT_OPTIONS,
   SHAPE_OPTIONS,
@@ -54,7 +57,7 @@ type ActivePanel =
   | 'sticker-style'
   | 'sticker-opacity';
 
-type BackgroundTab = 'solids' | 'gradients' | 'patterns';
+type BackgroundTab = 'gradients' | 'backdrops' | 'patterns' | 'solids';
 
 interface BottomToolbarProps {
   selectedLayer: Layer | null;
@@ -67,6 +70,7 @@ interface BottomToolbarProps {
   onChangeBackground: (color: string) => void;
   onChangeBackgroundGradient: (gradient: BackgroundGradient | null) => void;
   onChangeBackgroundPattern: (pattern: BackgroundPattern) => void;
+  onChangeBackgroundImage: (imageUri: string | null, overlayColor?: string | null) => void;
   onOpenLayers: () => void;
   onOpenTextEdit: (layer: TextLayer) => void;
   onOpenCropRotate: (layer: ImageLayer) => void;
@@ -141,6 +145,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onChangeBackground,
   onChangeBackgroundGradient,
   onChangeBackgroundPattern,
+  onChangeBackgroundImage,
   onOpenLayers,
   onOpenTextEdit,
   onOpenCropRotate,
@@ -159,7 +164,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     layerKey,
     panel: null,
   });
-  const [bgTab, setBgTab] = useState<BackgroundTab>('solids');
+  const [bgTab, setBgTab] = useState<BackgroundTab>('gradients');
 
   const panel: ActivePanel = panelState.layerKey === layerKey ? panelState.panel : null;
 
@@ -216,9 +221,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <View style={styles.tabRow}>
               {(
                 [
-                  { id: 'solids', label: 'Colors' },
-                  { id: 'gradients', label: 'Gradients' },
+                  { id: 'gradients', label: 'Auras' },
+                  { id: 'backdrops', label: 'Creative' },
                   { id: 'patterns', label: 'Pattern' },
+                  { id: 'solids', label: 'Solids' },
                 ] as { id: BackgroundTab; label: string }[]
               ).map((tab) => {
                 const active = bgTab === tab.id;
@@ -249,6 +255,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               {BACKGROUND_SWATCHES.map((swatch) => {
                 const isSelected =
                   !canvasConfig.backgroundGradient &&
+                  !canvasConfig.backgroundImageUri &&
                   canvasConfig.backgroundColor.toLowerCase() === swatch.toLowerCase();
                 return (
                   <Pressable
@@ -275,30 +282,38 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() => onChangeBackgroundGradient(null)}
                 style={[
                   styles.chipBtn,
-                  !canvasConfig.backgroundGradient ? styles.chipBtnActive : null,
+                  !canvasConfig.backgroundGradient && !canvasConfig.backgroundImageUri
+                    ? styles.chipBtnActive
+                    : null,
                 ]}
               >
                 <Text
                   style={[
                     styles.chipText,
-                    !canvasConfig.backgroundGradient ? styles.chipTextActive : null,
+                    !canvasConfig.backgroundGradient && !canvasConfig.backgroundImageUri
+                      ? styles.chipTextActive
+                      : null,
                   ]}
                 >
                   Solid
                 </Text>
               </Pressable>
               {BACKGROUND_GRADIENTS.map((grad) => {
-                const active = canvasConfig.backgroundGradient?.id === grad.id;
+                const active =
+                  !canvasConfig.backgroundImageUri &&
+                  canvasConfig.backgroundGradient?.id === grad.id;
                 return (
                   <Pressable
                     key={grad.id}
                     onPress={() => onChangeBackgroundGradient(grad)}
                     style={[styles.gradientChip, active ? styles.gradientChipActive : null]}
                   >
-                    <View style={styles.gradientPreview}>
-                      <View style={[styles.gradientHalf, { backgroundColor: grad.colors[0] }]} />
-                      <View style={[styles.gradientHalf, { backgroundColor: grad.colors[1] }]} />
-                    </View>
+                    <LinearGradient
+                      colors={grad.colors}
+                      start={{ x: 0, y: 0 }}
+                      end={grad.direction === 'diagonal' ? { x: 1, y: 1 } : { x: 0, y: 1 }}
+                      style={styles.gradientPreview}
+                    />
                     <Text style={styles.chipText}>{grad.label}</Text>
                   </Pressable>
                 );
@@ -306,15 +321,61 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             </ScrollView>
           ) : null}
 
+          {bgTab === 'backdrops' ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalRow}
+            >
+              <Pressable
+                onPress={() => onChangeBackgroundImage(null, null)}
+                style={[
+                  styles.chipBtn,
+                  !canvasConfig.backgroundImageUri ? styles.chipBtnActive : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    !canvasConfig.backgroundImageUri ? styles.chipTextActive : null,
+                  ]}
+                >
+                  None
+                </Text>
+              </Pressable>
+              {CREATIVE_BACKDROPS.map((item) => {
+                const active = canvasConfig.backgroundImageUri === item.imageUrl;
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => onChangeBackgroundImage(item.imageUrl, item.overlayColor)}
+                    style={[styles.backdropChip, active ? styles.gradientChipActive : null]}
+                  >
+                    <Image
+                      source={{ uri: item.imageUrl }}
+                      style={styles.backdropThumb}
+                      resizeMode="cover"
+                    />
+                    <Text style={styles.chipText}>{item.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          ) : null}
+
           {bgTab === 'patterns' ? (
-            <View style={styles.segmentRow}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalRow}
+            >
               {BACKGROUND_PATTERNS.map((pat) => {
                 const active = currentPattern === pat.id;
                 return (
                   <Pressable
                     key={pat.id}
                     onPress={() => onChangeBackgroundPattern(pat.id)}
-                    style={[styles.segmentBtn, active ? styles.segmentBtnActive : null]}
+                    style={[styles.chipBtn, active ? styles.chipBtnActive : null]}
                   >
                     <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
                       {pat.label}
@@ -322,7 +383,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   </Pressable>
                 );
               })}
-            </View>
+            </ScrollView>
           ) : null}
         </View>
       );
@@ -1255,13 +1316,26 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     overflow: 'hidden',
-    flexDirection: 'row',
     borderWidth: 1,
     borderColor: THEME.borderStrong,
   },
-  gradientHalf: {
-    flex: 1,
-    height: '100%',
+  backdropChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingLeft: 6,
+    paddingRight: 12,
+    paddingVertical: 5,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    backgroundColor: THEME.surfaceSubtle,
+  },
+  backdropThumb: {
+    width: 26,
+    height: 26,
+    borderRadius: 7,
+    backgroundColor: THEME.border,
   },
   swatchRow: {
     gap: 10,

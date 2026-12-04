@@ -70,6 +70,7 @@ export default function EditorWorkspace() {
   const setBackgroundColor = useCanvasStore((s) => s.setBackgroundColor);
   const setBackgroundGradient = useCanvasStore((s) => s.setBackgroundGradient);
   const setBackgroundPattern = useCanvasStore((s) => s.setBackgroundPattern);
+  const setBackgroundImage = useCanvasStore((s) => s.setBackgroundImage);
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
 
@@ -409,6 +410,7 @@ export default function EditorWorkspace() {
         onChangeBackground={setBackgroundColor}
         onChangeBackgroundGradient={setBackgroundGradient}
         onChangeBackgroundPattern={setBackgroundPattern}
+        onChangeBackgroundImage={setBackgroundImage}
         onOpenLayers={() => setLayersVisible(true)}
         onOpenTextEdit={(layer) => setEditingTextLayer(layer)}
         onOpenCropRotate={(layer) => setCroppingImageLayer(layer)}
