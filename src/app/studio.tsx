@@ -17,6 +17,7 @@ import { Feather } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TemplatePreview } from '@/components/ui/TemplatePreview';
 import { INSTAGRAM_TEMPLATES } from '@/constants/templates';
 import { CANVAS_PRESETS, THEME } from '@/constants/theme';
 import { useCanvasStore } from '@/store/useCanvasStore';
@@ -355,68 +356,26 @@ export default function StudioScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.presetsRow}
         >
-          {filteredTemplates.map((tpl) => {
-            const box = getPreviewBoxDimensions(
-              tpl.canvasConfig.width,
-              tpl.canvasConfig.height
-            );
-            const bgColor = tpl.canvasConfig.backgroundGradient
-              ? tpl.canvasConfig.backgroundGradient.colors[0]
-              : tpl.canvasConfig.backgroundColor;
-            const isDark =
-              bgColor === '#111827' ||
-              tpl.canvasConfig.backgroundGradient?.id === 'midnight-ink';
-
-            return (
-              <Pressable
-                key={tpl.id}
-                onPress={() => handleSelectTemplate(tpl)}
-                style={styles.templateCard}
-              >
-                <View style={[styles.templateStage, { backgroundColor: bgColor }]}>
-                  <View
-                    style={[
-                      styles.templateMiniCard,
-                      {
-                        width: Math.round(box.w * 1.45),
-                        height: Math.round(box.h * 1.45),
-                        borderColor: isDark ? 'rgba(255,255,255,0.28)' : THEME.borderStrong,
-                        backgroundColor: isDark
-                          ? 'rgba(255,255,255,0.08)'
-                          : 'rgba(255,255,255,0.78)',
-                      },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.templateMiniLine,
-                        { backgroundColor: isDark ? '#FFFFFF' : '#111827' },
-                      ]}
-                    />
-                    <View
-                      style={[
-                        styles.templateMiniSubLine,
-                        {
-                          backgroundColor: isDark
-                            ? 'rgba(255,255,255,0.5)'
-                            : '#9CA3AF',
-                        },
-                      ]}
-                    />
-                  </View>
-                  <View style={styles.templateBadge}>
-                    <Text style={styles.templateBadgeText}>{tpl.aspectLabel}</Text>
-                  </View>
+          {filteredTemplates.map((tpl) => (
+            <Pressable
+              key={tpl.id}
+              onPress={() => handleSelectTemplate(tpl)}
+              style={styles.templateCard}
+            >
+              <View style={styles.templateStage}>
+                <TemplatePreview template={tpl} maxWidth={126} maxHeight={110} borderRadius={8} />
+                <View style={styles.templateBadge}>
+                  <Text style={styles.templateBadgeText}>{tpl.aspectLabel}</Text>
                 </View>
-                <Text style={styles.presetLabel} numberOfLines={1}>
-                  {tpl.title}
-                </Text>
-                <Text style={styles.presetSub}>
-                  {tpl.category} · {tpl.layers.length} layers
-                </Text>
-              </Pressable>
-            );
-          })}
+              </View>
+              <Text style={styles.presetLabel} numberOfLines={1}>
+                {tpl.title}
+              </Text>
+              <Text style={styles.presetSub}>
+                {tpl.category} · {tpl.layers.length} layers
+              </Text>
+            </Pressable>
+          ))}
         </ScrollView>
 
         {/* Recent Drafts */}
@@ -739,8 +698,9 @@ const styles = StyleSheet.create({
     borderColor: THEME.border,
   },
   templateStage: {
-    height: 98,
+    height: 120,
     borderRadius: 10,
+    backgroundColor: THEME.surfaceSubtle,
     borderWidth: 1,
     borderColor: THEME.border,
     alignItems: 'center',
@@ -748,24 +708,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     position: 'relative',
     overflow: 'hidden',
-  },
-  templateMiniCard: {
-    borderRadius: 6,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    gap: 4,
-  },
-  templateMiniLine: {
-    width: '72%',
-    height: 4,
-    borderRadius: 2,
-  },
-  templateMiniSubLine: {
-    width: '48%',
-    height: 3,
-    borderRadius: 2,
   },
   templateBadge: {
     position: 'absolute',
