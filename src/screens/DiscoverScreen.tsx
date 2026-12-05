@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Image,
   Modal,
@@ -15,34 +14,30 @@ import { Feather, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppLogoMark } from '@/components/ui/AppLogoMark';
-import { TemplatePreview } from '@/components/ui/TemplatePreview';
 import {
   CONTENT_TYPES,
   GAMING_CONTENT_ITEMS,
   POPULAR_CATEGORIES,
-  TOON_PROMO_IMAGE,
   type ContentTypeItem,
   type GamingFeedItem,
   type PopularCategoryItem,
 } from '@/constants/discoverData';
-import { INSTAGRAM_TEMPLATES } from '@/constants/templates';
 import {
   BACKGROUND_GRADIENTS,
   CREATIVE_BACKDROPS,
+  FONT_OPTIONS,
+  resolveFontFamilies,
+  SHAPE_OPTIONS,
   STICKER_CATALOG,
+  type ShapeOptionItem,
   type StickerCatalogItem,
 } from '@/constants/theme';
 import type {
   BackgroundGradient,
   CreativeBackdropPreset,
   FilterPreset,
-  InstagramTemplate,
+  FontFamilyOption,
 } from '@/types/canvas';
-import {
-  getTenorApiKey,
-  searchStickers,
-  type RemoteStickerItem,
-} from '@/utils/tenorApi';
 
 type BottomNavTab = 'home' | 'explore' | 'challenges' | 'profile';
 
@@ -52,20 +47,20 @@ export interface DiscoverScreenProps {
   onCreateBlankCanvas: (width: number, height: number, title: string) => void;
   onOpenSampleEdit: (imageUrl: string, title: string, filter: FilterPreset) => void;
   onOpenStickersFlow: () => void;
-  onSelectTemplate: (template: InstagramTemplate) => void;
   onSelectGradientBackground: (gradient: BackgroundGradient) => void;
   onSelectBackdropBackground: (backdrop: CreativeBackdropPreset) => void;
+  onSelectShapeElement: (item: ShapeOptionItem) => void;
   onSelectCatalogSticker: (item: StickerCatalogItem) => void;
-  onSelectRemoteSticker: (item: RemoteStickerItem) => void;
+  onSelectFontPreset: (fontFamily: FontFamilyOption, label: string) => void;
 }
 
 function getContentTypeIcon(
   id: ContentTypeItem['id']
 ): keyof typeof Ionicons.glyphMap {
-  if (id === 'stickers') return 'happy-outline';
+  if (id === 'elements') return 'shapes-outline';
+  if (id === 'fonts') return 'text-outline';
   if (id === 'images') return 'images-outline';
-  if (id === 'templates') return 'grid-outline';
-  return 'repeat-outline';
+  return 'sparkles-outline';
 }
 
 function getBrandIcon(
@@ -82,61 +77,34 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   onCreateBlankCanvas,
   onOpenSampleEdit,
   onOpenStickersFlow,
-  onSelectTemplate,
   onSelectGradientBackground,
   onSelectBackdropBackground,
+  onSelectShapeElement,
   onSelectCatalogSticker,
-  onSelectRemoteSticker,
+  onSelectFontPreset,
 }) => {
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<BottomNavTab>('explore');
   const [createMenuVisible, setCreateMenuVisible] = useState(false);
-  const [remoteStickers, setRemoteStickers] = useState<RemoteStickerItem[]>([]);
-  const [loadingStickers, setLoadingStickers] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadStickers = async () => {
-      try {
-        const key = await getTenorApiKey();
-        const items = await searchStickers({
-          query: searchQuery.trim() || 'trending',
-          tenorApiKey: key || undefined,
-          limit: 10,
-        });
-        if (!cancelled) {
-          setRemoteStickers(items);
-        }
-      } catch {
-        // Keep previously loaded items or fallback to catalog badges cleanly
-      } finally {
-        if (!cancelled) {
-          setLoadingStickers(false);
-        }
-      }
-    };
-
-    const timer = setTimeout(() => {
-      void loadStickers();
-    }, searchQuery.trim() ? 280 : 0);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [searchQuery]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const filteredTemplates = normalizedQuery
-    ? INSTAGRAM_TEMPLATES.filter(
-        (tpl) =>
-          tpl.title.toLowerCase().includes(normalizedQuery) ||
-          tpl.category.toLowerCase().includes(normalizedQuery)
+  const filteredShapes = normalizedQuery
+    ? SHAPE_OPTIONS.filter((s) => s.label.toLowerCase().includes(normalizedQuery))
+    : SHAPE_OPTIONS;
+
+  const filteredFonts = normalizedQuery
+    ? FONT_OPTIONS.filter((f) => f.label.toLowerCase().includes(normalizedQuery))
+    : FONT_OPTIONS;
+
+  const filteredCatalogStickers = normalizedQuery
+    ? STICKER_CATALOG.filter(
+        (s) =>
+          s.name.toLowerCase().includes(normalizedQuery) ||
+          s.label.toLowerCase().includes(normalizedQuery)
       )
-    : INSTAGRAM_TEMPLATES;
+    : STICKER_CATALOG;
 
   const filteredGradients = normalizedQuery
     ? BACKGROUND_GRADIENTS.filter((g) => g.label.toLowerCase().includes(normalizedQuery))
@@ -145,14 +113,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   const filteredBackdrops = normalizedQuery
     ? CREATIVE_BACKDROPS.filter((b) => b.label.toLowerCase().includes(normalizedQuery))
     : CREATIVE_BACKDROPS;
-
-  const filteredCatalogStickers = normalizedQuery
-    ? STICKER_CATALOG.filter(
-        (s) =>
-          s.name.toLowerCase().includes(normalizedQuery) ||
-          s.label.toLowerCase().includes(normalizedQuery)
-      )
-    : STICKER_CATALOG.slice(0, 8);
 
   const filteredCategories = normalizedQuery
     ? POPULAR_CATEGORIES.filter((cat) =>
@@ -177,6 +137,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
       onOpenStickersFlow();
       return;
     }
+    if (item.id === 'fonts') {
+      onSelectFontPreset('Editorial', 'Typography');
+      return;
+    }
     onOpenStudio();
   };
 
@@ -194,8 +158,8 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
       onOpenStudio();
     } else if (tab === 'challenges') {
       Alert.alert(
-        'Weekly Challenges',
-        'Try editing a Toon Portrait, Aura Backdrop, or IG Template in Canvas Studio.'
+        'Creative Prompts',
+        'Try combining Aura Backgrounds with Graphic Elements and Editorial Fonts in CanvaLite.'
       );
     } else if (tab === 'profile') {
       onOpenStudio();
@@ -204,27 +168,28 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      {/* Top Header */}
+      {/* Top Header with SVG CanvaLite Icon & Logo */}
       <View style={styles.header}>
         <Pressable
           onPress={onOpenStudio}
-          style={styles.headerLeft}
+          style={styles.headerLogoPress}
           hitSlop={8}
-          accessibilityLabel="Open Canvas Studio workspace"
+          accessibilityLabel="CanvaLite workspace"
         >
-          <AppLogoMark size="sm" />
+          <AppLogoMark size="sm" showWordmark />
         </Pressable>
 
-        <Text style={styles.headerTitle}>Discover</Text>
-
-        <Pressable
-          onPress={onOpenStudio}
-          style={styles.headerRight}
-          hitSlop={8}
-          accessibilityLabel="Open drafts and templates studio"
-        >
-          <Feather name="layers" size={18} color="#111827" />
-        </Pressable>
+        <View style={styles.headerRightRow}>
+          <Text style={styles.headerDiscoverBadge}>Discover</Text>
+          <Pressable
+            onPress={onOpenStudio}
+            style={styles.headerRight}
+            hitSlop={8}
+            accessibilityLabel="Open drafts and elements studio"
+          >
+            <Feather name="layers" size={18} color="#111827" />
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView
@@ -241,7 +206,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder="Search templates, stickers, backdrops..."
+            placeholder="Search elements, fonts, backdrops..."
             placeholderTextColor="#6B7280"
             style={styles.searchInput}
           />
@@ -258,49 +223,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             <Feather name="sliders" size={17} color="#111827" />
           </Pressable>
         </View>
-
-        {/* Featured Promo Banner */}
-        <Pressable
-          onPress={() =>
-            onOpenSampleEdit(TOON_PROMO_IMAGE, 'Toon Style Transfer', 'vivid')
-          }
-          style={styles.promoWrap}
-        >
-          <LinearGradient
-            colors={['#7C3AED', '#EC4899']}
-            start={{ x: 0, y: 0.2 }}
-            end={{ x: 1, y: 0.85 }}
-            style={styles.promoCard}
-          >
-            <View style={styles.promoLeft}>
-              <Text style={styles.promoTitle}>Create yourself{'\n'}into Toon</Text>
-              <Text style={styles.promoSub}>
-                Copy any look with AI{'\n'}Style Transfer
-              </Text>
-              <Pressable
-                onPress={() =>
-                  onOpenSampleEdit(TOON_PROMO_IMAGE, 'Toon Style Transfer', 'vivid')
-                }
-                style={styles.promoCta}
-              >
-                <Text style={styles.promoCtaText}>Explore Now</Text>
-              </Pressable>
-            </View>
-
-            <View style={styles.promoGraphic}>
-              <Image
-                source={{ uri: TOON_PROMO_IMAGE }}
-                style={styles.promoImage}
-                resizeMode="cover"
-              />
-              <LinearGradient
-                colors={['rgba(236, 72, 153, 0.35)', 'rgba(250, 204, 21, 0.28)']}
-                style={styles.promoSplitTint}
-              />
-              <View style={styles.promoSplitLine} />
-            </View>
-          </LinearGradient>
-        </Pressable>
 
         {/* Content Type Row */}
         <View style={styles.sectionHeader}>
@@ -337,16 +259,16 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           ))}
         </View>
 
-        {/* Templates Real Visual Previews */}
+        {/* Graphic Elements Showcase */}
         <View style={[styles.sectionHeader, { marginTop: 24 }]}>
           <View>
-            <Text style={styles.sectionTitleLarge}>Instagram Templates</Text>
+            <Text style={styles.sectionTitleLarge}>Design Elements</Text>
             <Text style={styles.sectionSubInline}>
-              Live layout previews ready to customize
+              Shapes, frames, arches, callouts & graphic symbols
             </Text>
           </View>
           <Pressable onPress={onOpenStudio} hitSlop={8}>
-            <Text style={styles.viewAllText}>View All</Text>
+            <Text style={styles.viewAllText}>Open Studio</Text>
           </Pressable>
         </View>
 
@@ -355,26 +277,108 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.horizontalList}
         >
-          {filteredTemplates.map((tpl) => (
+          {filteredShapes.map((shape) => (
             <Pressable
-              key={tpl.id}
-              onPress={() => onSelectTemplate(tpl)}
-              style={styles.templatePreviewCard}
+              key={shape.id}
+              onPress={() => onSelectShapeElement(shape)}
+              style={styles.elementCard}
             >
-              <View style={styles.templatePreviewStage}>
-                <TemplatePreview template={tpl} maxWidth={130} maxHeight={130} borderRadius={10} />
-                <View style={styles.aspectPill}>
-                  <Text style={styles.aspectPillText}>{tpl.aspectLabel}</Text>
-                </View>
+              <View style={styles.elementIconStage}>
+                <Ionicons name={shape.icon} size={30} color={shape.defaultColor} />
               </View>
-              <Text style={styles.previewTitle} numberOfLines={1}>
-                {tpl.title}
-              </Text>
-              <Text style={styles.previewMeta} numberOfLines={1}>
-                {tpl.category} · {tpl.layers.length} elements
+              <Text style={styles.elementCardLabel} numberOfLines={1}>
+                {shape.label}
               </Text>
             </Pressable>
           ))}
+        </ScrollView>
+
+        {/* Badges & Graphic Accents */}
+        <View style={[styles.sectionHeader, { marginTop: 22 }]}>
+          <View>
+            <Text style={styles.sectionTitleLarge}>Badges & Accents</Text>
+            <Text style={styles.sectionSubInline}>
+              Tap any badge or vector accent to place on canvas
+            </Text>
+          </View>
+          <Pressable onPress={onOpenStickersFlow} hitSlop={8}>
+            <Text style={styles.viewAllText}>Browse More</Text>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.horizontalList}
+        >
+          {filteredCatalogStickers.map((item) => (
+            <Pressable
+              key={item.id}
+              onPress={() => onSelectCatalogSticker(item)}
+              style={styles.badgeCard}
+            >
+              <View style={styles.badgeThumbBox}>
+                {item.kind === 'badge' ? (
+                  <View
+                    style={[
+                      styles.miniBadgePill,
+                      { backgroundColor: item.defaultColor },
+                    ]}
+                  >
+                    <Text style={styles.miniBadgeText} numberOfLines={1}>
+                      {item.label}
+                    </Text>
+                  </View>
+                ) : (
+                  <Ionicons
+                    name={item.previewIcon ?? 'sparkles'}
+                    size={30}
+                    color={item.defaultColor}
+                  />
+                )}
+              </View>
+              <Text style={styles.badgeName} numberOfLines={1}>
+                {item.name}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+
+        {/* Font Families Showcase */}
+        <View style={[styles.sectionHeader, { marginTop: 22 }]}>
+          <View>
+            <Text style={styles.sectionTitleLarge}>Font Families</Text>
+            <Text style={styles.sectionSubInline}>
+              Start typing with curated typography styles
+            </Text>
+          </View>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.horizontalList}
+        >
+          {filteredFonts.map((font) => {
+            const familyName = resolveFontFamilies(font.id)[0];
+            return (
+              <Pressable
+                key={font.id}
+                onPress={() => onSelectFontPreset(font.id, font.label)}
+                style={styles.fontCard}
+              >
+                <Text
+                  style={[styles.fontSampleGlyph, { fontFamily: familyName }]}
+                  numberOfLines={1}
+                >
+                  Aa
+                </Text>
+                <Text style={styles.fontCardLabel} numberOfLines={1}>
+                  {font.label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
 
         {/* Creative Backgrounds Showcase */}
@@ -448,83 +452,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
               </LinearGradient>
               <Text style={styles.previewTitle} numberOfLines={1}>
                 {grad.label}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-
-        {/* Stickers Visual Previews (Tenor/Public + IG Badges) */}
-        <View style={[styles.sectionHeader, { marginTop: 24 }]}>
-          <View>
-            <Text style={styles.sectionTitleLarge}>Trending Stickers</Text>
-            <Text style={styles.sectionSubInline}>
-              Tap any sticker preview to drop it on a canvas
-            </Text>
-          </View>
-          <Pressable onPress={onOpenStickersFlow} hitSlop={8}>
-            <Text style={styles.viewAllText}>Search All</Text>
-          </Pressable>
-        </View>
-
-        {loadingStickers && remoteStickers.length === 0 ? (
-          <View style={styles.stickerLoadingRow}>
-            <ActivityIndicator size="small" color="#7C3AED" />
-            <Text style={styles.stickerLoadingText}>Loading sticker previews...</Text>
-          </View>
-        ) : null}
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalList}
-        >
-          {remoteStickers.map((sticker) => (
-            <Pressable
-              key={sticker.id}
-              onPress={() => onSelectRemoteSticker(sticker)}
-              style={styles.stickerCard}
-            >
-              <View style={styles.stickerThumbBox}>
-                <Image
-                  source={{ uri: sticker.previewUrl }}
-                  style={styles.stickerThumbImage}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={styles.stickerName} numberOfLines={1}>
-                {sticker.title}
-              </Text>
-            </Pressable>
-          ))}
-
-          {filteredCatalogStickers.map((item) => (
-            <Pressable
-              key={item.id}
-              onPress={() => onSelectCatalogSticker(item)}
-              style={styles.stickerCard}
-            >
-              <View style={styles.stickerThumbBox}>
-                {item.kind === 'badge' ? (
-                  <View
-                    style={[
-                      styles.miniBadgePill,
-                      { backgroundColor: item.defaultColor },
-                    ]}
-                  >
-                    <Text style={styles.miniBadgeText} numberOfLines={1}>
-                      {item.label}
-                    </Text>
-                  </View>
-                ) : (
-                  <Ionicons
-                    name={item.previewIcon ?? 'sparkles'}
-                    size={32}
-                    color={item.defaultColor}
-                  />
-                )}
-              </View>
-              <Text style={styles.stickerName} numberOfLines={1}>
-                {item.name}
               </Text>
             </Pressable>
           ))}
@@ -634,7 +561,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             <Ionicons
               name={activeTab === 'explore' ? 'compass' : 'compass-outline'}
               size={24}
-              color={activeTab === 'explore' ? '#EC4899' : '#9CA3AF'}
+              color={activeTab === 'explore' ? '#4F46E5' : '#9CA3AF'}
             />
           </Pressable>
 
@@ -729,7 +656,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
               <View style={styles.sheetOptionText}>
                 <Text style={styles.sheetOptionTitle}>Creative Aura Canvas (1:1)</Text>
                 <Text style={styles.sheetOptionSub}>
-                  Start with aura backdrop, stickers, text, and shapes
+                  Start with aura backdrop, elements, fonts, and stickers
                 </Text>
               </View>
               <Feather name="chevron-right" size={18} color="#9CA3AF" />
@@ -746,9 +673,9 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 <Ionicons name="sparkles-outline" size={18} color="#111827" />
               </View>
               <View style={styles.sheetOptionText}>
-                <Text style={styles.sheetOptionTitle}>Browse & Search Stickers</Text>
+                <Text style={styles.sheetOptionTitle}>Browse Elements & Stickers</Text>
                 <Text style={styles.sheetOptionSub}>
-                  Tenor-style sticker search & Instagram badges
+                  Badges, vector shapes, icons, and sticker search
                 </Text>
               </View>
               <Feather name="chevron-right" size={18} color="#9CA3AF" />
@@ -765,9 +692,9 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 <Feather name="grid" size={18} color="#111827" />
               </View>
               <View style={styles.sheetOptionText}>
-                <Text style={styles.sheetOptionTitle}>Templates & Drafts</Text>
+                <Text style={styles.sheetOptionTitle}>Elements & Drafts</Text>
                 <Text style={styles.sheetOptionSub}>
-                  Browse Instagram presets and recent projects
+                  Browse canvas sizes, elements, and recent projects
                 </Text>
               </View>
               <Feather name="chevron-right" size={18} color="#9CA3AF" />
@@ -792,17 +719,23 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#FFFFFF',
   },
-  headerLeft: {
-    width: 36,
-    height: 36,
+  headerLogoPress: {
     alignItems: 'flex-start',
     justifyContent: 'center',
   },
-  headerTitle: {
-    fontSize: 18,
+  headerRightRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  headerDiscoverBadge: {
+    fontSize: 12,
     fontWeight: '700',
-    color: '#111827',
-    letterSpacing: -0.2,
+    color: '#4F46E5',
+    backgroundColor: '#EEF2FF',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
   },
   headerRight: {
     width: 36,
@@ -840,80 +773,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  promoWrap: {
-    marginHorizontal: 18,
-    marginTop: 14,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  promoCard: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    borderRadius: 16,
-    minHeight: 142,
-    overflow: 'hidden',
-  },
-  promoLeft: {
-    flex: 1.15,
-    padding: 16,
-    justifyContent: 'space-between',
-  },
-  promoTitle: {
-    fontSize: 19,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    lineHeight: 23,
-    letterSpacing: -0.3,
-  },
-  promoSub: {
-    fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.88)',
-    lineHeight: 15,
-    marginTop: 4,
-  },
-  promoCta: {
-    alignSelf: 'flex-start',
-    marginTop: 10,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 999,
-  },
-  promoCtaText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  promoGraphic: {
-    flex: 0.95,
-    position: 'relative',
-    backgroundColor: '#1F2937',
-  },
-  promoImage: {
-    width: '100%',
-    height: '100%',
-  },
-  promoSplitTint: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: '50%',
-  },
-  promoSplitLine: {
-    position: 'absolute',
-    left: '50%',
-    top: 0,
-    bottom: 0,
-    width: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-  },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 18,
-    marginTop: 22,
+    marginTop: 20,
     marginBottom: 12,
   },
   sectionBlock: {
@@ -944,7 +809,7 @@ const styles = StyleSheet.create({
   viewAllText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#EC4899',
+    color: '#4F46E5',
   },
   contentTypeRow: {
     flexDirection: 'row',
@@ -973,46 +838,82 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     gap: 12,
   },
-  templatePreviewCard: {
-    width: 152,
+  elementCard: {
+    width: 92,
+    alignItems: 'center',
+    gap: 6,
+  },
+  elementIconStage: {
+    width: 92,
+    height: 88,
     borderRadius: 16,
     backgroundColor: '#F9FAFB',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    padding: 10,
-  },
-  templatePreviewStage: {
-    height: 138,
-    borderRadius: 12,
-    backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
-    position: 'relative',
   },
-  aspectPill: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  aspectPillText: {
-    fontSize: 10,
-    fontWeight: '700',
+  elementCardLabel: {
+    fontSize: 12,
+    fontWeight: '600',
     color: '#111827',
+    textAlign: 'center',
   },
-  previewTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#111827',
+  badgeCard: {
+    width: 96,
+    alignItems: 'center',
+    gap: 6,
   },
-  previewMeta: {
+  badgeThumbBox: {
+    width: 96,
+    height: 86,
+    borderRadius: 16,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 8,
+  },
+  miniBadgePill: {
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 999,
+    maxWidth: 84,
+  },
+  miniBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.4,
+  },
+  badgeName: {
     fontSize: 11,
-    color: '#6B7280',
-    marginTop: 2,
+    fontWeight: '600',
+    color: '#374151',
+    textAlign: 'center',
+  },
+  fontCard: {
+    width: 102,
+    height: 84,
+    borderRadius: 16,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    gap: 4,
+  },
+  fontSampleGlyph: {
+    fontSize: 26,
+    color: '#111827',
+    fontWeight: '700',
+  },
+  fontCardLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#475569',
   },
   backdropCard: {
     width: 118,
@@ -1054,55 +955,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
   },
-  stickerLoadingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 18,
-    marginBottom: 8,
-  },
-  stickerLoadingText: {
-    fontSize: 12,
-    color: '#6B7280',
-  },
-  stickerCard: {
-    width: 96,
-    alignItems: 'center',
-    gap: 6,
-  },
-  stickerThumbBox: {
-    width: 96,
-    height: 96,
-    borderRadius: 16,
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 8,
-    overflow: 'hidden',
-  },
-  stickerThumbImage: {
-    width: '100%',
-    height: '100%',
-  },
-  miniBadgePill: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 999,
-    maxWidth: 84,
-  },
-  miniBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 0.4,
-  },
-  stickerName: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#374151',
-    textAlign: 'center',
+  previewTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#111827',
   },
   categoryCard: {
     alignItems: 'center',

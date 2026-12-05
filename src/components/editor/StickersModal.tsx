@@ -243,7 +243,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                     activeTab === 'studio' ? styles.tabBtnTextActive : null,
                   ]}
                 >
-                  IG Badges
+                  Elements
                 </Text>
               </Pressable>
             </View>

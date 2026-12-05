@@ -1,15 +1,7 @@
 import type { FilterPreset } from '@/types/canvas';
 
-export interface CollageTileItem {
-  id: string;
-  imageUrl: string;
-  overlayTint?: string;
-  splitHalf?: boolean;
-  badgeText?: string;
-}
-
 export interface ContentTypeItem {
-  id: 'stickers' | 'images' | 'templates' | 'replays';
+  id: 'elements' | 'fonts' | 'images' | 'stickers';
   label: string;
   tintBg: string;
   iconColor: string;
@@ -33,67 +25,17 @@ export interface GamingFeedItem {
   filter: FilterPreset;
 }
 
-export const PAYWALL_COLLAGE_COLUMNS: CollageTileItem[][] = [
-  [
-    {
-      id: 'c1-1',
-      imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-      badgeText: 'POP',
-    },
-    {
-      id: 'c1-2',
-      imageUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80',
-      overlayTint: 'rgba(236, 72, 153, 0.22)',
-    },
-    {
-      id: 'c1-3',
-      imageUrl: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80',
-      overlayTint: 'rgba(17, 24, 39, 0.12)',
-    },
-  ],
-  [
-    {
-      id: 'c2-1',
-      imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-      splitHalf: true,
-    },
-    {
-      id: 'c2-2',
-      imageUrl: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=80',
-      overlayTint: 'rgba(245, 158, 11, 0.2)',
-    },
-    {
-      id: 'c2-3',
-      imageUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
-      overlayTint: 'rgba(37, 99, 235, 0.16)',
-    },
-  ],
-  [
-    {
-      id: 'c3-1',
-      imageUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
-      overlayTint: 'rgba(20, 184, 166, 0.25)',
-    },
-    {
-      id: 'c3-2',
-      imageUrl: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=400&q=80',
-      splitHalf: true,
-    },
-    {
-      id: 'c3-3',
-      imageUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80',
-      overlayTint: 'rgba(124, 58, 237, 0.2)',
-    },
-  ],
-];
-
-export const TOON_PROMO_IMAGE =
-  'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=500&q=80';
-
 export const CONTENT_TYPES: ContentTypeItem[] = [
   {
-    id: 'stickers',
-    label: 'Stickers',
+    id: 'elements',
+    label: 'Elements',
+    tintBg: '#EEF2FF',
+    iconColor: '#4F46E5',
+    borderColor: '#E0E7FF',
+  },
+  {
+    id: 'fonts',
+    label: 'Fonts',
     tintBg: '#FDF2F8',
     iconColor: '#DB2777',
     borderColor: '#FCE7F3',
@@ -101,23 +43,16 @@ export const CONTENT_TYPES: ContentTypeItem[] = [
   {
     id: 'images',
     label: 'Images',
-    tintBg: '#F5F3FF',
-    iconColor: '#7C3AED',
-    borderColor: '#EDE9FE',
-  },
-  {
-    id: 'templates',
-    label: 'Templates',
-    tintBg: '#FFF7ED',
-    iconColor: '#EA580C',
-    borderColor: '#FFEDD5',
-  },
-  {
-    id: 'replays',
-    label: 'Replays',
     tintBg: '#EFF6FF',
     iconColor: '#2563EB',
     borderColor: '#DBEAFE',
+  },
+  {
+    id: 'stickers',
+    label: 'Stickers',
+    tintBg: '#FFF7ED',
+    iconColor: '#EA580C',
+    borderColor: '#FFEDD5',
   },
 ];
 

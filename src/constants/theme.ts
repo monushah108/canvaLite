@@ -231,13 +231,29 @@ export const FILTER_OPTIONS: { id: FilterPreset; label: string }[] = [
   { id: 'fade', label: 'Fade' },
 ];
 
-export const SHAPE_OPTIONS: { id: ShapeType; label: string }[] = [
-  { id: 'rectangle', label: 'Square' },
-  { id: 'roundedRect', label: 'Rounded' },
-  { id: 'circle', label: 'Circle' },
-  { id: 'triangle', label: 'Triangle' },
-  { id: 'star', label: 'Star' },
-  { id: 'pill', label: 'Pill' },
+export interface ShapeOptionItem {
+  id: ShapeType;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  defaultColor: string;
+}
+
+export const SHAPE_OPTIONS: ShapeOptionItem[] = [
+  { id: 'rectangle', label: 'Square', icon: 'square', defaultColor: '#111827' },
+  { id: 'roundedRect', label: 'Rounded', icon: 'stop', defaultColor: '#4F46E5' },
+  { id: 'circle', label: 'Circle', icon: 'ellipse', defaultColor: '#EC4899' },
+  { id: 'ring', label: 'Frame Ring', icon: 'radio-button-off', defaultColor: '#4F46E5' },
+  { id: 'pill', label: 'Pill', icon: 'tablet-landscape', defaultColor: '#0EA5E9' },
+  { id: 'triangle', label: 'Triangle', icon: 'triangle', defaultColor: '#F59E0B' },
+  { id: 'diamond', label: 'Diamond', icon: 'diamond', defaultColor: '#8B5CF6' },
+  { id: 'pentagon', label: 'Pentagon', icon: 'shield', defaultColor: '#10B981' },
+  { id: 'hexagon', label: 'Hexagon', icon: 'cube', defaultColor: '#0284C7' },
+  { id: 'octagon', label: 'Octagon', icon: 'alert-circle', defaultColor: '#DC2626' },
+  { id: 'star', label: 'Star', icon: 'star', defaultColor: '#EAB308' },
+  { id: 'heart', label: 'Heart', icon: 'heart', defaultColor: '#E11D48' },
+  { id: 'arch', label: 'Arch', icon: 'albums', defaultColor: '#7C3AED' },
+  { id: 'arrowRight', label: 'Arrow', icon: 'arrow-forward-circle', defaultColor: '#111827' },
+  { id: 'speechBubble', label: 'Callout', icon: 'chatbubble', defaultColor: '#2563EB' },
 ];
 
 export interface StickerCatalogItem {
@@ -305,6 +321,34 @@ export const STICKER_CATALOG: StickerCatalogItem[] = [
     label: 'ASK ME Q&A',
     kind: 'badge',
     defaultColor: '#7C3AED',
+  },
+  {
+    id: 'badge-featured',
+    name: 'Featured',
+    label: 'FEATURED',
+    kind: 'badge',
+    defaultColor: '#4F46E5',
+  },
+  {
+    id: 'badge-bts',
+    name: 'Behind Scenes',
+    label: 'BTS',
+    kind: 'badge',
+    defaultColor: '#0F766E',
+  },
+  {
+    id: 'badge-promo',
+    name: 'Special Offer',
+    label: 'SPECIAL',
+    kind: 'badge',
+    defaultColor: '#E11D48',
+  },
+  {
+    id: 'badge-collab',
+    name: 'Collab',
+    label: 'COLLAB ×',
+    kind: 'badge',
+    defaultColor: '#2563EB',
   },
   {
     id: 'icon-sparkle',
@@ -378,6 +422,70 @@ export const STICKER_CATALOG: StickerCatalogItem[] = [
     defaultColor: '#111827',
     previewIcon: 'camera',
   },
+  {
+    id: 'icon-lightning',
+    name: 'Lightning',
+    label: 'Bolt',
+    kind: 'icon',
+    defaultColor: '#EAB308',
+    previewIcon: 'flash',
+  },
+  {
+    id: 'icon-sun',
+    name: 'Sunburst',
+    label: 'Sun',
+    kind: 'icon',
+    defaultColor: '#F97316',
+    previewIcon: 'sunny',
+  },
+  {
+    id: 'icon-moon',
+    name: 'Crescent',
+    label: 'Moon',
+    kind: 'icon',
+    defaultColor: '#4F46E5',
+    previewIcon: 'moon',
+  },
+  {
+    id: 'icon-award',
+    name: 'Award',
+    label: 'Award',
+    kind: 'icon',
+    defaultColor: '#0D9488',
+    previewIcon: 'trophy',
+  },
+  {
+    id: 'icon-music',
+    name: 'Audio',
+    label: 'Audio',
+    kind: 'icon',
+    defaultColor: '#EC4899',
+    previewIcon: 'musical-notes',
+  },
+  {
+    id: 'icon-bookmark',
+    name: 'Bookmark',
+    label: 'Bookmark',
+    kind: 'icon',
+    defaultColor: '#2563EB',
+    previewIcon: 'bookmark',
+  },
+  {
+    id: 'icon-chat',
+    name: 'Bubble',
+    label: 'Chat',
+    kind: 'icon',
+    defaultColor: '#7C3AED',
+    previewIcon: 'chatbubble-ellipses',
+  },
+  {
+    id: 'icon-globe',
+    name: 'Globe',
+    label: 'Globe',
+    kind: 'icon',
+    defaultColor: '#0284C7',
+    previewIcon: 'globe',
+  },
 ];
 
 export const FONT_OPTIONS: { id: FontFamilyOption; label: string; families: string[] }[] = [
@@ -387,35 +495,189 @@ export const FONT_OPTIONS: { id: FontFamilyOption; label: string; families: stri
     families: Platform.select({
       ios: ['Helvetica Neue', 'System'],
       android: ['sans-serif', 'Roboto'],
-      default: ['sans-serif'],
+      default: ['system-ui', 'sans-serif'],
     }),
   },
   {
     id: 'Serif',
-    label: 'Serif',
+    label: 'Classic Serif',
     families: Platform.select({
       ios: ['Georgia', 'Times New Roman'],
       android: ['serif'],
-      default: ['serif'],
+      default: ['Georgia', 'serif'],
     }),
   },
   {
     id: 'Monospace',
-    label: 'Mono',
+    label: 'Typewriter',
     families: Platform.select({
       ios: ['Menlo', 'Courier New'],
       android: ['monospace'],
-      default: ['monospace'],
+      default: ['Courier New', 'monospace'],
     }),
   },
   {
     id: 'Condensed',
-    label: 'Editorial',
+    label: 'Poster',
     families: Platform.select({
       ios: ['Avenir Next Condensed', 'Avenir Next'],
       android: ['sans-serif-condensed', 'sans-serif'],
-      default: ['sans-serif'],
+      default: ['Arial Narrow', 'sans-serif'],
     }),
+  },
+  {
+    id: 'Rounded',
+    label: 'Rounded',
+    families: Platform.select({
+      ios: ['Avenir Next', 'Helvetica Neue'],
+      android: ['sans-serif-medium', 'sans-serif'],
+      default: ['Trebuchet MS', 'sans-serif'],
+    }),
+  },
+  {
+    id: 'Display',
+    label: 'Display',
+    families: Platform.select({
+      ios: ['Impact', 'Arial-BoldMT'],
+      android: ['sans-serif-black', 'sans-serif'],
+      default: ['Impact', 'Arial Black', 'sans-serif'],
+    }),
+  },
+  {
+    id: 'Script',
+    label: 'Script',
+    families: Platform.select({
+      ios: ['Snell Roundhand', 'Zapfino'],
+      android: ['cursive', 'serif'],
+      default: ['Brush Script MT', 'cursive'],
+    }),
+  },
+  {
+    id: 'Editorial',
+    label: 'Editorial',
+    families: Platform.select({
+      ios: ['Didot', 'Baskerville'],
+      android: ['serif'],
+      default: ['Playfair Display', 'Georgia', 'serif'],
+    }),
+  },
+  {
+    id: 'Geometric',
+    label: 'Geometric',
+    families: Platform.select({
+      ios: ['Futura', 'Avenir'],
+      android: ['sans-serif-light', 'sans-serif'],
+      default: ['Futura', 'Century Gothic', 'sans-serif'],
+    }),
+  },
+  {
+    id: 'Slab',
+    label: 'Slab',
+    families: Platform.select({
+      ios: ['Rockwell', 'American Typewriter'],
+      android: ['serif'],
+      default: ['Rockwell', 'Courier New', 'serif'],
+    }),
+  },
+];
+
+export interface TextStylePreset {
+  id: string;
+  label: string;
+  patch: Partial<{
+    fontFamily: FontFamilyOption;
+    bold: boolean;
+    italic: boolean;
+    underline: boolean;
+    uppercase: boolean;
+    letterSpacing: number;
+    textShadow: boolean;
+    backgroundHighlight: string | null;
+  }>;
+}
+
+export const TEXT_STYLE_PRESETS: TextStylePreset[] = [
+  {
+    id: 'clean',
+    label: 'Clean',
+    patch: {
+      bold: false,
+      italic: false,
+      underline: false,
+      uppercase: false,
+      letterSpacing: 0,
+      textShadow: false,
+      backgroundHighlight: null,
+    },
+  },
+  {
+    id: 'headline',
+    label: 'Headline',
+    patch: {
+      fontFamily: 'Display',
+      bold: true,
+      italic: false,
+      underline: false,
+      uppercase: true,
+      letterSpacing: 2,
+      textShadow: false,
+      backgroundHighlight: null,
+    },
+  },
+  {
+    id: 'editorial',
+    label: 'Editorial',
+    patch: {
+      fontFamily: 'Editorial',
+      bold: false,
+      italic: true,
+      underline: false,
+      uppercase: false,
+      letterSpacing: 1,
+      textShadow: false,
+      backgroundHighlight: null,
+    },
+  },
+  {
+    id: 'badge-tag',
+    label: 'Highlight',
+    patch: {
+      fontFamily: 'Geometric',
+      bold: true,
+      italic: false,
+      underline: false,
+      uppercase: true,
+      letterSpacing: 3,
+      textShadow: false,
+      backgroundHighlight: '#FDE047',
+    },
+  },
+  {
+    id: 'drop-shadow',
+    label: 'Glow Shadow',
+    patch: {
+      bold: true,
+      italic: false,
+      underline: false,
+      uppercase: false,
+      letterSpacing: 1,
+      textShadow: true,
+      backgroundHighlight: null,
+    },
+  },
+  {
+    id: 'underlined',
+    label: 'Signature',
+    patch: {
+      fontFamily: 'Script',
+      bold: false,
+      italic: false,
+      underline: true,
+      uppercase: false,
+      letterSpacing: 0,
+      textShadow: false,
+      backgroundHighlight: null,
+    },
   },
 ];
 

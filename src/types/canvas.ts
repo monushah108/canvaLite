@@ -21,7 +21,13 @@ export type FontFamilyOption =
   | 'System'
   | 'Serif'
   | 'Monospace'
-  | 'Condensed';
+  | 'Condensed'
+  | 'Rounded'
+  | 'Display'
+  | 'Script'
+  | 'Editorial'
+  | 'Geometric'
+  | 'Slab';
 
 export type TextAlignOption = 'left' | 'center' | 'right';
 
@@ -31,7 +37,16 @@ export type ShapeType =
   | 'circle'
   | 'triangle'
   | 'star'
-  | 'pill';
+  | 'pill'
+  | 'diamond'
+  | 'hexagon'
+  | 'pentagon'
+  | 'octagon'
+  | 'heart'
+  | 'arrowRight'
+  | 'speechBubble'
+  | 'arch'
+  | 'ring';
 
 export type StickerId =
   | 'badge-new-post'
@@ -42,6 +57,10 @@ export type StickerId =
   | 'badge-limited'
   | 'badge-tap-here'
   | 'badge-qa'
+  | 'badge-featured'
+  | 'badge-bts'
+  | 'badge-promo'
+  | 'badge-collab'
   | 'icon-sparkle'
   | 'icon-heart'
   | 'icon-verified'
@@ -50,7 +69,15 @@ export type StickerId =
   | 'icon-starburst'
   | 'icon-fire'
   | 'icon-crown'
-  | 'icon-camera';
+  | 'icon-camera'
+  | 'icon-lightning'
+  | 'icon-sun'
+  | 'icon-moon'
+  | 'icon-award'
+  | 'icon-music'
+  | 'icon-bookmark'
+  | 'icon-chat'
+  | 'icon-globe';
 
 export type StickerVariant = 'filled' | 'outline' | 'soft';
 
@@ -94,6 +121,11 @@ export interface TextLayer extends BaseLayer {
   textAlign: TextAlignOption;
   bold: boolean;
   italic: boolean;
+  underline?: boolean;
+  uppercase?: boolean;
+  letterSpacing?: number;
+  textShadow?: boolean;
+  backgroundHighlight?: string | null;
 }
 
 export interface ShapeLayer extends BaseLayer {

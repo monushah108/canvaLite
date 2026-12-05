@@ -2,22 +2,27 @@ import React from 'react';
 import { Alert, Image } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { BACKGROUND_GRADIENTS, type StickerCatalogItem } from '@/constants/theme';
+import {
+  BACKGROUND_GRADIENTS,
+  type ShapeOptionItem,
+  type StickerCatalogItem,
+} from '@/constants/theme';
 import { DiscoverScreen } from '@/screens/DiscoverScreen';
 import { useCanvasStore } from '@/store/useCanvasStore';
 import type {
   BackgroundGradient,
   CreativeBackdropPreset,
   FilterPreset,
-  InstagramTemplate,
+  FontFamilyOption,
 } from '@/types/canvas';
 import { persistAssetUri } from '@/utils/draftStorage';
-import type { RemoteStickerItem } from '@/utils/tenorApi';
 
 export default function IndexRoute() {
   const initNewCanvas = useCanvasStore((s) => s.initNewCanvas);
-  const initFromTemplate = useCanvasStore((s) => s.initFromTemplate);
   const addStickerLayer = useCanvasStore((s) => s.addStickerLayer);
+  const addShapeLayer = useCanvasStore((s) => s.addShapeLayer);
+  const addTextLayer = useCanvasStore((s) => s.addTextLayer);
+  const updateLayer = useCanvasStore((s) => s.updateLayer);
   const setImageFilter = useCanvasStore((s) => s.setImageFilter);
 
   const defaultAuraGradient = BACKGROUND_GRADIENTS[0];
@@ -132,14 +137,9 @@ export default function IndexRoute() {
         backgroundColor: defaultAuraGradient.colors[0],
         backgroundGradient: defaultAuraGradient,
       },
-      'Sticker Collage'
+      'Elements Canvas'
     );
     router.push('/editor?openStickers=1');
-  };
-
-  const handleSelectTemplate = (template: InstagramTemplate) => {
-    initFromTemplate(template);
-    router.push('/editor');
   };
 
   const handleSelectGradientBackground = (gradient: BackgroundGradient) => {
@@ -170,6 +170,20 @@ export default function IndexRoute() {
     router.push('/editor');
   };
 
+  const handleSelectShapeElement = (item: ShapeOptionItem) => {
+    initNewCanvas(
+      {
+        width: 1080,
+        height: 1080,
+        backgroundColor: BACKGROUND_GRADIENTS[1].colors[0],
+        backgroundGradient: BACKGROUND_GRADIENTS[1],
+      },
+      `${item.label} Design`
+    );
+    addShapeLayer({ shapeType: item.id, fillColor: item.defaultColor });
+    router.push('/editor');
+  };
+
   const handleSelectCatalogSticker = (item: StickerCatalogItem) => {
     initNewCanvas(
       {
@@ -184,22 +198,18 @@ export default function IndexRoute() {
     router.push('/editor');
   };
 
-  const handleSelectRemoteSticker = (item: RemoteStickerItem) => {
+  const handleSelectFontPreset = (fontFamily: FontFamilyOption, label: string) => {
     initNewCanvas(
       {
         width: 1080,
         height: 1080,
-        backgroundColor: BACKGROUND_GRADIENTS[5].colors[0],
-        backgroundGradient: BACKGROUND_GRADIENTS[5],
+        backgroundColor: BACKGROUND_GRADIENTS[2].colors[0],
+        backgroundGradient: BACKGROUND_GRADIENTS[2],
       },
-      item.title,
-      {
-        uri: item.mediaUrl,
-        naturalWidth: item.width,
-        naturalHeight: item.height,
-        name: item.title,
-      }
+      `${label} Typography`
     );
+    const id = addTextLayer({ text: label });
+    updateLayer(id, { fontFamily, fontSize: 96 });
     router.push('/editor');
   };
 
@@ -210,11 +220,11 @@ export default function IndexRoute() {
       onCreateBlankCanvas={handleCreateBlankCanvas}
       onOpenSampleEdit={handleOpenSampleEdit}
       onOpenStickersFlow={handleOpenStickersFlow}
-      onSelectTemplate={handleSelectTemplate}
       onSelectGradientBackground={handleSelectGradientBackground}
       onSelectBackdropBackground={handleSelectBackdropBackground}
+      onSelectShapeElement={handleSelectShapeElement}
       onSelectCatalogSticker={handleSelectCatalogSticker}
-      onSelectRemoteSticker={handleSelectRemoteSticker}
+      onSelectFontPreset={handleSelectFontPreset}
     />
   );
 }

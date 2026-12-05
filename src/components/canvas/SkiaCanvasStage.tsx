@@ -15,6 +15,7 @@ import {
   Skia,
   Text as SkiaText,
   TextAlign,
+  TextDecoration,
   FontSlant,
   FontWeight,
   drawAsImage,
@@ -79,7 +80,97 @@ const VECTOR_STICKER_SVG: Partial<Record<StickerId, string>> = {
     'M3 18 L1 7 L7 12 L12 4 L17 12 L23 7 L21 18 H3 Z M3 20 H21 V22 H3 V20 Z',
   'icon-camera':
     'M9 3 L7.17 5 H4 C2.9 5 2 5.9 2 7 V19 C2 20.1 2.9 21 4 21 H20 C21.1 21 22 20.1 22 19 V7 C22 5.9 21.1 5 20 5 H16.83 L15 3 H9 Z M12 18 C9.24 18 7 15.76 7 13 C7 10.24 9.24 8 12 8 C14.76 8 17 10.24 17 13 C17 15.76 14.76 18 12 18 Z',
+  'icon-lightning': 'M13 2 L4 14 H11 L10 22 L20 10 H13 Z',
+  'icon-sun':
+    'M12 1 L14.1 5.6 L18.9 3.6 L17.8 8.6 L22.9 9.7 L19.5 13.5 L22.9 17.3 L17.8 18.4 L18.9 23.4 L14.1 21.4 L12 24 L9.9 21.4 L5.1 23.4 L6.2 18.4 L1.1 17.3 L4.5 13.5 L1.1 9.7 L6.2 8.6 L5.1 3.6 L9.9 5.6 Z',
+  'icon-moon': 'M20 14.5 A8.5 8.5 0 1 1 9.5 4 A7 7 0 0 0 20 14.5 Z',
+  'icon-award':
+    'M7 4 H17 V10 C17 13 14.8 15 12 15 C9.2 15 7 13 7 10 Z M4 5 H7 V9 C4.5 9 4 7 4 5 Z M17 5 H20 C20 7 19.5 9 17 9 Z M11 15 H13 V19 H16 V21 H8 V19 H11 Z',
+  'icon-music':
+    'M9 3 V16.5 C8.3 16.2 7.5 16 6.5 16 C4.5 16 3 17.3 3 19 C3 20.7 4.5 22 6.5 22 C8.5 22 10 20.7 10 19 V8 L19 6.5 V14.5 C18.3 14.2 17.5 14 16.5 14 C14.5 14 13 15.3 13 17 C13 18.7 14.5 20 16.5 20 C18.5 20 20 18.7 20 17 V2 L9 3 Z',
+  'icon-bookmark': 'M6 3 H18 C19.1 3 20 3.9 20 5 V21 L12 17 L4 21 V5 C4 3.9 4.9 3 6 3 Z',
+  'icon-chat':
+    'M4 4 H20 C21.1 4 22 4.9 22 6 V16 C22 17.1 21.1 18 20 18 H8 L3 22 V6 C3 4.9 3.9 4 4 4 Z',
+  'icon-globe':
+    'M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z',
 };
+
+function buildRegularPolygonPath(sides: number, width: number, height: number) {
+  const rx = width / 2;
+  const ry = height / 2;
+  const points = [];
+  for (let i = 0; i < sides; i++) {
+    const angle = ((Math.PI * 2) / sides) * i - Math.PI / 2;
+    points.push(Skia.Point(Math.cos(angle) * rx, Math.sin(angle) * ry));
+  }
+  return Skia.Path.Polygon(points, true);
+}
+
+function buildHeartShapePath(width: number, height: number) {
+  const hw = width / 2;
+  const hh = height / 2;
+  const builder = Skia.PathBuilder.Make();
+  builder.moveTo(0, hh * 0.92);
+  builder.cubicTo(-hw * 1.15, hh * 0.25, -hw * 1.02, -hh * 0.85, -hw * 0.45, -hh * 0.85);
+  builder.cubicTo(-hw * 0.14, -hh * 0.85, 0, -hh * 0.52, 0, -hh * 0.36);
+  builder.cubicTo(0, -hh * 0.52, hw * 0.14, -hh * 0.85, hw * 0.45, -hh * 0.85);
+  builder.cubicTo(hw * 1.02, -hh * 0.85, hw * 1.15, hh * 0.25, 0, hh * 0.92);
+  builder.close();
+  return builder.detach();
+}
+
+function buildArrowRightPath(width: number, height: number) {
+  const hw = width / 2;
+  const hh = height / 2;
+  return Skia.Path.Polygon(
+    [
+      Skia.Point(-hw, -hh * 0.38),
+      Skia.Point(hw * 0.18, -hh * 0.38),
+      Skia.Point(hw * 0.18, -hh * 0.92),
+      Skia.Point(hw, 0),
+      Skia.Point(hw * 0.18, hh * 0.92),
+      Skia.Point(hw * 0.18, hh * 0.38),
+      Skia.Point(-hw, hh * 0.38),
+    ],
+    true
+  );
+}
+
+function buildSpeechBubblePath(width: number, height: number) {
+  const hw = width / 2;
+  const hh = height / 2;
+  const boxBottom = hh * 0.58;
+  const r = Math.min(hw * 0.3, (boxBottom + hh) * 0.35);
+  const builder = Skia.PathBuilder.Make();
+  builder.moveTo(-hw + r, -hh);
+  builder.lineTo(hw - r, -hh);
+  builder.quadTo(hw, -hh, hw, -hh + r);
+  builder.lineTo(hw, boxBottom - r);
+  builder.quadTo(hw, boxBottom, hw - r, boxBottom);
+  builder.lineTo(-hw * 0.16, boxBottom);
+  builder.lineTo(-hw * 0.54, hh);
+  builder.lineTo(-hw * 0.44, boxBottom);
+  builder.lineTo(-hw + r, boxBottom);
+  builder.quadTo(-hw, boxBottom, -hw, boxBottom - r);
+  builder.lineTo(-hw, -hh + r);
+  builder.quadTo(-hw, -hh, -hw + r, -hh);
+  builder.close();
+  return builder.detach();
+}
+
+function buildArchPath(width: number, height: number) {
+  const hw = width / 2;
+  const hh = height / 2;
+  const archBaseY = -hh + hw;
+  const builder = Skia.PathBuilder.Make();
+  builder.moveTo(-hw, hh);
+  builder.lineTo(-hw, Math.min(hh, archBaseY));
+  builder.cubicTo(-hw, -hh * 0.48, -hw * 0.55, -hh, 0, -hh);
+  builder.cubicTo(hw * 0.55, -hh, hw, -hh * 0.48, hw, Math.min(hh, archBaseY));
+  builder.lineTo(hw, hh);
+  builder.close();
+  return builder.detach();
+}
 
 function buildTrianglePath(width: number, height: number) {
   const hw = width / 2;
@@ -360,6 +451,8 @@ interface TextNodeProps {
 
 const TextNode: React.FC<TextNodeProps> = ({ layer }) => {
   const isWeb = Platform.OS === 'web';
+  const displayText = layer.uppercase ? layer.text.toUpperCase() : layer.text;
+  const spacing = layer.letterSpacing ?? 0;
 
   const webFont = useMemo(() => {
     if (!isWeb) return null;
@@ -382,13 +475,19 @@ const TextNode: React.FC<TextNodeProps> = ({ layer }) => {
       color: Skia.Color(layer.color),
       fontFamilies: resolveFontFamilies(layer.fontFamily),
       fontSize: layer.fontSize,
+      letterSpacing: spacing,
+      decoration: layer.underline ? TextDecoration.Underline : TextDecoration.NoDecoration,
+      decorationColor: Skia.Color(layer.color),
+      shadows: layer.textShadow
+        ? [{ color: Skia.Color('rgba(17, 24, 39, 0.45)'), offset: { x: 0, y: 4 }, blurRadius: 8 }]
+        : undefined,
       fontStyle: {
         weight: layer.bold ? FontWeight.Bold : FontWeight.Normal,
         slant: layer.italic ? FontSlant.Italic : FontSlant.Upright,
       },
     });
 
-    builder.addText(layer.text.length > 0 ? layer.text : ' ');
+    builder.addText(displayText.length > 0 ? displayText : ' ');
     builder.pop();
 
     const built = builder.build();
@@ -396,22 +495,36 @@ const TextNode: React.FC<TextNodeProps> = ({ layer }) => {
     return built;
   }, [
     isWeb,
-    layer.text,
+    displayText,
     layer.textAlign,
     layer.color,
     layer.fontFamily,
     layer.fontSize,
     layer.bold,
     layer.italic,
+    layer.underline,
+    layer.textShadow,
+    spacing,
     layer.width,
   ]);
 
   if (isWeb && webFont) {
-    const lines = (layer.text.length > 0 ? layer.text : ' ').split('\n');
+    const lines = (displayText.length > 0 ? displayText : ' ').split('\n');
     const lineHeight = layer.fontSize * 1.25;
     const totalHeight = lines.length * lineHeight;
+    const highlightHeight = totalHeight + 18;
     return (
       <>
+        {layer.backgroundHighlight ? (
+          <RoundedRect
+            x={-layer.width / 2 - 12}
+            y={-highlightHeight / 2}
+            width={layer.width + 24}
+            height={highlightHeight}
+            r={14}
+            color={layer.backgroundHighlight}
+          />
+        ) : null}
         {lines.map((line, index) => {
           const textWidth = webFont.measureText(line).width;
           let xPos = -textWidth / 2;
@@ -422,14 +535,33 @@ const TextNode: React.FC<TextNodeProps> = ({ layer }) => {
           }
           const yPos = -totalHeight / 2 + (index + 0.82) * lineHeight;
           return (
-            <SkiaText
-              key={`${index}-${line}`}
-              x={xPos}
-              y={yPos}
-              text={line}
-              font={webFont}
-              color={layer.color}
-            />
+            <React.Fragment key={`${index}-${line}`}>
+              {layer.textShadow ? (
+                <SkiaText
+                  x={xPos + 2}
+                  y={yPos + 4}
+                  text={line}
+                  font={webFont}
+                  color="rgba(17, 24, 39, 0.4)"
+                />
+              ) : null}
+              <SkiaText
+                x={xPos}
+                y={yPos}
+                text={line}
+                font={webFont}
+                color={layer.color}
+              />
+              {layer.underline ? (
+                <Rect
+                  x={xPos}
+                  y={yPos + Math.max(2, layer.fontSize * 0.12)}
+                  width={Math.max(12, textWidth)}
+                  height={Math.max(2, layer.fontSize * 0.07)}
+                  color={layer.color}
+                />
+              ) : null}
+            </React.Fragment>
           );
         })}
       </>
@@ -440,12 +572,24 @@ const TextNode: React.FC<TextNodeProps> = ({ layer }) => {
   const paraHeight = paragraph.getHeight();
 
   return (
-    <Paragraph
-      paragraph={paragraph}
-      x={-layer.width / 2}
-      y={-paraHeight / 2}
-      width={layer.width}
-    />
+    <>
+      {layer.backgroundHighlight ? (
+        <RoundedRect
+          x={-layer.width / 2 - 16}
+          y={-paraHeight / 2 - 12}
+          width={layer.width + 32}
+          height={paraHeight + 24}
+          r={16}
+          color={layer.backgroundHighlight}
+        />
+      ) : null}
+      <Paragraph
+        paragraph={paragraph}
+        x={-layer.width / 2}
+        y={-paraHeight / 2}
+        width={layer.width}
+      />
+    </>
   );
 };
 
@@ -467,6 +611,18 @@ const ShapeNode: React.FC<ShapeNodeProps> = ({ layer }) => {
     () => (shapeType === 'star' ? buildStarPath(width, height) : null),
     [shapeType, width, height]
   );
+
+  const customShapePath = useMemo(() => {
+    if (shapeType === 'diamond') return buildRegularPolygonPath(4, width, height);
+    if (shapeType === 'pentagon') return buildRegularPolygonPath(5, width, height);
+    if (shapeType === 'hexagon') return buildRegularPolygonPath(6, width, height);
+    if (shapeType === 'octagon') return buildRegularPolygonPath(8, width, height);
+    if (shapeType === 'heart') return buildHeartShapePath(width, height);
+    if (shapeType === 'arrowRight') return buildArrowRightPath(width, height);
+    if (shapeType === 'speechBubble') return buildSpeechBubblePath(width, height);
+    if (shapeType === 'arch') return buildArchPath(width, height);
+    return null;
+  }, [shapeType, width, height]);
 
   const renderFillAndStroke = (style: 'fill' | 'stroke', color: string, sw?: number) => {
     if (shapeType === 'rectangle') {
@@ -510,12 +666,12 @@ const ShapeNode: React.FC<ShapeNodeProps> = ({ layer }) => {
         />
       );
     }
-    if (shapeType === 'circle') {
+    if (shapeType === 'circle' || shapeType === 'ring') {
       return (
         <Circle
           cx={0}
           cy={0}
-          r={Math.min(width, height) / 2}
+          r={Math.max(4, Math.min(width, height) / 2 - (style === 'stroke' ? (sw ?? 0) / 2 : 0))}
           color={color}
           style={style}
           strokeWidth={sw}
@@ -542,12 +698,22 @@ const ShapeNode: React.FC<ShapeNodeProps> = ({ layer }) => {
         />
       );
     }
+    if (customShapePath) {
+      return (
+        <Path
+          path={customShapePath}
+          color={color}
+          style={style}
+          strokeWidth={sw}
+        />
+      );
+    }
     return null;
   };
 
   return (
     <>
-      {renderFillAndStroke('fill', fillColor)}
+      {fillColor !== 'transparent' ? renderFillAndStroke('fill', fillColor) : null}
       {strokeWidth > 0 ? renderFillAndStroke('stroke', strokeColor, strokeWidth) : null}
     </>
   );
@@ -641,6 +807,24 @@ const StickerNode: React.FC<StickerNodeProps> = ({ layer }) => {
             color={layer.variant === 'outline' ? layer.color : innerColor}
             style="fill"
           />
+        ) : null}
+        {layer.stickerId === 'icon-globe' ? (
+          <>
+            <Circle
+              cx={12}
+              cy={12}
+              r={9.5}
+              color={layer.variant === 'outline' ? layer.color : innerColor}
+              style="stroke"
+              strokeWidth={1.3}
+            />
+            <Path
+              path="M2.8 12 H21.2 M12 2.5 C15 6 15 18 12 21.5 M12 2.5 C9 6 9 18 12 21.5"
+              color={layer.variant === 'outline' ? layer.color : innerColor}
+              style="stroke"
+              strokeWidth={1.2}
+            />
+          </>
         ) : null}
       </Group>
     );

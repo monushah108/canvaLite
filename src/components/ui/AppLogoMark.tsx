@@ -1,100 +1,115 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 interface AppLogoMarkProps {
-  size?: 'lg' | 'sm';
+  size?: 'sm' | 'md' | 'lg';
+  showWordmark?: boolean;
 }
 
-export const AppLogoMark: React.FC<AppLogoMarkProps> = ({ size = 'lg' }) => {
-  if (size === 'sm') {
-    return (
-      <View style={styles.smWrap}>
-        <LinearGradient
-          colors={['#F59E0B', '#EC4899', '#6366F1']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.smStem}
-        />
-        <LinearGradient
-          colors={['#EC4899', '#8B5CF6']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.smBowl}
-        />
-      </View>
-    );
+const SIZE_MAP = {
+  sm: 30,
+  md: 38,
+  lg: 56,
+} as const;
+
+export const AppLogoMark: React.FC<AppLogoMarkProps> = ({
+  size = 'sm',
+  showWordmark = false,
+}) => {
+  const iconPx = SIZE_MAP[size];
+
+  const svgIcon = (
+    <Svg width={iconPx} height={iconPx} viewBox="0 0 40 40" fill="none">
+      <Defs>
+        <LinearGradient id="canvaLiteBg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor="#00C4CC" />
+          <Stop offset="0.55" stopColor="#4F46E5" />
+          <Stop offset="1" stopColor="#7C3AED" />
+        </LinearGradient>
+        <LinearGradient id="canvaLiteShine" x1="8" y1="6" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.32" />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </LinearGradient>
+      </Defs>
+
+      <Rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="url(#canvaLiteBg)" />
+      <Rect
+        x="2"
+        y="2"
+        width="36"
+        height="36"
+        rx="10.5"
+        stroke="url(#canvaLiteShine)"
+        strokeWidth="1"
+      />
+
+      {/* Crisp geometric CanvaLite "C" canvas arc */}
+      <Path
+        d="M25.6 13.8 C23.7 11.9 21.1 10.9 18.2 11 C12.7 11.2 8.7 15.3 8.8 20.5 C8.9 25.6 12.9 29.5 18.3 29.5 C21.3 29.5 23.9 28.4 25.8 26.5"
+        stroke="#FFFFFF"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+      />
+
+      {/* Four-point creative studio sparkle accent */}
+      <Path
+        d="M29.5 10.5 L30.7 13.7 L33.9 14.9 L30.7 16.1 L29.5 19.3 L28.3 16.1 L25.1 14.9 L28.3 13.7 Z"
+        fill="#FDE047"
+      />
+      <Circle cx="24.5" cy="21.5" r="1.8" fill="#A5F3FC" />
+    </Svg>
+  );
+
+  if (!showWordmark) {
+    return <View style={styles.iconOnly}>{svgIcon}</View>;
   }
 
   return (
-    <View style={styles.lgWrap}>
-      <View style={styles.lgStem} />
-      <LinearGradient
-        colors={['#FFFFFF', 'rgba(255, 255, 255, 0.55)']}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
-        style={styles.lgBowl}
-      />
+    <View style={styles.logoRow}>
+      {svgIcon}
+      <View style={styles.wordmarkRow}>
+        <Text style={[styles.brandPrimary, size === 'lg' && styles.brandPrimaryLg]}>
+          Canva
+        </Text>
+        <Text style={[styles.brandAccent, size === 'lg' && styles.brandAccentLg]}>
+          Lite
+        </Text>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  lgWrap: {
-    width: 62,
-    height: 70,
-    position: 'relative',
+  iconOnly: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  lgStem: {
-    position: 'absolute',
-    left: 6,
-    top: 4,
-    width: 24,
-    height: 62,
-    borderTopLeftRadius: 8,
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 4,
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.16,
-    shadowRadius: 12,
-    elevation: 6,
+  logoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  lgBowl: {
-    position: 'absolute',
-    left: 20,
-    top: 4,
-    width: 36,
-    height: 40,
-    borderTopRightRadius: 20,
-    borderBottomRightRadius: 20,
-    borderTopLeftRadius: 6,
+  wordmarkRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
   },
-  smWrap: {
-    width: 26,
-    height: 28,
-    position: 'relative',
+  brandPrimary: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#111827',
+    letterSpacing: -0.4,
   },
-  smStem: {
-    position: 'absolute',
-    left: 2,
-    top: 2,
-    width: 10,
-    height: 24,
-    borderTopLeftRadius: 4,
-    borderBottomLeftRadius: 7,
-    borderBottomRightRadius: 2,
+  brandAccent: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#4F46E5',
+    letterSpacing: -0.4,
   },
-  smBowl: {
-    position: 'absolute',
-    left: 8,
-    top: 2,
-    width: 15,
-    height: 16,
-    borderTopRightRadius: 8,
-    borderBottomRightRadius: 8,
-    borderTopLeftRadius: 3,
-    opacity: 0.9,
+  brandPrimaryLg: {
+    fontSize: 24,
+  },
+  brandAccentLg: {
+    fontSize: 24,
   },
 });

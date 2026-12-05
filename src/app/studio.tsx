@@ -13,15 +13,22 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TemplatePreview } from '@/components/ui/TemplatePreview';
-import { INSTAGRAM_TEMPLATES } from '@/constants/templates';
-import { CANVAS_PRESETS, THEME } from '@/constants/theme';
+import { AppLogoMark } from '@/components/ui/AppLogoMark';
+import {
+  BACKGROUND_GRADIENTS,
+  CANVAS_PRESETS,
+  SHAPE_OPTIONS,
+  STICKER_CATALOG,
+  THEME,
+  type ShapeOptionItem,
+  type StickerCatalogItem,
+} from '@/constants/theme';
 import { useCanvasStore } from '@/store/useCanvasStore';
-import type { CanvasPreset, DraftSummary, InstagramTemplate } from '@/types/canvas';
+import type { CanvasPreset, DraftSummary } from '@/types/canvas';
 import {
   deleteDraftDocument,
   listDraftSummaries,
@@ -52,13 +59,14 @@ function getPreviewBoxDimensions(width: number, height: number): { w: number; h:
 export default function StudioScreen() {
   const insets = useSafeAreaInsets();
   const initNewCanvas = useCanvasStore((s) => s.initNewCanvas);
-  const initFromTemplate = useCanvasStore((s) => s.initFromTemplate);
+  const addShapeLayer = useCanvasStore((s) => s.addShapeLayer);
+  const addStickerLayer = useCanvasStore((s) => s.addStickerLayer);
   const loadDraft = useCanvasStore((s) => s.loadDraft);
 
   const [drafts, setDrafts] = useState<DraftSummary[]>([]);
   const [isLoadingDrafts, setIsLoadingDrafts] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
-  const [templateFilter, setTemplateFilter] = useState<'All' | 'Post' | 'Carousel' | 'Story'>('All');
+  const [elementFilter, setElementFilter] = useState<'Shapes' | 'Badges'>('Shapes');
 
   const [customModalVisible, setCustomModalVisible] = useState(false);
   const [customWidth, setCustomWidth] = useState('1080');
@@ -97,15 +105,35 @@ export default function StudioScreen() {
     router.push('/editor');
   };
 
-  const handleSelectTemplate = (template: InstagramTemplate) => {
-    initFromTemplate(template);
+  const handleSelectShapeElement = (item: ShapeOptionItem) => {
+    const aura = BACKGROUND_GRADIENTS[1];
+    initNewCanvas(
+      {
+        width: 1080,
+        height: 1080,
+        backgroundColor: aura.colors[0],
+        backgroundGradient: aura,
+      },
+      item.label
+    );
+    addShapeLayer({ shapeType: item.id, fillColor: item.defaultColor });
     router.push('/editor');
   };
 
-  const filteredTemplates =
-    templateFilter === 'All'
-      ? INSTAGRAM_TEMPLATES
-      : INSTAGRAM_TEMPLATES.filter((t) => t.category === templateFilter);
+  const handleSelectStickerElement = (item: StickerCatalogItem) => {
+    const aura = BACKGROUND_GRADIENTS[0];
+    initNewCanvas(
+      {
+        width: 1080,
+        height: 1080,
+        backgroundColor: aura.colors[0],
+        backgroundGradient: aura,
+      },
+      item.name
+    );
+    addStickerLayer({ stickerId: item.id });
+    router.push('/editor');
+  };
 
   const handleCreateCustom = () => {
     const parsedW = Number.parseInt(customWidth, 10);
@@ -234,10 +262,7 @@ export default function StudioScreen() {
           >
             <Feather name="arrow-left" size={18} color={THEME.textPrimary} />
           </Pressable>
-          <View>
-            <Text style={styles.appTitle}>Canvas Studio</Text>
-            <Text style={styles.appSubtitle}>Templates & Drafts</Text>
-          </View>
+          <AppLogoMark size="sm" showWordmark />
         </View>
         <Pressable onPress={handleBlankCanvas} style={styles.blankCta}>
           <Feather name="plus" size={16} color={THEME.accentText} />
@@ -325,16 +350,16 @@ export default function StudioScreen() {
           </Pressable>
         </ScrollView>
 
-        {/* Instagram Templates */}
+        {/* Design Elements */}
         <View style={[styles.sectionHeader, { marginTop: 26 }]}>
-          <Text style={styles.sectionTitle}>Instagram Templates</Text>
+          <Text style={styles.sectionTitle}>Design Elements</Text>
           <View style={styles.filterPills}>
-            {(['All', 'Post', 'Carousel', 'Story'] as const).map((cat) => {
-              const active = templateFilter === cat;
+            {(['Shapes', 'Badges'] as const).map((cat) => {
+              const active = elementFilter === cat;
               return (
                 <Pressable
                   key={cat}
-                  onPress={() => setTemplateFilter(cat)}
+                  onPress={() => setElementFilter(cat)}
                   style={[styles.filterPill, active ? styles.filterPillActive : null]}
                 >
                   <Text
@@ -356,26 +381,56 @@ export default function StudioScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.presetsRow}
         >
-          {filteredTemplates.map((tpl) => (
-            <Pressable
-              key={tpl.id}
-              onPress={() => handleSelectTemplate(tpl)}
-              style={styles.templateCard}
-            >
-              <View style={styles.templateStage}>
-                <TemplatePreview template={tpl} maxWidth={126} maxHeight={110} borderRadius={8} />
-                <View style={styles.templateBadge}>
-                  <Text style={styles.templateBadgeText}>{tpl.aspectLabel}</Text>
-                </View>
-              </View>
-              <Text style={styles.presetLabel} numberOfLines={1}>
-                {tpl.title}
-              </Text>
-              <Text style={styles.presetSub}>
-                {tpl.category} · {tpl.layers.length} layers
-              </Text>
-            </Pressable>
-          ))}
+          {elementFilter === 'Shapes'
+            ? SHAPE_OPTIONS.map((shape) => (
+                <Pressable
+                  key={shape.id}
+                  onPress={() => handleSelectShapeElement(shape)}
+                  style={styles.elementStudioCard}
+                >
+                  <View style={styles.elementStudioStage}>
+                    <Ionicons name={shape.icon} size={30} color={shape.defaultColor} />
+                  </View>
+                  <Text style={styles.presetLabel} numberOfLines={1}>
+                    {shape.label}
+                  </Text>
+                  <Text style={styles.presetSub}>Shape Element</Text>
+                </Pressable>
+              ))
+            : STICKER_CATALOG.map((item) => (
+                <Pressable
+                  key={item.id}
+                  onPress={() => handleSelectStickerElement(item)}
+                  style={styles.elementStudioCard}
+                >
+                  <View style={styles.elementStudioStage}>
+                    {item.kind === 'badge' ? (
+                      <View
+                        style={[
+                          styles.studioMiniBadge,
+                          { backgroundColor: item.defaultColor },
+                        ]}
+                      >
+                        <Text style={styles.studioMiniBadgeText} numberOfLines={1}>
+                          {item.label}
+                        </Text>
+                      </View>
+                    ) : (
+                      <Ionicons
+                        name={item.previewIcon ?? 'sparkles'}
+                        size={28}
+                        color={item.defaultColor}
+                      />
+                    )}
+                  </View>
+                  <Text style={styles.presetLabel} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text style={styles.presetSub}>
+                    {item.kind === 'badge' ? 'Badge' : 'Graphic'}
+                  </Text>
+                </Pressable>
+              ))}
         </ScrollView>
 
         {/* Recent Drafts */}
@@ -689,16 +744,16 @@ const styles = StyleSheet.create({
   filterPillTextActive: {
     color: THEME.accentText,
   },
-  templateCard: {
-    width: 148,
+  elementStudioCard: {
+    width: 112,
     padding: 10,
     borderRadius: 14,
     backgroundColor: THEME.surface,
     borderWidth: 1,
     borderColor: THEME.border,
   },
-  templateStage: {
-    height: 120,
+  elementStudioStage: {
+    height: 76,
     borderRadius: 10,
     backgroundColor: THEME.surfaceSubtle,
     borderWidth: 1,
@@ -706,24 +761,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  templateBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
     paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
-    borderWidth: 1,
-    borderColor: THEME.border,
   },
-  templateBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: THEME.textPrimary,
+  studioMiniBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    maxWidth: 86,
+  },
+  studioMiniBadgeText: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    letterSpacing: 0.4,
   },
   emptyBox: {
     marginHorizontal: 20,

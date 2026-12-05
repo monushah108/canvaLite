@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +19,9 @@ import {
   CREATIVE_BACKDROPS,
   FILTER_OPTIONS,
   FONT_OPTIONS,
+  resolveFontFamilies,
   SHAPE_OPTIONS,
+  TEXT_STYLE_PRESETS,
   THEME,
 } from '@/constants/theme';
 import type {
@@ -186,7 +188,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       return (
         <View style={styles.subPanel}>
           <View style={styles.subHeader}>
-            <Text style={styles.subTitle}>Add Shape</Text>
+            <Text style={styles.subTitle}>Graphic Elements</Text>
             <Pressable onPress={() => setPanel(null)} hitSlop={8}>
               <Feather name="x" size={16} color={THEME.textMuted} />
             </Pressable>
@@ -203,8 +205,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   onAddShape(item.id);
                   setPanel(null);
                 }}
-                style={styles.chipBtn}
+                style={styles.elementChipBtn}
               >
+                <Ionicons name={item.icon} size={16} color={item.defaultColor} />
                 <Text style={styles.chipText}>{item.label}</Text>
               </Pressable>
             ))}
@@ -406,13 +409,20 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             >
               {FONT_OPTIONS.map((font) => {
                 const active = selectedLayer.fontFamily === font.id;
+                const previewFamily = resolveFontFamilies(font.id)[0];
                 return (
                   <Pressable
                     key={font.id}
                     onPress={() => onUpdateLayer(selectedLayer.id, { fontFamily: font.id })}
                     style={[styles.chipBtn, active ? styles.chipBtnActive : null]}
                   >
-                    <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
+                    <Text
+                      style={[
+                        styles.chipText,
+                        { fontFamily: previewFamily },
+                        active ? styles.chipTextActive : null,
+                      ]}
+                    >
                       {font.label}
                     </Text>
                   </Pressable>
@@ -524,35 +534,28 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       }
 
       if (panel === 'text-style') {
+        const isWide = (selectedLayer.letterSpacing ?? 0) >= 3;
+        const hasHighlight = Boolean(selectedLayer.backgroundHighlight);
         return (
           <View style={styles.subPanel}>
             <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Text Style</Text>
+              <Text style={styles.subTitle}>Font Styles & Effects</Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
             </View>
-            <View style={styles.segmentRow}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={[styles.horizontalRow, { marginBottom: 8 }]}
+            >
               <Pressable
                 onPress={() =>
                   onUpdateLayer(selectedLayer.id, { bold: !selectedLayer.bold })
                 }
-                style={[
-                  styles.segmentBtn,
-                  selectedLayer.bold ? styles.segmentBtnActive : null,
-                ]}
+                style={[styles.chipBtn, selectedLayer.bold ? styles.chipBtnActive : null]}
               >
-                <Feather
-                  name="bold"
-                  size={16}
-                  color={selectedLayer.bold ? THEME.accentText : THEME.textPrimary}
-                />
-                <Text
-                  style={[
-                    styles.chipText,
-                    selectedLayer.bold ? styles.chipTextActive : null,
-                  ]}
-                >
+                <Text style={[styles.chipText, selectedLayer.bold ? styles.chipTextActive : null]}>
                   Bold
                 </Text>
               </Pressable>
@@ -561,26 +564,103 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() =>
                   onUpdateLayer(selectedLayer.id, { italic: !selectedLayer.italic })
                 }
-                style={[
-                  styles.segmentBtn,
-                  selectedLayer.italic ? styles.segmentBtnActive : null,
-                ]}
+                style={[styles.chipBtn, selectedLayer.italic ? styles.chipBtnActive : null]}
               >
-                <Feather
-                  name="italic"
-                  size={16}
-                  color={selectedLayer.italic ? THEME.accentText : THEME.textPrimary}
-                />
                 <Text
-                  style={[
-                    styles.chipText,
-                    selectedLayer.italic ? styles.chipTextActive : null,
-                  ]}
+                  style={[styles.chipText, selectedLayer.italic ? styles.chipTextActive : null]}
                 >
                   Italic
                 </Text>
               </Pressable>
-            </View>
+
+              <Pressable
+                onPress={() =>
+                  onUpdateLayer(selectedLayer.id, { underline: !selectedLayer.underline })
+                }
+                style={[styles.chipBtn, selectedLayer.underline ? styles.chipBtnActive : null]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    selectedLayer.underline ? styles.chipTextActive : null,
+                  ]}
+                >
+                  Underline
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() =>
+                  onUpdateLayer(selectedLayer.id, { uppercase: !selectedLayer.uppercase })
+                }
+                style={[styles.chipBtn, selectedLayer.uppercase ? styles.chipBtnActive : null]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    selectedLayer.uppercase ? styles.chipTextActive : null,
+                  ]}
+                >
+                  UPPER
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() =>
+                  onUpdateLayer(selectedLayer.id, { letterSpacing: isWide ? 0 : 4 })
+                }
+                style={[styles.chipBtn, isWide ? styles.chipBtnActive : null]}
+              >
+                <Text style={[styles.chipText, isWide ? styles.chipTextActive : null]}>
+                  Wide
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() =>
+                  onUpdateLayer(selectedLayer.id, { textShadow: !selectedLayer.textShadow })
+                }
+                style={[styles.chipBtn, selectedLayer.textShadow ? styles.chipBtnActive : null]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    selectedLayer.textShadow ? styles.chipTextActive : null,
+                  ]}
+                >
+                  Shadow
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() =>
+                  onUpdateLayer(selectedLayer.id, {
+                    backgroundHighlight: hasHighlight ? null : '#FDE047',
+                  })
+                }
+                style={[styles.chipBtn, hasHighlight ? styles.chipBtnActive : null]}
+              >
+                <Text style={[styles.chipText, hasHighlight ? styles.chipTextActive : null]}>
+                  Highlight
+                </Text>
+              </Pressable>
+            </ScrollView>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalRow}
+            >
+              {TEXT_STYLE_PRESETS.map((preset) => (
+                <Pressable
+                  key={preset.id}
+                  onPress={() => onUpdateLayer(selectedLayer.id, preset.patch)}
+                  style={styles.presetStyleChip}
+                >
+                  <Text style={styles.presetStyleText}>{preset.label}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
           </View>
         );
       }
@@ -976,8 +1056,8 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             onPress={onOpenStickers}
           />
           <ToolButton
-            icon="square"
-            label="Shapes"
+            icon="hexagon"
+            label="Elements"
             active={panel === 'shapes'}
             onPress={() => togglePanel('shapes')}
           />
@@ -1031,7 +1111,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           />
           <ToolButton
             icon="bold"
-            label="Bold/Italic"
+            label="Style"
             active={panel === 'text-style'}
             onPress={() => togglePanel('text-style')}
           />
@@ -1277,6 +1357,30 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: THEME.accentText,
+  },
+  elementChipBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    backgroundColor: THEME.surfaceSubtle,
+  },
+  presetStyleChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#C7D2FE',
+    backgroundColor: '#EEF2FF',
+  },
+  presetStyleText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#4338CA',
   },
   dotIndicator: {
     width: 10,

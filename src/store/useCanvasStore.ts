@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { STICKER_CATALOG } from '@/constants/theme';
+import { SHAPE_OPTIONS, STICKER_CATALOG } from '@/constants/theme';
 import type {
   BackgroundGradient,
   BackgroundPattern,
@@ -321,6 +321,11 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
       textAlign: 'center',
       bold: false,
       italic: false,
+      underline: false,
+      uppercase: false,
+      letterSpacing: 0,
+      textShadow: false,
+      backgroundHighlight: null,
       x: cw / 2,
       y: ch / 2,
       width: boxWidth,
@@ -342,12 +347,24 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
     return id;
   },
 
-  addShapeLayer: ({ shapeType, fillColor = '#111827' }) => {
+  addShapeLayer: ({ shapeType, fillColor }) => {
     const state = get();
     const { width: cw, height: ch } = state.canvasConfig;
     const size = Math.round(Math.min(cw, ch) * 0.34);
-    const width = shapeType === 'pill' ? Math.round(size * 1.5) : size;
-    const height = shapeType === 'pill' ? Math.round(size * 0.55) : size;
+    const isWide =
+      shapeType === 'pill' || shapeType === 'arrowRight' || shapeType === 'speechBubble';
+    const width = isWide ? Math.round(size * 1.48) : size;
+    const height =
+      shapeType === 'pill'
+        ? Math.round(size * 0.55)
+        : shapeType === 'arrowRight' || shapeType === 'speechBubble'
+          ? Math.round(size * 0.85)
+          : size;
+    const isRing = shapeType === 'ring';
+    const optionColor =
+      fillColor ??
+      SHAPE_OPTIONS.find((item) => item.id === shapeType)?.defaultColor ??
+      '#111827';
 
     const id = createId('shp');
     const newLayer: ShapeLayer = {
@@ -355,10 +372,13 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
       type: 'shape',
       name: shapeType.charAt(0).toUpperCase() + shapeType.slice(1),
       shapeType,
-      fillColor,
-      strokeColor: '#111827',
-      strokeWidth: 0,
-      cornerRadius: shapeType === 'roundedRect' ? Math.round(size * 0.16) : 0,
+      fillColor: isRing ? 'transparent' : optionColor,
+      strokeColor: isRing ? optionColor : '#111827',
+      strokeWidth: isRing ? 14 : 0,
+      cornerRadius:
+        shapeType === 'roundedRect' || shapeType === 'speechBubble'
+          ? Math.round(size * 0.16)
+          : 0,
       x: cw / 2,
       y: ch / 2,
       width,
