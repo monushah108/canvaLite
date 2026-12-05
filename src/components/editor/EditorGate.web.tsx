@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { WithSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
 import { THEME } from '@/constants/theme';
 
@@ -11,26 +11,13 @@ export const EditorGate: React.FC = () => {
       }}
       getComponent={() => import('@/components/editor/EditorWorkspace')}
       fallback={
-        <View style={styles.loading}>
+        <View className="flex-1 bg-canvasBg items-center justify-center gap-2.5">
           <ActivityIndicator size="small" color={THEME.textPrimary} />
-          <Text style={styles.text}>Loading Canvas Engine…</Text>
+          <Text className="text-[13px] font-semibold text-inkSecondary">
+            Loading Canvas Engine…
+          </Text>
         </View>
       }
     />
   );
 };
-
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    backgroundColor: THEME.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  text: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-});

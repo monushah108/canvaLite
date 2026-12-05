@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -57,19 +57,17 @@ const UnselectedLayerHitbox: React.FC<UnselectedLayerHitboxProps> = ({
         e.stopPropagation();
         onSelect(layer.id);
       }}
-      style={[
-        styles.hitbox,
-        {
-          left,
-          top,
-          width: boxW,
-          height: boxH,
-          transform: [
-            { rotate: `${layer.rotation}rad` },
-            { scale: layer.scale },
-          ],
-        },
-      ]}
+      className="absolute"
+      style={{
+        left,
+        top,
+        width: boxW,
+        height: boxH,
+        transform: [
+          { rotate: `${layer.rotation}rad` },
+          { scale: layer.scale },
+        ],
+      }}
     />
   );
 };
@@ -151,8 +149,11 @@ const CornerHandle: React.FC<CornerHandleProps> = ({
 
   return (
     <GestureDetector gesture={panGesture}>
-      <Animated.View style={[styles.cornerTouchArea, handleStyle]}>
-        <View style={styles.cornerKnob} />
+      <Animated.View
+        className="absolute top-0 left-0 w-7 h-7 items-center justify-center"
+        style={handleStyle}
+      >
+        <View className="w-3 h-3 rounded-full bg-white border-2 border-inkPrimary" />
       </Animated.View>
     </GestureDetector>
   );
@@ -226,8 +227,11 @@ const RotationHandle: React.FC<RotationHandleProps> = ({
 
   return (
     <GestureDetector gesture={panGesture}>
-      <Animated.View style={[styles.actionBadgeTouch, handleStyle]}>
-        <View style={styles.rotateKnob}>
+      <Animated.View
+        className="absolute top-0 left-0 w-[30px] h-[30px] items-center justify-center"
+        style={handleStyle}
+      >
+        <View className="w-6 h-6 rounded-full bg-white border-[1.5px] border-inkPrimary items-center justify-center shadow-sm">
           <Feather name="rotate-cw" size={12} color={THEME.textPrimary} />
         </View>
       </Animated.View>
@@ -434,15 +438,13 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
 
   return (
     <View
-      style={[
-        styles.overlayRoot,
-        { width: displayWidth, height: displayHeight },
-      ]}
+      className="absolute top-0 left-0"
+      style={{ width: displayWidth, height: displayHeight }}
       pointerEvents="box-none"
     >
       {/* Background deselect target */}
       <Pressable
-        style={StyleSheet.absoluteFill}
+        className="absolute inset-0"
         onPress={() => onSelectLayer(null)}
       />
 
@@ -461,27 +463,27 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
       {/* Center alignment snap guidelines */}
       <Animated.View
         pointerEvents="none"
-        style={[
-          styles.snapLineVertical,
-          { left: displayWidth / 2 },
-          snapXStyle,
-        ]}
+        className="absolute top-0 bottom-0 w-[1px] bg-indigo-500"
+        style={[{ left: displayWidth / 2 }, snapXStyle]}
       />
       <Animated.View
         pointerEvents="none"
-        style={[
-          styles.snapLineHorizontal,
-          { top: displayHeight / 2 },
-          snapYStyle,
-        ]}
+        className="absolute left-0 right-0 h-[1px] bg-indigo-500"
+        style={[{ top: displayHeight / 2 }, snapYStyle]}
       />
 
       {/* Active selected layer bounding box & handles */}
       {selectedLayer ? (
         <>
           <GestureDetector gesture={selectedBodyGesture}>
-            <Animated.View style={[styles.selectionBox, selectedBoxStyle]}>
-              <View style={styles.rotationStem} pointerEvents="none" />
+            <Animated.View
+              className="absolute top-0 left-0 border-[1.5px] border-inkPrimary"
+              style={selectedBoxStyle}
+            >
+              <View
+                className="absolute -top-5 left-1/2 -ml-[0.75px] w-[1.5px] h-5 bg-inkPrimary"
+                pointerEvents="none"
+              />
             </Animated.View>
           </GestureDetector>
 
@@ -529,13 +531,16 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
             onCommit={commitFromUI}
           />
 
-          <Animated.View style={[styles.deleteBadgeWrap, deleteBadgeStyle]}>
+          <Animated.View
+            className="absolute top-0 left-0 w-[34px] h-[34px] items-center justify-center z-20"
+            style={deleteBadgeStyle}
+          >
             <Pressable
               onPress={(e) => {
                 e.stopPropagation();
                 onDeleteSelected(selectedLayer.id);
               }}
-              style={styles.deleteBadge}
+              className="w-[26px] h-[26px] rounded-full bg-white border border-canvasBorder items-center justify-center shadow-sm"
               hitSlop={10}
             >
               <Feather name="trash-2" size={13} color={THEME.danger} />
@@ -546,110 +551,3 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  overlayRoot: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-  },
-  hitbox: {
-    position: 'absolute',
-  },
-  selectionBox: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    borderWidth: 1.5,
-    borderColor: THEME.textPrimary,
-  },
-  rotationStem: {
-    position: 'absolute',
-    top: -20,
-    left: '50%',
-    marginLeft: -0.75,
-    width: 1.5,
-    height: 20,
-    backgroundColor: THEME.textPrimary,
-  },
-  cornerTouchArea: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cornerKnob: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: THEME.surface,
-    borderWidth: 2,
-    borderColor: THEME.textPrimary,
-  },
-  actionBadgeTouch: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 30,
-    height: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rotateKnob: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: THEME.surface,
-    borderWidth: 1.5,
-    borderColor: THEME.textPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  deleteBadgeWrap: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 34,
-    height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 20,
-  },
-  deleteBadge: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.14,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  snapLineVertical: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    width: 1,
-    backgroundColor: THEME.guideLine,
-  },
-  snapLineHorizontal: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: THEME.guideLine,
-  },
-});

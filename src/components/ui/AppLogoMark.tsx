@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 interface AppLogoMarkProps {
@@ -62,54 +62,28 @@ export const AppLogoMark: React.FC<AppLogoMarkProps> = ({
   );
 
   if (!showWordmark) {
-    return <View style={styles.iconOnly}>{svgIcon}</View>;
+    return <View className="items-center justify-center">{svgIcon}</View>;
   }
 
   return (
-    <View style={styles.logoRow}>
+    <View className="flex-row items-center gap-2">
       {svgIcon}
-      <View style={styles.wordmarkRow}>
-        <Text style={[styles.brandPrimary, size === 'lg' && styles.brandPrimaryLg]}>
+      <View className="flex-row items-baseline">
+        <Text
+          className={`font-extrabold text-gray-900 tracking-tight ${
+            size === 'lg' ? 'text-2xl' : 'text-[17px]'
+          }`}
+        >
           Canva
         </Text>
-        <Text style={[styles.brandAccent, size === 'lg' && styles.brandAccentLg]}>
+        <Text
+          className={`font-extrabold text-indigo-600 tracking-tight ${
+            size === 'lg' ? 'text-2xl' : 'text-[17px]'
+          }`}
+        >
           Lite
         </Text>
       </View>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  iconOnly: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  wordmarkRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-  },
-  brandPrimary: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#111827',
-    letterSpacing: -0.4,
-  },
-  brandAccent: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#4F46E5',
-    letterSpacing: -0.4,
-  },
-  brandPrimaryLg: {
-    fontSize: 24,
-  },
-  brandAccentLg: {
-    fontSize: 24,
-  },
-});

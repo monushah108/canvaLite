@@ -4,7 +4,6 @@ import {
   Image,
   LayoutChangeEvent,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -276,13 +275,16 @@ export default function EditorWorkspace() {
   };
 
   return (
-    <View style={styles.root}>
+    <View className="flex-1 bg-canvasBg">
       {/* Top Bar */}
-      <View style={[styles.topBar, { paddingTop: Math.max(10, insets.top + 4) }]}>
-        <View style={styles.topLeft}>
+      <View
+        className="flex-row items-center justify-between px-3.5 pb-2.5 bg-white border-b border-canvasBorder"
+        style={{ paddingTop: Math.max(10, insets.top + 4) }}
+      >
+        <View className="flex-row items-center gap-1.5">
           <Pressable
             onPress={() => void handleBackAndSave()}
-            style={styles.iconBtn}
+            className="w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle border border-canvasBorder"
             hitSlop={8}
           >
             <Feather name="arrow-left" size={19} color={THEME.textPrimary} />
@@ -291,7 +293,9 @@ export default function EditorWorkspace() {
           <Pressable
             onPress={undo}
             disabled={!canUndo}
-            style={[styles.iconBtn, !canUndo ? styles.iconBtnDisabled : null]}
+            className={`w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle border border-canvasBorder ${
+              !canUndo ? 'opacity-35' : ''
+            }`}
             hitSlop={8}
           >
             <Feather name="rotate-ccw" size={18} color={THEME.textPrimary} />
@@ -300,15 +304,17 @@ export default function EditorWorkspace() {
           <Pressable
             onPress={redo}
             disabled={!canRedo}
-            style={[styles.iconBtn, !canRedo ? styles.iconBtnDisabled : null]}
+            className={`w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle border border-canvasBorder ${
+              !canRedo ? 'opacity-35' : ''
+            }`}
             hitSlop={8}
           >
             <Feather name="rotate-cw" size={18} color={THEME.textPrimary} />
           </Pressable>
         </View>
 
-        <View style={styles.dimBadge}>
-          <Text style={styles.dimBadgeText}>
+        <View className="px-2.5 py-[5px] rounded-full bg-canvasSubtle border border-canvasBorder">
+          <Text className="text-[11px] font-semibold text-inkSecondary">
             {canvasConfig.width} × {canvasConfig.height}
           </Text>
         </View>
@@ -318,26 +324,30 @@ export default function EditorWorkspace() {
             selectLayer(null);
             setExportVisible(true);
           }}
-          style={styles.exportBtn}
+          className="flex-row items-center gap-1.5 px-3.5 h-9 rounded-full bg-inkPrimary"
         >
           <Feather name="share" size={14} color={THEME.accentText} />
-          <Text style={styles.exportBtnText}>Export</Text>
+          <Text className="text-[13px] font-semibold text-white">Export</Text>
         </Pressable>
       </View>
 
       {/* Center Stage */}
-      <View style={styles.stageContainer} onLayout={handleStageLayout}>
+      <View
+        className="flex-1 items-center justify-center overflow-hidden relative"
+        onLayout={handleStageLayout}
+      >
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={() => selectLayer(null)}
         />
         <GestureDetector gesture={viewportGesture}>
-          <Animated.View style={[styles.viewportWrap, viewportStyle]}>
+          <Animated.View
+            className="flex-1 w-full items-center justify-center"
+            style={viewportStyle}
+          >
             <View
-              style={[
-                styles.canvasWrapper,
-                { width: displayWidth, height: displayHeight },
-              ]}
+              className="relative"
+              style={{ width: displayWidth, height: displayHeight }}
             >
               <SkiaCanvasStage
                 ref={stageRef}
@@ -368,21 +378,21 @@ export default function EditorWorkspace() {
         </GestureDetector>
 
         {selectedLayer ? (
-          <View style={styles.selectionPill}>
-            <Text style={styles.selectionPillName} numberOfLines={1}>
+          <View className="absolute top-3 left-3.5 flex-row items-center gap-1.5 pl-2.5 pr-1.5 py-[5px] rounded-full bg-white border border-canvasBorder max-w-[210px] shadow-sm">
+            <Text className="text-[11px] font-bold text-inkPrimary max-w-[110px]" numberOfLines={1}>
               {selectedLayer.name}
             </Text>
-            <View style={styles.selectionPillDivider} />
+            <View className="w-[1px] h-3.5 bg-canvasBorder" />
             <Pressable
               onPress={() => duplicateLayer(selectedLayer.id)}
-              style={styles.selectionPillBtn}
+              className="w-6 h-6 rounded-full items-center justify-center"
               hitSlop={6}
             >
               <Feather name="copy" size={13} color={THEME.textPrimary} />
             </Pressable>
             <Pressable
               onPress={() => deleteLayer(selectedLayer.id)}
-              style={styles.selectionPillBtn}
+              className="w-6 h-6 rounded-full items-center justify-center"
               hitSlop={6}
             >
               <Feather name="trash-2" size={13} color={THEME.danger} />
@@ -391,9 +401,14 @@ export default function EditorWorkspace() {
         ) : null}
 
         {zoomPercent !== 100 ? (
-          <Pressable onPress={handleResetViewport} style={styles.zoomBadge}>
+          <Pressable
+            onPress={handleResetViewport}
+            className="absolute top-3 right-3.5 flex-row items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border border-canvasBorder shadow-sm"
+          >
             <Feather name="maximize-2" size={12} color={THEME.textPrimary} />
-            <Text style={styles.zoomBadgeText}>{zoomPercent}% · Reset</Text>
+            <Text className="text-[11px] font-semibold text-inkPrimary">
+              {zoomPercent}% · Reset
+            </Text>
           </Pressable>
         ) : null}
       </View>
@@ -506,144 +521,3 @@ export default function EditorWorkspace() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: THEME.bg,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingBottom: 10,
-    backgroundColor: THEME.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
-  },
-  topLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  iconBtnDisabled: {
-    opacity: 0.35,
-  },
-  dimBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  dimBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-  exportBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    height: 36,
-    borderRadius: 999,
-    backgroundColor: THEME.accent,
-  },
-  exportBtnText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-  stageContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  viewportWrap: {
-    flex: 1,
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  canvasWrapper: {
-    position: 'relative',
-  },
-  zoomBadge: {
-    position: 'absolute',
-    top: 12,
-    right: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  zoomBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  selectionPill: {
-    position: 'absolute',
-    top: 12,
-    left: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingLeft: 10,
-    paddingRight: 6,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    maxWidth: 210,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  selectionPillName: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-    maxWidth: 110,
-  },
-  selectionPillDivider: {
-    width: 1,
-    height: 14,
-    backgroundColor: THEME.border,
-  },
-  selectionPillBtn: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

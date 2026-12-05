@@ -5,7 +5,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -167,23 +166,25 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
       {/* Top Header with SVG CanvaLite Icon & Logo */}
-      <View style={styles.header}>
+      <View className="flex-row items-center justify-between px-[18px] py-3 bg-white">
         <Pressable
           onPress={onOpenStudio}
-          style={styles.headerLogoPress}
+          className="items-start justify-center"
           hitSlop={8}
           accessibilityLabel="CanvaLite workspace"
         >
           <AppLogoMark size="sm" showWordmark />
         </Pressable>
 
-        <View style={styles.headerRightRow}>
-          <Text style={styles.headerDiscoverBadge}>Discover</Text>
+        <View className="flex-row items-center gap-2.5">
+          <Text className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+            Discover
+          </Text>
           <Pressable
             onPress={onOpenStudio}
-            style={styles.headerRight}
+            className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center"
             hitSlop={8}
             accessibilityLabel="Open drafts and elements studio"
           >
@@ -193,22 +194,20 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
       </View>
 
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: 104 + insets.bottom },
-        ]}
+        className="flex-1"
+        contentContainerClassName="pt-1"
+        contentContainerStyle={{ paddingBottom: 104 + insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
         {/* Search Bar */}
-        <View style={styles.searchWrap}>
+        <View className="flex-row items-center bg-gray-100 rounded-xl mx-[18px] px-3 h-11 gap-2">
           <Feather name="search" size={18} color="#6B7280" />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search elements, fonts, backdrops..."
             placeholderTextColor="#6B7280"
-            style={styles.searchInput}
+            className="flex-1 text-sm text-gray-900"
           />
           {searchQuery.length > 0 ? (
             <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
@@ -217,7 +216,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           ) : null}
           <Pressable
             onPress={() => setCreateMenuVisible(true)}
-            style={styles.filterBtn}
+            className="w-[30px] h-[30px] rounded-lg items-center justify-center"
             hitSlop={8}
           >
             <Feather name="sliders" size={17} color="#111827" />
@@ -225,28 +224,26 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         </View>
 
         {/* Content Type Row */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Content Type</Text>
+        <View className="flex-row items-center justify-between px-[18px] mt-5 mb-3">
+          <Text className="text-base font-bold text-gray-900">Content Type</Text>
           <Pressable onPress={onOpenStudio} hitSlop={8}>
-            <Text style={styles.viewAllText}>View All</Text>
+            <Text className="text-[13px] font-semibold text-indigo-600">View All</Text>
           </Pressable>
         </View>
 
-        <View style={styles.contentTypeRow}>
+        <View className="flex-row justify-between px-[18px]">
           {CONTENT_TYPES.map((item) => (
             <Pressable
               key={item.id}
               onPress={() => handleContentTypePress(item)}
-              style={styles.contentTypeItem}
+              className="items-center w-[23%]"
             >
               <View
-                style={[
-                  styles.contentTypeCircle,
-                  {
-                    backgroundColor: item.tintBg,
-                    borderColor: item.borderColor,
-                  },
-                ]}
+                className="w-[58px] h-[58px] rounded-[20px] border items-center justify-center mb-1.5"
+                style={{
+                  backgroundColor: item.tintBg,
+                  borderColor: item.borderColor,
+                }}
               >
                 <Ionicons
                   name={getContentTypeIcon(item.id)}
@@ -254,39 +251,41 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                   color={item.iconColor}
                 />
               </View>
-              <Text style={styles.contentTypeLabel}>{item.label}</Text>
+              <Text className="text-xs font-semibold text-gray-900">{item.label}</Text>
             </Pressable>
           ))}
         </View>
 
         {/* Graphic Elements Showcase */}
-        <View style={[styles.sectionHeader, { marginTop: 24 }]}>
+        <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
           <View>
-            <Text style={styles.sectionTitleLarge}>Design Elements</Text>
-            <Text style={styles.sectionSubInline}>
+            <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
+              Design Elements
+            </Text>
+            <Text className="text-xs text-gray-500 mt-0.5">
               Shapes, frames, arches, callouts & graphic symbols
             </Text>
           </View>
           <Pressable onPress={onOpenStudio} hitSlop={8}>
-            <Text style={styles.viewAllText}>Open Studio</Text>
+            <Text className="text-[13px] font-semibold text-indigo-600">Open Studio</Text>
           </Pressable>
         </View>
 
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalList}
+          contentContainerClassName="px-[18px] gap-3"
         >
           {filteredShapes.map((shape) => (
             <Pressable
               key={shape.id}
               onPress={() => onSelectShapeElement(shape)}
-              style={styles.elementCard}
+              className="w-[92px] items-center gap-1.5"
             >
-              <View style={styles.elementIconStage}>
+              <View className="w-[92px] h-[88px] rounded-2xl bg-gray-50 border border-gray-200 items-center justify-center">
                 <Ionicons name={shape.icon} size={30} color={shape.defaultColor} />
               </View>
-              <Text style={styles.elementCardLabel} numberOfLines={1}>
+              <Text className="text-xs font-semibold text-gray-900 text-center" numberOfLines={1}>
                 {shape.label}
               </Text>
             </Pressable>
@@ -294,38 +293,41 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         </ScrollView>
 
         {/* Badges & Graphic Accents */}
-        <View style={[styles.sectionHeader, { marginTop: 22 }]}>
+        <View className="flex-row items-center justify-between px-[18px] mt-[22px] mb-3">
           <View>
-            <Text style={styles.sectionTitleLarge}>Badges & Accents</Text>
-            <Text style={styles.sectionSubInline}>
+            <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
+              Badges & Accents
+            </Text>
+            <Text className="text-xs text-gray-500 mt-0.5">
               Tap any badge or vector accent to place on canvas
             </Text>
           </View>
           <Pressable onPress={onOpenStickersFlow} hitSlop={8}>
-            <Text style={styles.viewAllText}>Browse More</Text>
+            <Text className="text-[13px] font-semibold text-indigo-600">Browse More</Text>
           </Pressable>
         </View>
 
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalList}
+          contentContainerClassName="px-[18px] gap-3"
         >
           {filteredCatalogStickers.map((item) => (
             <Pressable
               key={item.id}
               onPress={() => onSelectCatalogSticker(item)}
-              style={styles.badgeCard}
+              className="w-24 items-center gap-1.5"
             >
-              <View style={styles.badgeThumbBox}>
+              <View className="w-24 h-[86px] rounded-2xl bg-gray-100 border border-gray-200 items-center justify-center p-2">
                 {item.kind === 'badge' ? (
                   <View
-                    style={[
-                      styles.miniBadgePill,
-                      { backgroundColor: item.defaultColor },
-                    ]}
+                    className="px-2.5 py-1.5 rounded-full max-w-[84px]"
+                    style={{ backgroundColor: item.defaultColor }}
                   >
-                    <Text style={styles.miniBadgeText} numberOfLines={1}>
+                    <Text
+                      className="text-[9px] font-extrabold text-white tracking-wide"
+                      numberOfLines={1}
+                    >
                       {item.label}
                     </Text>
                   </View>
@@ -337,7 +339,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                   />
                 )}
               </View>
-              <Text style={styles.badgeName} numberOfLines={1}>
+              <Text className="text-[11px] font-semibold text-gray-700 text-center" numberOfLines={1}>
                 {item.name}
               </Text>
             </Pressable>
@@ -345,10 +347,12 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         </ScrollView>
 
         {/* Font Families Showcase */}
-        <View style={[styles.sectionHeader, { marginTop: 22 }]}>
+        <View className="flex-row items-center justify-between px-[18px] mt-[22px] mb-3">
           <View>
-            <Text style={styles.sectionTitleLarge}>Font Families</Text>
-            <Text style={styles.sectionSubInline}>
+            <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
+              Font Families
+            </Text>
+            <Text className="text-xs text-gray-500 mt-0.5">
               Start typing with curated typography styles
             </Text>
           </View>
@@ -357,7 +361,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalList}
+          contentContainerClassName="px-[18px] gap-3"
         >
           {filteredFonts.map((font) => {
             const familyName = resolveFontFamilies(font.id)[0];
@@ -365,15 +369,16 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
               <Pressable
                 key={font.id}
                 onPress={() => onSelectFontPreset(font.id, font.label)}
-                style={styles.fontCard}
+                className="w-[102px] h-[84px] rounded-2xl bg-slate-50 border border-slate-200 items-center justify-center px-2 gap-1"
               >
                 <Text
-                  style={[styles.fontSampleGlyph, { fontFamily: familyName }]}
+                  className="text-[26px] text-gray-900 font-bold"
+                  style={{ fontFamily: familyName }}
                   numberOfLines={1}
                 >
                   Aa
                 </Text>
-                <Text style={styles.fontCardLabel} numberOfLines={1}>
+                <Text className="text-[11px] font-semibold text-slate-600" numberOfLines={1}>
                   {font.label}
                 </Text>
               </Pressable>
@@ -382,10 +387,12 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         </ScrollView>
 
         {/* Creative Backgrounds Showcase */}
-        <View style={[styles.sectionHeader, { marginTop: 24 }]}>
+        <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
           <View>
-            <Text style={styles.sectionTitleLarge}>Creative Backgrounds</Text>
-            <Text style={styles.sectionSubInline}>
+            <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
+              Creative Backgrounds
+            </Text>
+            <Text className="text-xs text-gray-500 mt-0.5">
               Aura gradients and editorial textures for your canvas
             </Text>
           </View>
@@ -394,33 +401,31 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalList}
+          contentContainerClassName="px-[18px] gap-3"
         >
           {filteredBackdrops.map((backdrop) => (
             <Pressable
               key={backdrop.id}
               onPress={() => onSelectBackdropBackground(backdrop)}
-              style={styles.backdropCard}
+              className="w-[118px] gap-1.5"
             >
-              <View style={styles.backdropImageWrap}>
+              <View className="w-[118px] h-[136px] rounded-2xl overflow-hidden relative bg-gray-100 border border-black/10">
                 <Image
                   source={{ uri: backdrop.imageUrl }}
-                  style={styles.backdropImage}
+                  className="w-full h-full"
                   resizeMode="cover"
                 />
                 {backdrop.overlayColor ? (
                   <View
-                    style={[
-                      StyleSheet.absoluteFill,
-                      { backgroundColor: backdrop.overlayColor },
-                    ]}
+                    className="absolute inset-0"
+                    style={{ backgroundColor: backdrop.overlayColor }}
                   />
                 ) : null}
-                <View style={styles.backdropTag}>
-                  <Text style={styles.backdropTagText}>Backdrop</Text>
+                <View className="absolute left-2 bottom-2 bg-gray-900/65 px-2 py-0.5 rounded-full">
+                  <Text className="text-[10px] font-bold text-white">Backdrop</Text>
                 </View>
               </View>
-              <Text style={styles.previewTitle} numberOfLines={1}>
+              <Text className="text-[13px] font-bold text-gray-900" numberOfLines={1}>
                 {backdrop.label}
               </Text>
             </Pressable>
@@ -430,27 +435,27 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             <Pressable
               key={grad.id}
               onPress={() => onSelectGradientBackground(grad)}
-              style={styles.backdropCard}
+              className="w-[118px] gap-1.5"
             >
-              <LinearGradient
-                colors={grad.colors}
-                start={{ x: 0, y: 0 }}
-                end={grad.direction === 'diagonal' ? { x: 1, y: 1 } : { x: 0, y: 1 }}
-                style={styles.backdropImageWrap}
-              >
-                {grad.glowColor ? (
-                  <View
-                    style={[
-                      styles.auraGlowBlob,
-                      { backgroundColor: grad.glowColor },
-                    ]}
-                  />
-                ) : null}
-                <View style={styles.backdropTag}>
-                  <Text style={styles.backdropTagText}>Aura</Text>
-                </View>
-              </LinearGradient>
-              <Text style={styles.previewTitle} numberOfLines={1}>
+              <View className="w-[118px] h-[136px] rounded-2xl overflow-hidden relative bg-gray-100 border border-black/10">
+                <LinearGradient
+                  colors={grad.colors}
+                  start={{ x: 0, y: 0 }}
+                  end={grad.direction === 'diagonal' ? { x: 1, y: 1 } : { x: 0, y: 1 }}
+                  style={{ width: '100%', height: '100%' }}
+                >
+                  {grad.glowColor ? (
+                    <View
+                      className="absolute w-[84px] h-[84px] rounded-full -top-[18px] -right-[18px]"
+                      style={{ backgroundColor: grad.glowColor }}
+                    />
+                  ) : null}
+                  <View className="absolute left-2 bottom-2 bg-gray-900/65 px-2 py-0.5 rounded-full">
+                    <Text className="text-[10px] font-bold text-white">Aura</Text>
+                  </View>
+                </LinearGradient>
+              </View>
+              <Text className="text-[13px] font-bold text-gray-900" numberOfLines={1}>
                 {grad.label}
               </Text>
             </Pressable>
@@ -458,9 +463,11 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         </ScrollView>
 
         {/* Top Popular Categories */}
-        <View style={[styles.sectionBlock, { marginTop: 24 }]}>
-          <Text style={styles.sectionTitleLarge}>Top Popular Categories</Text>
-          <Text style={styles.sectionSub}>
+        <View className="px-[18px] mt-6 mb-3">
+          <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
+            Top Popular Categories
+          </Text>
+          <Text className="text-xs text-gray-500 mt-0.5">
             Browse and collect assets to use in your next edit
           </Text>
         </View>
@@ -468,66 +475,70 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalList}
+          contentContainerClassName="px-[18px] gap-3"
         >
           {filteredCategories.map((cat) => (
             <Pressable
               key={cat.id}
               onPress={() => handleCategoryPress(cat)}
-              style={styles.categoryCard}
+              className="items-center w-[106px]"
             >
-              <LinearGradient
-                colors={cat.gradientColors}
-                start={{ x: 0.1, y: 0 }}
-                end={{ x: 0.9, y: 1 }}
-                style={styles.categoryTile}
-              >
-                <Ionicons
-                  name={getBrandIcon(cat.brand)}
-                  size={44}
-                  color="#FFFFFF"
-                />
-              </LinearGradient>
-              <Text style={styles.categoryLabel}>{cat.title}</Text>
+              <View className="w-[106px] h-[106px] rounded-2xl overflow-hidden mb-2">
+                <LinearGradient
+                  colors={cat.gradientColors}
+                  start={{ x: 0.1, y: 0 }}
+                  end={{ x: 0.9, y: 1 }}
+                  style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Ionicons
+                    name={getBrandIcon(cat.brand)}
+                    size={44}
+                    color="#FFFFFF"
+                  />
+                </LinearGradient>
+              </View>
+              <Text className="text-[13px] font-semibold text-gray-900">{cat.title}</Text>
             </Pressable>
           ))}
         </ScrollView>
 
         {/* Secondary Feed: Gaming Content */}
-        <View style={[styles.sectionHeader, { marginTop: 24 }]}>
-          <Text style={styles.sectionTitle}>Gaming Content</Text>
+        <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
+          <Text className="text-base font-bold text-gray-900">Gaming Content</Text>
           <Pressable onPress={onOpenStudio} hitSlop={8}>
-            <Text style={styles.viewAllText}>See More</Text>
+            <Text className="text-[13px] font-semibold text-indigo-600">See More</Text>
           </Pressable>
         </View>
 
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontalList}
+          contentContainerClassName="px-[18px] gap-3"
         >
           {filteredGaming.map((item) => (
             <Pressable
               key={item.id}
               onPress={() => handleGamingPress(item)}
-              style={styles.gamingCard}
+              className="w-[168px] h-28 rounded-[14px] overflow-hidden relative bg-gray-100"
             >
               <Image
                 source={{ uri: item.imageUrl }}
-                style={styles.gamingImage}
+                className="w-full h-full"
                 resizeMode="cover"
               />
-              <LinearGradient
-                colors={['transparent', 'rgba(17, 24, 39, 0.78)']}
-                style={styles.gamingOverlay}
-              >
-                <Text style={styles.gamingTitle} numberOfLines={1}>
-                  {item.title}
-                </Text>
-                <Text style={styles.gamingSub} numberOfLines={1}>
-                  {item.subtitle}
-                </Text>
-              </LinearGradient>
+              <View className="absolute left-0 right-0 bottom-0">
+                <LinearGradient
+                  colors={['transparent', 'rgba(17, 24, 39, 0.78)']}
+                  style={{ paddingHorizontal: 10, paddingVertical: 8 }}
+                >
+                  <Text className="text-[13px] font-bold text-white" numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text className="text-[10px] text-white/85" numberOfLines={1}>
+                    {item.subtitle}
+                  </Text>
+                </LinearGradient>
+              </View>
             </Pressable>
           ))}
         </ScrollView>
@@ -535,15 +546,13 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
       {/* Floating 5-Item Bottom Navigation Bar */}
       <View
-        style={[
-          styles.bottomBarWrap,
-          { paddingBottom: Math.max(10, insets.bottom) },
-        ]}
+        className="absolute left-0 right-0 bottom-0 bg-white/95 border-t border-gray-100 pt-2"
+        style={{ paddingBottom: Math.max(10, insets.bottom) }}
       >
-        <View style={styles.bottomBar}>
+        <View className="flex-row items-center justify-around px-3">
           <Pressable
             onPress={() => handleNavPress('home')}
-            style={styles.navItem}
+            className="w-11 h-10 items-center justify-center"
             hitSlop={6}
           >
             <Ionicons
@@ -555,7 +564,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
           <Pressable
             onPress={() => handleNavPress('explore')}
-            style={styles.navItem}
+            className="w-11 h-10 items-center justify-center"
             hitSlop={6}
           >
             <Ionicons
@@ -568,18 +577,18 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           {/* Elevated Center "+" Button */}
           <Pressable
             onPress={() => setCreateMenuVisible(true)}
-            style={styles.plusBtnOuter}
+            className="-mt-3"
             accessibilityRole="button"
             accessibilityLabel="Create or pick photo"
           >
-            <View style={styles.plusBtn}>
+            <View className="w-[52px] h-[52px] rounded-full bg-gray-100 border border-gray-200 items-center justify-center shadow-md">
               <Feather name="plus" size={24} color="#111827" />
             </View>
           </Pressable>
 
           <Pressable
             onPress={() => handleNavPress('challenges')}
-            style={styles.navItem}
+            className="w-11 h-10 items-center justify-center"
             hitSlop={6}
           >
             <Ionicons
@@ -591,7 +600,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
           <Pressable
             onPress={() => handleNavPress('profile')}
-            style={styles.navItem}
+            className="w-11 h-10 items-center justify-center"
             hitSlop={6}
           >
             <Ionicons
@@ -610,33 +619,31 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         animationType="fade"
         onRequestClose={() => setCreateMenuVisible(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <View className="flex-1 bg-gray-900/35 justify-end">
           <Pressable
-            style={styles.modalDismiss}
+            className="flex-1"
             onPress={() => setCreateMenuVisible(false)}
           />
           <View
-            style={[
-              styles.createSheet,
-              { paddingBottom: Math.max(20, insets.bottom + 10) },
-            ]}
+            className="bg-white rounded-t-[22px] px-5 pt-2.5"
+            style={{ paddingBottom: Math.max(20, insets.bottom + 10) }}
           >
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Start Creating</Text>
+            <View className="w-9 h-1 rounded-full bg-gray-300 self-center mb-3.5" />
+            <Text className="text-[17px] font-bold text-gray-900 mb-3">Start Creating</Text>
 
             <Pressable
               onPress={() => {
                 setCreateMenuVisible(false);
                 onImportPhoto();
               }}
-              style={styles.sheetOption}
+              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 bg-white mb-2.5"
             >
-              <View style={styles.sheetIconBox}>
+              <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
                 <Feather name="image" size={18} color="#111827" />
               </View>
-              <View style={styles.sheetOptionText}>
-                <Text style={styles.sheetOptionTitle}>Edit a Photo</Text>
-                <Text style={styles.sheetOptionSub}>
+              <View className="flex-1">
+                <Text className="text-sm font-bold text-gray-900">Edit a Photo</Text>
+                <Text className="text-xs text-gray-500 mt-0.5">
                   Pick from your gallery and auto-size canvas
                 </Text>
               </View>
@@ -648,14 +655,14 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 setCreateMenuVisible(false);
                 onCreateBlankCanvas(1080, 1080, 'Creative Canvas');
               }}
-              style={styles.sheetOption}
+              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 bg-white mb-2.5"
             >
-              <View style={styles.sheetIconBox}>
+              <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
                 <Feather name="plus-square" size={18} color="#111827" />
               </View>
-              <View style={styles.sheetOptionText}>
-                <Text style={styles.sheetOptionTitle}>Creative Aura Canvas (1:1)</Text>
-                <Text style={styles.sheetOptionSub}>
+              <View className="flex-1">
+                <Text className="text-sm font-bold text-gray-900">Creative Aura Canvas (1:1)</Text>
+                <Text className="text-xs text-gray-500 mt-0.5">
                   Start with aura backdrop, elements, fonts, and stickers
                 </Text>
               </View>
@@ -667,14 +674,14 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 setCreateMenuVisible(false);
                 onOpenStickersFlow();
               }}
-              style={styles.sheetOption}
+              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 bg-white mb-2.5"
             >
-              <View style={styles.sheetIconBox}>
+              <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
                 <Ionicons name="sparkles-outline" size={18} color="#111827" />
               </View>
-              <View style={styles.sheetOptionText}>
-                <Text style={styles.sheetOptionTitle}>Browse Elements & Stickers</Text>
-                <Text style={styles.sheetOptionSub}>
+              <View className="flex-1">
+                <Text className="text-sm font-bold text-gray-900">Browse Elements & Stickers</Text>
+                <Text className="text-xs text-gray-500 mt-0.5">
                   Badges, vector shapes, icons, and sticker search
                 </Text>
               </View>
@@ -686,14 +693,14 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 setCreateMenuVisible(false);
                 onOpenStudio();
               }}
-              style={styles.sheetOption}
+              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 bg-white mb-2.5"
             >
-              <View style={styles.sheetIconBox}>
+              <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
                 <Feather name="grid" size={18} color="#111827" />
               </View>
-              <View style={styles.sheetOptionText}>
-                <Text style={styles.sheetOptionTitle}>Elements & Drafts</Text>
-                <Text style={styles.sheetOptionSub}>
+              <View className="flex-1">
+                <Text className="text-sm font-bold text-gray-900">Elements & Drafts</Text>
+                <Text className="text-xs text-gray-500 mt-0.5">
                   Browse canvas sizes, elements, and recent projects
                 </Text>
               </View>
@@ -705,407 +712,3 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-  },
-  headerLogoPress: {
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  headerRightRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  headerDiscoverBadge: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#4F46E5',
-    backgroundColor: '#EEF2FF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  headerRight: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingTop: 4,
-  },
-  searchWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
-    marginHorizontal: 18,
-    paddingHorizontal: 12,
-    height: 44,
-    gap: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    color: '#111827',
-  },
-  filterBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    marginTop: 20,
-    marginBottom: 12,
-  },
-  sectionBlock: {
-    paddingHorizontal: 18,
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  sectionTitleLarge: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
-    letterSpacing: -0.2,
-  },
-  sectionSub: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 2,
-  },
-  sectionSubInline: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 1,
-  },
-  viewAllText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#4F46E5',
-  },
-  contentTypeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-  },
-  contentTypeItem: {
-    alignItems: 'center',
-    width: '23%',
-  },
-  contentTypeCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
-  contentTypeLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#111827',
-  },
-  horizontalList: {
-    paddingHorizontal: 18,
-    gap: 12,
-  },
-  elementCard: {
-    width: 92,
-    alignItems: 'center',
-    gap: 6,
-  },
-  elementIconStage: {
-    width: 92,
-    height: 88,
-    borderRadius: 16,
-    backgroundColor: '#F9FAFB',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  elementCardLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#111827',
-    textAlign: 'center',
-  },
-  badgeCard: {
-    width: 96,
-    alignItems: 'center',
-    gap: 6,
-  },
-  badgeThumbBox: {
-    width: 96,
-    height: 86,
-    borderRadius: 16,
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 8,
-  },
-  miniBadgePill: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 999,
-    maxWidth: 84,
-  },
-  miniBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 0.4,
-  },
-  badgeName: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#374151',
-    textAlign: 'center',
-  },
-  fontCard: {
-    width: 102,
-    height: 84,
-    borderRadius: 16,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    gap: 4,
-  },
-  fontSampleGlyph: {
-    fontSize: 26,
-    color: '#111827',
-    fontWeight: '700',
-  },
-  fontCardLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
-  },
-  backdropCard: {
-    width: 118,
-    gap: 6,
-  },
-  backdropImageWrap: {
-    width: 118,
-    height: 136,
-    borderRadius: 16,
-    overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: 'rgba(17, 24, 39, 0.08)',
-  },
-  backdropImage: {
-    width: '100%',
-    height: '100%',
-  },
-  auraGlowBlob: {
-    position: 'absolute',
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    top: -18,
-    right: -18,
-  },
-  backdropTag: {
-    position: 'absolute',
-    left: 8,
-    bottom: 8,
-    backgroundColor: 'rgba(17, 24, 39, 0.66)',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  backdropTagText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  previewTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  categoryCard: {
-    alignItems: 'center',
-    width: 106,
-  },
-  categoryTile: {
-    width: 106,
-    height: 106,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  categoryLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#111827',
-  },
-  gamingCard: {
-    width: 168,
-    height: 112,
-    borderRadius: 14,
-    overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: '#F3F4F6',
-  },
-  gamingImage: {
-    width: '100%',
-    height: '100%',
-  },
-  gamingOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  gamingTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  gamingSub: {
-    fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.85)',
-  },
-  bottomBarWrap: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
-    paddingTop: 8,
-  },
-  bottomBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 12,
-  },
-  navItem: {
-    width: 44,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  plusBtnOuter: {
-    marginTop: -12,
-  },
-  plusBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.36)',
-    justifyContent: 'flex-end',
-  },
-  modalDismiss: {
-    flex: 1,
-  },
-  createSheet: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-  },
-  sheetHandle: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#D1D5DB',
-    alignSelf: 'center',
-    marginBottom: 14,
-  },
-  sheetTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 12,
-  },
-  sheetOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FFFFFF',
-    marginBottom: 10,
-  },
-  sheetIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  sheetOptionText: {
-    flex: 1,
-  },
-  sheetOptionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  sheetOptionSub: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 2,
-  },
-});

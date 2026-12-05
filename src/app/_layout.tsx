@@ -1,5 +1,6 @@
+import '../../global.css';
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -8,24 +9,19 @@ import { THEME } from '@/constants/theme';
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <SafeAreaProvider>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: THEME.bg },
-            animation: 'slide_from_right',
-          }}
-        />
-      </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: THEME.bg }}>
+      <View className="flex-1 bg-canvasBg">
+        <SafeAreaProvider>
+          <StatusBar style="dark" />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: THEME.bg },
+              animation: 'slide_from_right',
+            }}
+          />
+        </SafeAreaProvider>
+      </View>
     </GestureHandlerRootView>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: THEME.bg,
-  },
-});

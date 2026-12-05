@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import {
   Blur,
   Canvas,
@@ -1007,14 +1007,12 @@ export const SkiaCanvasStage = forwardRef<SkiaCanvasStageHandle, SkiaCanvasStage
 
     return (
       <View
-        style={[
-          styles.canvasShadow,
-          {
-            width: displayWidth,
-            height: displayHeight,
-            backgroundColor: canvasConfig.backgroundColor,
-          },
-        ]}
+        className="overflow-hidden shadow-lg"
+        style={{
+          width: displayWidth,
+          height: displayHeight,
+          backgroundColor: canvasConfig.backgroundColor,
+        }}
       >
         <Canvas
           ref={canvasRef}
@@ -1051,14 +1049,3 @@ export const SkiaCanvasStage = forwardRef<SkiaCanvasStageHandle, SkiaCanvasStage
 );
 
 SkiaCanvasStage.displayName = 'SkiaCanvasStage';
-
-const styles = StyleSheet.create({
-  canvasShadow: {
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 20,
-    elevation: 6,
-    overflow: 'hidden',
-  },
-});

@@ -4,7 +4,6 @@ import {
   Image,
   Modal,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -115,69 +114,74 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View className="flex-1 bg-inkPrimary/40 justify-end">
         <View
-          style={[
-            styles.sheet,
-            { paddingBottom: Math.max(20, insets.bottom + 10) },
-          ]}
+          className="bg-white rounded-t-[20px] border-t border-canvasBorder px-[18px] pt-3.5"
+          style={{ paddingBottom: Math.max(20, insets.bottom + 10) }}
         >
-          <View style={styles.header}>
-            <Pressable onPress={onClose} style={styles.headerBtn}>
-              <Text style={styles.cancelText}>Cancel</Text>
+          <View className="flex-row items-center justify-between mb-3.5">
+            <Pressable onPress={onClose} className="py-1.5 px-1">
+              <Text className="text-sm font-medium text-inkSecondary">Cancel</Text>
             </Pressable>
-            <Text style={styles.title}>Crop & Rotate</Text>
+            <Text className="text-base font-bold text-inkPrimary">Crop & Rotate</Text>
             <Pressable
               onPress={handleApply}
               disabled={isProcessing}
-              style={styles.applyBtn}
+              className="bg-inkPrimary px-4 py-[7px] rounded-full"
             >
               {isProcessing ? (
                 <ActivityIndicator size="small" color={THEME.accentText} />
               ) : (
-                <Text style={styles.applyText}>Apply</Text>
+                <Text className="text-[13px] font-semibold text-white">Apply</Text>
               )}
             </Pressable>
           </View>
 
-          <View style={styles.previewArea}>
+          <View className="h-[260px] rounded-[14px] bg-canvasSubtle border border-canvasBorder items-center justify-center mb-4">
             <View
-              style={[
-                styles.previewFrame,
+              className="overflow-hidden border-[1.5px] border-inkPrimary bg-white items-center justify-center"
+              style={
                 selectedRatio
                   ? { aspectRatio: selectedRatio, maxHeight: 240, maxWidth: '88%' }
-                  : { width: '88%', height: 240 },
-              ]}
+                  : { width: '88%', height: 240 }
+              }
             >
               <Image
                 source={{ uri }}
-                style={[styles.previewImage, { transform: previewTransform }]}
+                className="w-full h-full"
+                style={{ transform: previewTransform }}
                 resizeMode="contain"
               />
             </View>
           </View>
 
-          <Text style={styles.sectionLabel}>Transform</Text>
-          <View style={styles.transformRow}>
+          <Text className="text-xs font-semibold text-inkMuted uppercase tracking-wider mb-2">
+            Transform
+          </Text>
+          <View className="flex-row gap-2 mb-4">
             <Pressable
               onPress={() => setRotationDeg((prev) => prev - 90)}
-              style={styles.toolChip}
+              className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border border-canvasBorder bg-canvasSubtle"
             >
               <Feather name="rotate-ccw" size={16} color={THEME.textPrimary} />
-              <Text style={styles.toolChipLabel}>-90°</Text>
+              <Text className="text-xs font-semibold text-inkPrimary">-90°</Text>
             </Pressable>
 
             <Pressable
               onPress={() => setRotationDeg((prev) => prev + 90)}
-              style={styles.toolChip}
+              className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border border-canvasBorder bg-canvasSubtle"
             >
               <Feather name="rotate-cw" size={16} color={THEME.textPrimary} />
-              <Text style={styles.toolChipLabel}>+90°</Text>
+              <Text className="text-xs font-semibold text-inkPrimary">+90°</Text>
             </Pressable>
 
             <Pressable
               onPress={() => setFlipH((prev) => !prev)}
-              style={[styles.toolChip, flipH ? styles.toolChipActive : null]}
+              className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border ${
+                flipH
+                  ? 'bg-inkPrimary border-inkPrimary'
+                  : 'bg-canvasSubtle border-canvasBorder'
+              }`}
             >
               <Feather
                 name="repeat"
@@ -185,10 +189,9 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
                 color={flipH ? THEME.accentText : THEME.textPrimary}
               />
               <Text
-                style={[
-                  styles.toolChipLabel,
-                  flipH ? styles.toolChipLabelActive : null,
-                ]}
+                className={`text-xs font-semibold ${
+                  flipH ? 'text-white' : 'text-inkPrimary'
+                }`}
               >
                 Flip H
               </Text>
@@ -196,7 +199,11 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
 
             <Pressable
               onPress={() => setFlipV((prev) => !prev)}
-              style={[styles.toolChip, flipV ? styles.toolChipActive : null]}
+              className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border ${
+                flipV
+                  ? 'bg-inkPrimary border-inkPrimary'
+                  : 'bg-canvasSubtle border-canvasBorder'
+              }`}
             >
               <Feather
                 name="refresh-cw"
@@ -204,31 +211,35 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
                 color={flipV ? THEME.accentText : THEME.textPrimary}
               />
               <Text
-                style={[
-                  styles.toolChipLabel,
-                  flipV ? styles.toolChipLabelActive : null,
-                ]}
+                className={`text-xs font-semibold ${
+                  flipV ? 'text-white' : 'text-inkPrimary'
+                }`}
               >
                 Flip V
               </Text>
             </Pressable>
           </View>
 
-          <Text style={styles.sectionLabel}>Crop Aspect Ratio</Text>
-          <View style={styles.aspectRow}>
+          <Text className="text-xs font-semibold text-inkMuted uppercase tracking-wider mb-2">
+            Crop Aspect Ratio
+          </Text>
+          <View className="flex-row gap-2">
             {ASPECT_OPTIONS.map((item) => {
               const active = aspect === item.id;
               return (
                 <Pressable
                   key={item.id}
                   onPress={() => setAspect(item.id)}
-                  style={[styles.aspectPill, active ? styles.aspectPillActive : null]}
+                  className={`flex-1 py-[9px] rounded-[10px] border items-center ${
+                    active
+                      ? 'bg-inkPrimary border-inkPrimary'
+                      : 'bg-canvasSubtle border-canvasBorder'
+                  }`}
                 >
                   <Text
-                    style={[
-                      styles.aspectLabel,
-                      active ? styles.aspectLabelActive : null,
-                    ]}
+                    className={`text-xs font-semibold ${
+                      active ? 'text-white' : 'text-inkPrimary'
+                    }`}
                   >
                     {item.label}
                   </Text>
@@ -241,138 +252,3 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.4)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: THEME.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderTopWidth: 1,
-    borderColor: THEME.border,
-    paddingHorizontal: 18,
-    paddingTop: 14,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  headerBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 4,
-  },
-  cancelText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: THEME.textSecondary,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  applyBtn: {
-    backgroundColor: THEME.accent,
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: 999,
-    minWidth: 70,
-    alignItems: 'center',
-  },
-  applyText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-  previewArea: {
-    height: 250,
-    borderRadius: 14,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-    overflow: 'hidden',
-  },
-  previewFrame: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: THEME.borderStrong,
-    backgroundColor: THEME.surface,
-  },
-  previewImage: {
-    width: '100%',
-    height: '100%',
-  },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-  },
-  transformRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 16,
-  },
-  toolChip: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-  },
-  toolChipActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  toolChipLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  toolChipLabelActive: {
-    color: THEME.accentText,
-  },
-  aspectRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  aspectPill: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 9,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-  },
-  aspectPillActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  aspectLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  aspectLabelActive: {
-    color: THEME.accentText,
-  },
-});

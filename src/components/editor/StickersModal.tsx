@@ -8,7 +8,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -126,21 +125,22 @@ export const StickersModal: React.FC<StickersModalProps> = ({
             onSelectStudioSticker(item.id);
             onClose();
           }}
-          style={styles.studioCard}
+          className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder bg-white p-2 items-center"
         >
-          <View style={styles.studioPreviewBox}>
+          <View className="w-full h-[68px] rounded-[10px] bg-canvasSubtle items-center justify-center mb-1.5 px-1">
             <View
-              style={[
-                styles.badgePreviewPill,
-                { backgroundColor: item.defaultColor },
-              ]}
+              className="px-2.5 py-1.5 rounded-full max-w-[96%]"
+              style={{ backgroundColor: item.defaultColor }}
             >
-              <Text style={styles.badgePreviewText} numberOfLines={1}>
+              <Text
+                className="text-[10px] font-extrabold tracking-wide text-white"
+                numberOfLines={1}
+              >
                 {item.label}
               </Text>
             </View>
           </View>
-          <Text style={styles.cardLabel} numberOfLines={1}>
+          <Text className="text-[11px] font-semibold text-inkPrimary" numberOfLines={1}>
             {item.name}
           </Text>
         </Pressable>
@@ -154,19 +154,17 @@ export const StickersModal: React.FC<StickersModalProps> = ({
           onSelectStudioSticker(item.id);
           onClose();
         }}
-        style={styles.studioCard}
+        className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder bg-white p-2 items-center"
       >
-        <View style={styles.studioPreviewBox}>
+        <View className="w-full h-[68px] rounded-[10px] bg-canvasSubtle items-center justify-center mb-1.5 px-1">
           <View
-            style={[
-              styles.iconPreviewCircle,
-              { backgroundColor: `${item.defaultColor}18` },
-            ]}
+            className="w-12 h-12 rounded-full items-center justify-center"
+            style={{ backgroundColor: `${item.defaultColor}18` }}
           >
             <Ionicons name={iconName} size={28} color={item.defaultColor} />
           </View>
         </View>
-        <Text style={styles.cardLabel} numberOfLines={1}>
+        <Text className="text-[11px] font-semibold text-inkPrimary" numberOfLines={1}>
           {item.name}
         </Text>
       </Pressable>
@@ -179,16 +177,16 @@ export const StickersModal: React.FC<StickersModalProps> = ({
         onSelectRemoteSticker(item);
         onClose();
       }}
-      style={styles.remoteCard}
+      className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder bg-white p-2 items-center"
     >
-      <View style={styles.remotePreviewWrap}>
+      <View className="w-full h-[78px] rounded-[10px] bg-canvasSubtle items-center justify-center p-1.5 mb-1.5 overflow-hidden">
         <Image
           source={{ uri: item.previewUrl }}
-          style={styles.remoteImage}
+          className="w-full h-full"
           resizeMode="contain"
         />
       </View>
-      <Text style={styles.cardLabel} numberOfLines={1}>
+      <Text className="text-[11px] font-semibold text-inkPrimary" numberOfLines={1}>
         {item.title}
       </Text>
     </Pressable>
@@ -203,28 +201,31 @@ export const StickersModal: React.FC<StickersModalProps> = ({
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
-        style={styles.backdrop}
+        className="flex-1 bg-inkPrimary/35 justify-end"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Pressable style={styles.backdropDismiss} onPress={onClose} />
-        <View style={[styles.sheet, { paddingBottom: Math.max(16, insets.bottom + 8) }]}>
-          <View style={styles.handleBar} />
+        <Pressable className="flex-1" onPress={onClose} />
+        <View
+          className="bg-white rounded-t-[22px] border-t border-canvasBorder h-[76%] pt-2.5"
+          style={{ paddingBottom: Math.max(16, insets.bottom + 8) }}
+        >
+          <View className="w-9 h-1 rounded-full bg-canvasBorderStrong self-center mb-3" />
 
           {/* Header Tabs */}
-          <View style={styles.header}>
-            <View style={styles.tabGroup}>
+          <View className="flex-row items-center justify-between px-4 pb-3 border-b border-canvasBorder">
+            <View className="flex-row gap-2">
               <Pressable
                 onPress={() => setActiveTab('discover')}
-                style={[
-                  styles.tabBtn,
-                  activeTab === 'discover' ? styles.tabBtnActive : null,
-                ]}
+                className={`px-3.5 py-1.5 rounded-full border ${
+                  activeTab === 'discover'
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
                 <Text
-                  style={[
-                    styles.tabBtnText,
-                    activeTab === 'discover' ? styles.tabBtnTextActive : null,
-                  ]}
+                  className={`text-[13px] font-semibold ${
+                    activeTab === 'discover' ? 'text-white' : 'text-inkPrimary'
+                  }`}
                 >
                   Discover Stickers
                 </Text>
@@ -232,30 +233,31 @@ export const StickersModal: React.FC<StickersModalProps> = ({
 
               <Pressable
                 onPress={() => setActiveTab('studio')}
-                style={[
-                  styles.tabBtn,
-                  activeTab === 'studio' ? styles.tabBtnActive : null,
-                ]}
+                className={`px-3.5 py-1.5 rounded-full border ${
+                  activeTab === 'studio'
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
                 <Text
-                  style={[
-                    styles.tabBtnText,
-                    activeTab === 'studio' ? styles.tabBtnTextActive : null,
-                  ]}
+                  className={`text-[13px] font-semibold ${
+                    activeTab === 'studio' ? 'text-white' : 'text-inkPrimary'
+                  }`}
                 >
                   Elements
                 </Text>
               </Pressable>
             </View>
 
-            <View style={styles.headerActions}>
+            <View className="flex-row items-center gap-2">
               {activeTab === 'discover' ? (
                 <Pressable
                   onPress={() => setShowKeyEditor((prev) => !prev)}
-                  style={[
-                    styles.keyIconBtn,
-                    tenorKey ? styles.keyIconBtnActive : null,
-                  ]}
+                  className={`w-8 h-8 rounded-full border items-center justify-center ${
+                    tenorKey
+                      ? 'bg-inkPrimary border-inkPrimary'
+                      : 'bg-canvasSubtle border-canvasBorder'
+                  }`}
                   hitSlop={8}
                 >
                   <Feather
@@ -265,18 +267,24 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                   />
                 </Pressable>
               ) : null}
-              <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8}>
+              <Pressable
+                onPress={onClose}
+                className="w-8 h-8 rounded-full bg-canvasSubtle items-center justify-center"
+                hitSlop={8}
+              >
                 <Feather name="x" size={18} color={THEME.textPrimary} />
               </Pressable>
             </View>
           </View>
 
           {activeTab === 'discover' ? (
-            <View style={styles.flexOne}>
+            <View className="flex-1">
               {showKeyEditor ? (
-                <View style={styles.keySetupCard}>
-                  <Text style={styles.keySetupTitle}>Optional Tenor API v2 Key</Text>
-                  <Text style={styles.keySetupDesc}>
+                <View className="mx-3.5 mt-3 p-3 rounded-xl bg-canvasSubtle border border-canvasBorder">
+                  <Text className="text-[13px] font-bold text-inkPrimary">
+                    Optional Tenor API v2 Key
+                  </Text>
+                  <Text className="text-[11px] text-inkMuted mt-1 leading-4">
                     Stickers already work out of the box. Paste a Google Tenor API v2 key here
                     if you want to switch to Tenor’s catalog.
                   </Text>
@@ -287,24 +295,27 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                     placeholderTextColor={THEME.textMuted}
                     autoCapitalize="none"
                     autoCorrect={false}
-                    style={styles.keyInput}
+                    className="h-9 rounded-[10px] border border-canvasBorderStrong bg-white px-2.5 text-xs text-inkPrimary mt-2"
                   />
-                  <View style={styles.keyBtnRow}>
+                  <View className="flex-row justify-end gap-2 mt-2.5">
                     <Pressable
                       onPress={() => setShowKeyEditor(false)}
-                      style={styles.keyCancelBtn}
+                      className="px-3 py-1.5 rounded-lg"
                     >
-                      <Text style={styles.keyCancelText}>Cancel</Text>
+                      <Text className="text-xs font-semibold text-inkSecondary">Cancel</Text>
                     </Pressable>
-                    <Pressable onPress={() => void handleSaveKey()} style={styles.keySaveBtn}>
-                      <Text style={styles.keySaveText}>Apply</Text>
+                    <Pressable
+                      onPress={() => void handleSaveKey()}
+                      className="px-3.5 py-1.5 rounded-lg bg-inkPrimary"
+                    >
+                      <Text className="text-xs font-semibold text-white">Apply</Text>
                     </Pressable>
                   </View>
                 </View>
               ) : null}
 
               {/* Search Bar */}
-              <View style={styles.searchBar}>
+              <View className="flex-row items-center gap-2 mx-3.5 mt-3 pl-3 pr-1.5 h-[42px] rounded-xl bg-canvasSubtle border border-canvasBorder">
                 <Feather name="search" size={16} color={THEME.textMuted} />
                 <TextInput
                   value={searchText}
@@ -313,7 +324,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                   returnKeyType="search"
                   placeholder="Search stickers (e.g. heart, sparkle, cat)..."
                   placeholderTextColor={THEME.textMuted}
-                  style={styles.searchInput}
+                  className="flex-1 text-[13px] text-inkPrimary"
                 />
                 {searchText.length > 0 ? (
                   <Pressable
@@ -327,8 +338,11 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                     <Feather name="x-circle" size={16} color={THEME.textMuted} />
                   </Pressable>
                 ) : null}
-                <Pressable onPress={handleSearchSubmit} style={styles.searchGoBtn}>
-                  <Text style={styles.searchGoText}>Search</Text>
+                <Pressable
+                  onPress={handleSearchSubmit}
+                  className="bg-inkPrimary px-3 py-1.5 rounded-[10px]"
+                >
+                  <Text className="text-xs font-semibold text-white">Search</Text>
                 </Pressable>
               </View>
 
@@ -336,8 +350,8 @@ export const StickersModal: React.FC<StickersModalProps> = ({
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                style={styles.catScroll}
-                contentContainerStyle={styles.catRow}
+                className="grow-0 mt-2.5"
+                contentContainerClassName="px-3.5 gap-2"
               >
                 {STICKER_CATEGORIES.map((cat) => {
                   const active = activeCategory === cat.id;
@@ -345,13 +359,16 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                     <Pressable
                       key={cat.id}
                       onPress={() => handleSelectCategory(cat.id, cat.query)}
-                      style={[styles.catPill, active ? styles.catPillActive : null]}
+                      className={`px-3 py-1.5 rounded-full border ${
+                        active
+                          ? 'bg-inkPrimary border-inkPrimary'
+                          : 'bg-canvasSubtle border-canvasBorder'
+                      }`}
                     >
                       <Text
-                        style={[
-                          styles.catPillText,
-                          active ? styles.catPillTextActive : null,
-                        ]}
+                        className={`text-xs font-semibold ${
+                          active ? 'text-white' : 'text-inkSecondary'
+                        }`}
                       >
                         {cat.label}
                       </Text>
@@ -361,25 +378,27 @@ export const StickersModal: React.FC<StickersModalProps> = ({
               </ScrollView>
 
               {isLoading ? (
-                <View style={styles.centerBox}>
+                <View className="flex-1 items-center justify-center gap-2.5 px-6">
                   <ActivityIndicator size="small" color={THEME.textPrimary} />
-                  <Text style={styles.centerText}>Loading stickers…</Text>
+                  <Text className="text-[13px] text-inkMuted text-center">
+                    Loading stickers…
+                  </Text>
                 </View>
               ) : errorMsg ? (
-                <View style={styles.centerBox}>
+                <View className="flex-1 items-center justify-center gap-2.5 px-6">
                   <Feather name="alert-circle" size={22} color={THEME.danger} />
-                  <Text style={styles.errorText}>{errorMsg}</Text>
+                  <Text className="text-[13px] text-red-600 text-center">{errorMsg}</Text>
                   <Pressable
                     onPress={() => void runStickerSearch(searchText)}
-                    style={styles.retryBtn}
+                    className="px-4 py-2 rounded-full bg-inkPrimary"
                   >
-                    <Text style={styles.retryText}>Retry</Text>
+                    <Text className="text-xs font-semibold text-white">Retry</Text>
                   </Pressable>
                 </View>
               ) : remoteResults.length === 0 ? (
-                <View style={styles.centerBox}>
+                <View className="flex-1 items-center justify-center gap-2.5 px-6">
                   <Feather name="smile" size={24} color={THEME.textMuted} />
-                  <Text style={styles.centerText}>
+                  <Text className="text-[13px] text-inkMuted text-center">
                     No stickers found. Try another keyword like &quot;love&quot; or &quot;cat&quot;.
                   </Text>
                 </View>
@@ -390,22 +409,22 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                   keyExtractor={(item) => item.id}
                   numColumns={3}
                   renderItem={renderRemoteItem}
-                  contentContainerStyle={styles.gridContent}
-                  columnWrapperStyle={styles.gridRow}
+                  contentContainerClassName="p-3.5 gap-2.5"
+                  columnWrapperClassName="gap-2.5"
                   showsVerticalScrollIndicator={false}
                 />
               )}
             </View>
           ) : (
-            <View style={styles.flexOne}>
-              <View style={styles.searchBar}>
+            <View className="flex-1">
+              <View className="flex-row items-center gap-2 mx-3.5 mt-3 px-3 h-[42px] rounded-xl bg-canvasSubtle border border-canvasBorder">
                 <Feather name="search" size={16} color={THEME.textMuted} />
                 <TextInput
                   value={studioSearch}
                   onChangeText={setStudioSearch}
-                  placeholder="Filter IG badges & icons..."
+                  placeholder="Filter elements, badges & icons..."
                   placeholderTextColor={THEME.textMuted}
-                  style={styles.searchInput}
+                  className="flex-1 text-[13px] text-inkPrimary"
                 />
                 {studioSearch.length > 0 ? (
                   <Pressable onPress={() => setStudioSearch('')} hitSlop={8}>
@@ -420,8 +439,8 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                 keyExtractor={(item) => item.id}
                 numColumns={3}
                 renderItem={renderStudioItem}
-                contentContainerStyle={styles.gridContent}
-                columnWrapperStyle={styles.gridRow}
+                contentContainerClassName="p-3.5 gap-2.5"
+                columnWrapperClassName="gap-2.5"
                 showsVerticalScrollIndicator={false}
               />
             </View>
@@ -431,318 +450,3 @@ export const StickersModal: React.FC<StickersModalProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.36)',
-    justifyContent: 'flex-end',
-  },
-  backdropDismiss: {
-    flex: 1,
-  },
-  sheet: {
-    backgroundColor: THEME.surface,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    borderTopWidth: 1,
-    borderColor: THEME.border,
-    height: '76%',
-    paddingTop: 10,
-  },
-  handleBar: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: THEME.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
-  },
-  tabGroup: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  tabBtn: {
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  tabBtnActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  tabBtnText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  tabBtnTextActive: {
-    color: THEME.accentText,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  keyIconBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  keyIconBtnActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: THEME.surfaceSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  flexOne: {
-    flex: 1,
-  },
-  gridContent: {
-    padding: 14,
-    gap: 10,
-  },
-  gridRow: {
-    gap: 10,
-  },
-  studioCard: {
-    flex: 1,
-    maxWidth: '32%',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-    padding: 8,
-    alignItems: 'center',
-  },
-  studioPreviewBox: {
-    width: '100%',
-    height: 68,
-    borderRadius: 10,
-    backgroundColor: THEME.surfaceSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-    paddingHorizontal: 4,
-  },
-  badgePreviewPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 999,
-    maxWidth: '96%',
-  },
-  badgePreviewText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-    color: '#FFFFFF',
-  },
-  iconPreviewCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  keySetupCard: {
-    marginHorizontal: 14,
-    marginTop: 12,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  keySetupTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-    marginBottom: 4,
-  },
-  keySetupDesc: {
-    fontSize: 12,
-    color: THEME.textSecondary,
-    lineHeight: 17,
-    marginBottom: 10,
-  },
-  keyInput: {
-    height: 40,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.borderStrong,
-    backgroundColor: THEME.surface,
-    paddingHorizontal: 12,
-    fontSize: 13,
-    color: THEME.textPrimary,
-    marginBottom: 10,
-  },
-  keyBtnRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  keyCancelBtn: {
-    flex: 1,
-    height: 38,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  keyCancelText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-  keySaveBtn: {
-    flex: 1.5,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: THEME.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  keySaveText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginHorizontal: 14,
-    marginTop: 12,
-    paddingHorizontal: 12,
-    height: 42,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 13,
-    color: THEME.textPrimary,
-  },
-  searchGoBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: THEME.accent,
-  },
-  searchGoText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-  catScroll: {
-    flexGrow: 0,
-    marginTop: 10,
-  },
-  catRow: {
-    paddingHorizontal: 14,
-    gap: 6,
-  },
-  catPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-  },
-  catPillActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  catPillText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-  catPillTextActive: {
-    color: THEME.accentText,
-  },
-  remoteCard: {
-    flex: 1,
-    maxWidth: '32%',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-    padding: 8,
-    alignItems: 'center',
-  },
-  remotePreviewWrap: {
-    width: '100%',
-    aspectRatio: 1,
-    borderRadius: 8,
-    backgroundColor: THEME.surfaceSubtle,
-    padding: 6,
-    marginBottom: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  remoteImage: {
-    width: '100%',
-    height: '100%',
-  },
-  centerBox: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    gap: 10,
-  },
-  centerText: {
-    fontSize: 13,
-    color: THEME.textMuted,
-    textAlign: 'center',
-  },
-  errorText: {
-    fontSize: 13,
-    color: THEME.danger,
-    textAlign: 'center',
-  },
-  retryBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: THEME.accent,
-  },
-  retryText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-});

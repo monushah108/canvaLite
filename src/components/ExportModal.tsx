@@ -6,7 +6,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -170,51 +169,67 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       onShow={handleCapturePreview}
       onRequestClose={handleClose}
     >
-      <View style={styles.backdrop}>
-        <Pressable style={styles.backdropDismiss} onPress={handleClose} />
-        <View style={[styles.sheet, { paddingBottom: Math.max(22, insets.bottom + 10) }]}>
-          <View style={styles.handleBar} />
+      <View className="flex-1 bg-inkPrimary/35 justify-end">
+        <Pressable className="flex-1" onPress={handleClose} />
+        <View
+          className="bg-white rounded-t-[22px] border-t border-canvasBorder px-5 pt-2.5"
+          style={{ paddingBottom: Math.max(22, insets.bottom + 10) }}
+        >
+          <View className="w-9 h-1 rounded-full bg-canvasBorderStrong self-center mb-3" />
 
-          <View style={styles.header}>
+          <View className="flex-row items-center justify-between mb-3.5">
             <View>
-              <Text style={styles.title}>Export Design</Text>
-              <Text style={styles.subtitle}>
+              <Text className="text-[17px] font-bold text-inkPrimary">Export Design</Text>
+              <Text className="text-xs text-inkMuted mt-0.5">
                 {outputWidth} × {outputHeight} px
               </Text>
             </View>
-            <Pressable onPress={handleClose} style={styles.closeBtn} hitSlop={8}>
+            <Pressable
+              onPress={handleClose}
+              className="w-8 h-8 rounded-full bg-canvasSubtle items-center justify-center"
+              hitSlop={8}
+            >
               <Feather name="x" size={18} color={THEME.textPrimary} />
             </Pressable>
           </View>
 
           {previewDataUri ? (
-            <View style={styles.previewWrap}>
+            <View className="h-[150px] rounded-[14px] bg-canvasSubtle border border-canvasBorder p-2.5 mb-4 items-center justify-center">
               <Image
                 source={{ uri: previewDataUri }}
-                style={styles.previewImage}
+                className="w-full h-full"
                 resizeMode="contain"
               />
             </View>
           ) : null}
 
-          <Text style={styles.sectionLabel}>File Format</Text>
-          <View style={styles.segmentRow}>
+          <Text className="text-xs font-semibold text-inkMuted uppercase tracking-wider mb-2">
+            File Format
+          </Text>
+          <View className="flex-row gap-2.5">
             {(['png', 'jpg'] as ExportFormat[]).map((fmt) => {
               const active = format === fmt;
               return (
                 <Pressable
                   key={fmt}
                   onPress={() => setFormat(fmt)}
-                  style={[styles.segmentBtn, active ? styles.segmentBtnActive : null]}
+                  className={`flex-1 py-2.5 px-3 rounded-xl border items-center ${
+                    active
+                      ? 'bg-inkPrimary border-inkPrimary'
+                      : 'bg-white border-canvasBorder'
+                  }`}
                 >
-                  <Text style={[styles.segmentText, active ? styles.segmentTextActive : null]}>
+                  <Text
+                    className={`text-sm font-bold ${
+                      active ? 'text-white' : 'text-inkPrimary'
+                    }`}
+                  >
                     {fmt.toUpperCase()}
                   </Text>
                   <Text
-                    style={[
-                      styles.segmentSub,
-                      active ? styles.segmentSubActive : null,
-                    ]}
+                    className={`text-[11px] mt-0.5 ${
+                      active ? 'text-gray-300' : 'text-inkMuted'
+                    }`}
                   >
                     {fmt === 'png' ? 'Lossless' : 'Smaller size'}
                   </Text>
@@ -223,24 +238,33 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             })}
           </View>
 
-          <Text style={[styles.sectionLabel, { marginTop: 14 }]}>Resolution</Text>
-          <View style={styles.segmentRow}>
+          <Text className="text-xs font-semibold text-inkMuted uppercase tracking-wider mb-2 mt-3.5">
+            Resolution
+          </Text>
+          <View className="flex-row gap-2.5">
             {([1, 2] as ExportMultiplier[]).map((mult) => {
               const active = multiplier === mult;
               return (
                 <Pressable
                   key={mult}
                   onPress={() => setMultiplier(mult)}
-                  style={[styles.segmentBtn, active ? styles.segmentBtnActive : null]}
+                  className={`flex-1 py-2.5 px-3 rounded-xl border items-center ${
+                    active
+                      ? 'bg-inkPrimary border-inkPrimary'
+                      : 'bg-white border-canvasBorder'
+                  }`}
                 >
-                  <Text style={[styles.segmentText, active ? styles.segmentTextActive : null]}>
+                  <Text
+                    className={`text-sm font-bold ${
+                      active ? 'text-white' : 'text-inkPrimary'
+                    }`}
+                  >
                     {mult}x
                   </Text>
                   <Text
-                    style={[
-                      styles.segmentSub,
-                      active ? styles.segmentSubActive : null,
-                    ]}
+                    className={`text-[11px] mt-0.5 ${
+                      active ? 'text-gray-300' : 'text-inkMuted'
+                    }`}
                   >
                     {canvasConfig.width * mult} × {canvasConfig.height * mult}
                   </Text>
@@ -250,33 +274,33 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           </View>
 
           {statusMessage ? (
-            <View style={styles.statusBanner}>
+            <View className="flex-row items-center gap-2 mt-3.5 px-3 py-2.5 rounded-[10px] bg-canvasSubtle border border-canvasBorder">
               <Feather name="check-circle" size={15} color={THEME.textPrimary} />
-              <Text style={styles.statusText}>{statusMessage}</Text>
+              <Text className="text-[13px] font-semibold text-inkPrimary">{statusMessage}</Text>
             </View>
           ) : null}
 
-          <View style={styles.ctaRow}>
+          <View className="flex-row gap-2.5 mt-[18px]">
             <Pressable
               onPress={handleShare}
               disabled={isExporting}
-              style={styles.secondaryBtn}
+              className="flex-1 h-12 rounded-xl border border-canvasBorderStrong bg-white flex-row items-center justify-center gap-2"
             >
               <Feather name="share" size={16} color={THEME.textPrimary} />
-              <Text style={styles.secondaryBtnText}>Share</Text>
+              <Text className="text-sm font-bold text-inkPrimary">Share</Text>
             </Pressable>
 
             <Pressable
               onPress={handleSaveToGallery}
               disabled={isExporting}
-              style={styles.primaryBtn}
+              className="flex-[1.6] h-12 rounded-xl bg-inkPrimary flex-row items-center justify-center gap-2"
             >
               {isExporting ? (
                 <ActivityIndicator size="small" color={THEME.accentText} />
               ) : (
                 <>
                   <Feather name="download" size={16} color={THEME.accentText} />
-                  <Text style={styles.primaryBtnText}>Save to Gallery</Text>
+                  <Text className="text-sm font-bold text-white">Save to Gallery</Text>
                 </>
               )}
             </Pressable>
@@ -286,166 +310,3 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.36)',
-    justifyContent: 'flex-end',
-  },
-  backdropDismiss: {
-    flex: 1,
-  },
-  sheet: {
-    backgroundColor: THEME.surface,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    borderTopWidth: 1,
-    borderColor: THEME.border,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-  },
-  handleBar: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: THEME.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  subtitle: {
-    fontSize: 12,
-    color: THEME.textMuted,
-    marginTop: 2,
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: THEME.surfaceSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  previewWrap: {
-    height: 150,
-    borderRadius: 14,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    padding: 10,
-    marginBottom: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  previewImage: {
-    width: '100%',
-    height: '100%',
-  },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-  },
-  segmentRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  segmentBtn: {
-    flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-    alignItems: 'center',
-  },
-  segmentBtnActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  segmentText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  segmentTextActive: {
-    color: THEME.accentText,
-  },
-  segmentSub: {
-    fontSize: 11,
-    color: THEME.textMuted,
-    marginTop: 2,
-  },
-  segmentSubActive: {
-    color: '#D1D5DB',
-  },
-  statusBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  statusText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  ctaRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 18,
-  },
-  secondaryBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    height: 48,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-  },
-  secondaryBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  primaryBtn: {
-    flex: 1.4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: THEME.accent,
-  },
-  primaryBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-});

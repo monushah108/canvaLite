@@ -4,7 +4,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -41,22 +40,24 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
       onRequestClose={onCancel}
     >
       <KeyboardAvoidingView
-        style={styles.backdrop}
+        className="flex-1 bg-inkPrimary/40 justify-end px-4"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View
-          style={[
-            styles.card,
-            { marginBottom: Math.max(16, insets.bottom + 8) },
-          ]}
+          className="bg-white rounded-[18px] border border-canvasBorder p-4"
+          style={{ marginBottom: Math.max(16, insets.bottom + 8) }}
         >
-          <View style={styles.header}>
+          <View className="flex-row items-center justify-between mb-3">
             <Pressable onPress={onCancel} hitSlop={8}>
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text className="text-sm font-medium text-inkSecondary">Cancel</Text>
             </Pressable>
-            <Text style={styles.title}>Edit Text</Text>
-            <Pressable onPress={handleConfirm} style={styles.donePill} hitSlop={8}>
-              <Text style={styles.doneText}>Done</Text>
+            <Text className="text-[15px] font-bold text-inkPrimary">Edit Text</Text>
+            <Pressable
+              onPress={handleConfirm}
+              className="bg-inkPrimary px-3.5 py-1.5 rounded-full"
+              hitSlop={8}
+            >
+              <Text className="text-[13px] font-semibold text-white">Done</Text>
             </Pressable>
           </View>
 
@@ -67,7 +68,7 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
             autoFocus
             placeholder="Type your text..."
             placeholderTextColor={THEME.textMuted}
-            style={styles.input}
+            className="min-h-[110px] max-h-[200px] rounded-xl border border-canvasBorder bg-canvasSubtle p-3 text-base text-inkPrimary"
             textAlignVertical="top"
           />
         </View>
@@ -75,57 +76,3 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.42)',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 16,
-  },
-  card: {
-    backgroundColor: THEME.surface,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    padding: 16,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  title: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  cancelText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: THEME.textSecondary,
-  },
-  donePill: {
-    backgroundColor: THEME.accent,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  doneText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-  input: {
-    minHeight: 110,
-    maxHeight: 200,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surfaceSubtle,
-    padding: 12,
-    fontSize: 16,
-    color: THEME.textPrimary,
-  },
-});

@@ -3,7 +3,6 @@ import {
   Image,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -107,10 +106,9 @@ const ToolButton: React.FC<ToolButtonProps> = ({
 }) => (
   <Pressable
     onPress={onPress}
-    style={[
-      styles.toolBtn,
-      active ? styles.toolBtnActive : null,
-    ]}
+    className={`min-w-[68px] px-2.5 py-2 rounded-xl items-center justify-center gap-1 border ${
+      active ? 'bg-inkPrimary border-inkPrimary' : 'bg-white border-transparent'
+    }`}
   >
     <Feather
       name={icon}
@@ -124,11 +122,13 @@ const ToolButton: React.FC<ToolButtonProps> = ({
       }
     />
     <Text
-      style={[
-        styles.toolLabel,
-        active ? styles.toolLabelActive : null,
-        danger ? styles.toolLabelDanger : null,
-      ]}
+      className={`text-[11px] font-semibold ${
+        danger
+          ? 'text-red-600'
+          : active
+            ? 'text-white'
+            : 'text-inkPrimary'
+      }`}
       numberOfLines={1}
     >
       {label}
@@ -186,9 +186,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
     if (panel === 'shapes') {
       return (
-        <View style={styles.subPanel}>
-          <View style={styles.subHeader}>
-            <Text style={styles.subTitle}>Graphic Elements</Text>
+        <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="flex-row items-center justify-between mb-2.5">
+            <Text className="text-[13px] font-bold text-inkPrimary">Graphic Elements</Text>
             <Pressable onPress={() => setPanel(null)} hitSlop={8}>
               <Feather name="x" size={16} color={THEME.textMuted} />
             </Pressable>
@@ -196,7 +196,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalRow}
+            contentContainerClassName="gap-2 pr-2"
           >
             {SHAPE_OPTIONS.map((item) => (
               <Pressable
@@ -205,10 +205,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   onAddShape(item.id);
                   setPanel(null);
                 }}
-                style={styles.elementChipBtn}
+                className="flex-row items-center gap-1.5 px-3 py-2 rounded-[10px] border border-canvasBorderStrong bg-canvasSubtle"
               >
                 <Ionicons name={item.icon} size={16} color={item.defaultColor} />
-                <Text style={styles.chipText}>{item.label}</Text>
+                <Text className="text-[13px] font-semibold text-inkPrimary">{item.label}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -219,9 +219,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (panel === 'background') {
       const currentPattern = canvasConfig.backgroundPattern ?? 'none';
       return (
-        <View style={styles.subPanel}>
-          <View style={styles.subHeader}>
-            <View style={styles.tabRow}>
+        <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="flex-row items-center justify-between mb-2.5">
+            <View className="flex-row gap-1.5">
               {(
                 [
                   { id: 'gradients', label: 'Auras' },
@@ -235,9 +235,17 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={tab.id}
                     onPress={() => setBgTab(tab.id)}
-                    style={[styles.tabPill, active ? styles.tabPillActive : null]}
+                    className={`px-2.5 py-[5px] rounded-full border ${
+                      active
+                        ? 'bg-inkPrimary border-inkPrimary'
+                        : 'bg-canvasSubtle border-canvasBorder'
+                    }`}
                   >
-                    <Text style={[styles.tabPillText, active ? styles.tabPillTextActive : null]}>
+                    <Text
+                      className={`text-xs font-semibold ${
+                        active ? 'text-white' : 'text-inkPrimary'
+                      }`}
+                    >
                       {tab.label}
                     </Text>
                   </Pressable>
@@ -253,7 +261,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.swatchRow}
+              contentContainerClassName="gap-2.5 py-0.5 pr-2"
             >
               {BACKGROUND_SWATCHES.map((swatch) => {
                 const isSelected =
@@ -264,11 +272,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={swatch}
                     onPress={() => onChangeBackground(swatch)}
-                    style={[
-                      styles.swatch,
-                      { backgroundColor: swatch },
-                      isSelected ? styles.swatchActive : null,
-                    ]}
+                    className={`w-8 h-8 rounded-full ${
+                      isSelected
+                        ? 'border-[2.5px] border-inkPrimary'
+                        : 'border border-canvasBorderStrong'
+                    }`}
+                    style={{ backgroundColor: swatch }}
                   />
                 );
               })}
@@ -279,24 +288,22 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalRow}
+              contentContainerClassName="gap-2 pr-2"
             >
               <Pressable
                 onPress={() => onChangeBackgroundGradient(null)}
-                style={[
-                  styles.chipBtn,
+                className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-[10px] border ${
                   !canvasConfig.backgroundGradient && !canvasConfig.backgroundImageUri
-                    ? styles.chipBtnActive
-                    : null,
-                ]}
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
                 <Text
-                  style={[
-                    styles.chipText,
+                  className={`text-[13px] font-semibold ${
                     !canvasConfig.backgroundGradient && !canvasConfig.backgroundImageUri
-                      ? styles.chipTextActive
-                      : null,
-                  ]}
+                      ? 'text-white'
+                      : 'text-inkPrimary'
+                  }`}
                 >
                   Solid
                 </Text>
@@ -309,15 +316,23 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={grad.id}
                     onPress={() => onChangeBackgroundGradient(grad)}
-                    style={[styles.gradientChip, active ? styles.gradientChipActive : null]}
+                    className={`flex-row items-center gap-2 px-2.5 py-[7px] rounded-[10px] bg-canvasSubtle ${
+                      active
+                        ? 'border-2 border-inkPrimary'
+                        : 'border border-canvasBorder'
+                    }`}
                   >
-                    <LinearGradient
-                      colors={grad.colors}
-                      start={{ x: 0, y: 0 }}
-                      end={grad.direction === 'diagonal' ? { x: 1, y: 1 } : { x: 0, y: 1 }}
-                      style={styles.gradientPreview}
-                    />
-                    <Text style={styles.chipText}>{grad.label}</Text>
+                    <View className="w-[22px] h-[22px] rounded-full overflow-hidden border border-canvasBorderStrong">
+                      <LinearGradient
+                        colors={grad.colors}
+                        start={{ x: 0, y: 0 }}
+                        end={grad.direction === 'diagonal' ? { x: 1, y: 1 } : { x: 0, y: 1 }}
+                        style={{ width: '100%', height: '100%' }}
+                      />
+                    </View>
+                    <Text className="text-[13px] font-semibold text-inkPrimary">
+                      {grad.label}
+                    </Text>
                   </Pressable>
                 );
               })}
@@ -328,20 +343,20 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalRow}
+              contentContainerClassName="gap-2 pr-2"
             >
               <Pressable
                 onPress={() => onChangeBackgroundImage(null, null)}
-                style={[
-                  styles.chipBtn,
-                  !canvasConfig.backgroundImageUri ? styles.chipBtnActive : null,
-                ]}
+                className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-[10px] border ${
+                  !canvasConfig.backgroundImageUri
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
                 <Text
-                  style={[
-                    styles.chipText,
-                    !canvasConfig.backgroundImageUri ? styles.chipTextActive : null,
-                  ]}
+                  className={`text-[13px] font-semibold ${
+                    !canvasConfig.backgroundImageUri ? 'text-white' : 'text-inkPrimary'
+                  }`}
                 >
                   None
                 </Text>
@@ -352,14 +367,20 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={item.id}
                     onPress={() => onChangeBackgroundImage(item.imageUrl, item.overlayColor)}
-                    style={[styles.backdropChip, active ? styles.gradientChipActive : null]}
+                    className={`flex-row items-center gap-2 pl-1.5 pr-3 py-[5px] rounded-xl bg-canvasSubtle ${
+                      active
+                        ? 'border-2 border-inkPrimary'
+                        : 'border border-canvasBorderStrong'
+                    }`}
                   >
                     <Image
                       source={{ uri: item.imageUrl }}
-                      style={styles.backdropThumb}
+                      className="w-[26px] h-[26px] rounded-[7px] bg-canvasBorder"
                       resizeMode="cover"
                     />
-                    <Text style={styles.chipText}>{item.label}</Text>
+                    <Text className="text-[13px] font-semibold text-inkPrimary">
+                      {item.label}
+                    </Text>
                   </Pressable>
                 );
               })}
@@ -370,7 +391,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalRow}
+              contentContainerClassName="gap-2 pr-2"
             >
               {BACKGROUND_PATTERNS.map((pat) => {
                 const active = currentPattern === pat.id;
@@ -378,9 +399,17 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={pat.id}
                     onPress={() => onChangeBackgroundPattern(pat.id)}
-                    style={[styles.chipBtn, active ? styles.chipBtnActive : null]}
+                    className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-[10px] border ${
+                      active
+                        ? 'bg-inkPrimary border-inkPrimary'
+                        : 'bg-canvasSubtle border-canvasBorder'
+                    }`}
                   >
-                    <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
+                    <Text
+                      className={`text-[13px] font-semibold ${
+                        active ? 'text-white' : 'text-inkPrimary'
+                      }`}
+                    >
                       {pat.label}
                     </Text>
                   </Pressable>
@@ -395,9 +424,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer?.type === 'text') {
       if (panel === 'text-font') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Font Family</Text>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">Font Family</Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
@@ -405,7 +434,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalRow}
+              contentContainerClassName="gap-2 pr-2"
             >
               {FONT_OPTIONS.map((font) => {
                 const active = selectedLayer.fontFamily === font.id;
@@ -414,14 +443,17 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={font.id}
                     onPress={() => onUpdateLayer(selectedLayer.id, { fontFamily: font.id })}
-                    style={[styles.chipBtn, active ? styles.chipBtnActive : null]}
+                    className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-[10px] border ${
+                      active
+                        ? 'bg-inkPrimary border-inkPrimary'
+                        : 'bg-canvasSubtle border-canvasBorder'
+                    }`}
                   >
                     <Text
-                      style={[
-                        styles.chipText,
-                        { fontFamily: previewFamily },
-                        active ? styles.chipTextActive : null,
-                      ]}
+                      className={`text-[13px] font-semibold ${
+                        active ? 'text-white' : 'text-inkPrimary'
+                      }`}
+                      style={{ fontFamily: previewFamily }}
                     >
                       {font.label}
                     </Text>
@@ -435,9 +467,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'text-size') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">
                 Font Size · {Math.round(selectedLayer.fontSize)} px
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -463,9 +495,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'text-color') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Text Color</Text>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">Text Color</Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
@@ -473,7 +505,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.swatchRow}
+              contentContainerClassName="gap-2.5 py-0.5 pr-2"
             >
               {COLOR_PALETTE.map((swatch) => {
                 const active = selectedLayer.color.toLowerCase() === swatch.toLowerCase();
@@ -481,11 +513,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={swatch}
                     onPress={() => onUpdateLayer(selectedLayer.id, { color: swatch })}
-                    style={[
-                      styles.swatch,
-                      { backgroundColor: swatch },
-                      active ? styles.swatchActive : null,
-                    ]}
+                    className={`w-8 h-8 rounded-full ${
+                      active
+                        ? 'border-[2.5px] border-inkPrimary'
+                        : 'border border-canvasBorderStrong'
+                    }`}
+                    style={{ backgroundColor: swatch }}
                   />
                 );
               })}
@@ -501,28 +534,36 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           { id: 'right', icon: 'align-right', label: 'Right' },
         ];
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Text Alignment</Text>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">Text Alignment</Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
             </View>
-            <View style={styles.segmentRow}>
+            <View className="flex-row gap-2">
               {alignments.map((al) => {
                 const active = selectedLayer.textAlign === al.id;
                 return (
                   <Pressable
                     key={al.id}
                     onPress={() => onUpdateLayer(selectedLayer.id, { textAlign: al.id })}
-                    style={[styles.segmentBtn, active ? styles.segmentBtnActive : null]}
+                    className={`flex-1 flex-row items-center justify-center gap-1.5 py-[9px] rounded-[10px] border ${
+                      active
+                        ? 'bg-inkPrimary border-inkPrimary'
+                        : 'bg-canvasSubtle border-canvasBorder'
+                    }`}
                   >
                     <Feather
                       name={al.icon}
                       size={16}
                       color={active ? THEME.accentText : THEME.textPrimary}
                     />
-                    <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
+                    <Text
+                      className={`text-[13px] font-semibold ${
+                        active ? 'text-white' : 'text-inkPrimary'
+                      }`}
+                    >
                       {al.label}
                     </Text>
                   </Pressable>
@@ -537,9 +578,11 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         const isWide = (selectedLayer.letterSpacing ?? 0) >= 3;
         const hasHighlight = Boolean(selectedLayer.backgroundHighlight);
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Font Styles & Effects</Text>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">
+                Font Styles & Effects
+              </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
@@ -547,15 +590,23 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={[styles.horizontalRow, { marginBottom: 8 }]}
+              contentContainerClassName="gap-2 pr-2 mb-2"
             >
               <Pressable
                 onPress={() =>
                   onUpdateLayer(selectedLayer.id, { bold: !selectedLayer.bold })
                 }
-                style={[styles.chipBtn, selectedLayer.bold ? styles.chipBtnActive : null]}
+                className={`px-3.5 py-2 rounded-[10px] border ${
+                  selectedLayer.bold
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
-                <Text style={[styles.chipText, selectedLayer.bold ? styles.chipTextActive : null]}>
+                <Text
+                  className={`text-[13px] font-semibold ${
+                    selectedLayer.bold ? 'text-white' : 'text-inkPrimary'
+                  }`}
+                >
                   Bold
                 </Text>
               </Pressable>
@@ -564,10 +615,16 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() =>
                   onUpdateLayer(selectedLayer.id, { italic: !selectedLayer.italic })
                 }
-                style={[styles.chipBtn, selectedLayer.italic ? styles.chipBtnActive : null]}
+                className={`px-3.5 py-2 rounded-[10px] border ${
+                  selectedLayer.italic
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
                 <Text
-                  style={[styles.chipText, selectedLayer.italic ? styles.chipTextActive : null]}
+                  className={`text-[13px] font-semibold ${
+                    selectedLayer.italic ? 'text-white' : 'text-inkPrimary'
+                  }`}
                 >
                   Italic
                 </Text>
@@ -577,13 +634,16 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() =>
                   onUpdateLayer(selectedLayer.id, { underline: !selectedLayer.underline })
                 }
-                style={[styles.chipBtn, selectedLayer.underline ? styles.chipBtnActive : null]}
+                className={`px-3.5 py-2 rounded-[10px] border ${
+                  selectedLayer.underline
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
                 <Text
-                  style={[
-                    styles.chipText,
-                    selectedLayer.underline ? styles.chipTextActive : null,
-                  ]}
+                  className={`text-[13px] font-semibold ${
+                    selectedLayer.underline ? 'text-white' : 'text-inkPrimary'
+                  }`}
                 >
                   Underline
                 </Text>
@@ -593,13 +653,16 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() =>
                   onUpdateLayer(selectedLayer.id, { uppercase: !selectedLayer.uppercase })
                 }
-                style={[styles.chipBtn, selectedLayer.uppercase ? styles.chipBtnActive : null]}
+                className={`px-3.5 py-2 rounded-[10px] border ${
+                  selectedLayer.uppercase
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
                 <Text
-                  style={[
-                    styles.chipText,
-                    selectedLayer.uppercase ? styles.chipTextActive : null,
-                  ]}
+                  className={`text-[13px] font-semibold ${
+                    selectedLayer.uppercase ? 'text-white' : 'text-inkPrimary'
+                  }`}
                 >
                   UPPER
                 </Text>
@@ -609,9 +672,17 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() =>
                   onUpdateLayer(selectedLayer.id, { letterSpacing: isWide ? 0 : 4 })
                 }
-                style={[styles.chipBtn, isWide ? styles.chipBtnActive : null]}
+                className={`px-3.5 py-2 rounded-[10px] border ${
+                  isWide
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
-                <Text style={[styles.chipText, isWide ? styles.chipTextActive : null]}>
+                <Text
+                  className={`text-[13px] font-semibold ${
+                    isWide ? 'text-white' : 'text-inkPrimary'
+                  }`}
+                >
                   Wide
                 </Text>
               </Pressable>
@@ -620,13 +691,16 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() =>
                   onUpdateLayer(selectedLayer.id, { textShadow: !selectedLayer.textShadow })
                 }
-                style={[styles.chipBtn, selectedLayer.textShadow ? styles.chipBtnActive : null]}
+                className={`px-3.5 py-2 rounded-[10px] border ${
+                  selectedLayer.textShadow
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
                 <Text
-                  style={[
-                    styles.chipText,
-                    selectedLayer.textShadow ? styles.chipTextActive : null,
-                  ]}
+                  className={`text-[13px] font-semibold ${
+                    selectedLayer.textShadow ? 'text-white' : 'text-inkPrimary'
+                  }`}
                 >
                   Shadow
                 </Text>
@@ -638,9 +712,17 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     backgroundHighlight: hasHighlight ? null : '#FDE047',
                   })
                 }
-                style={[styles.chipBtn, hasHighlight ? styles.chipBtnActive : null]}
+                className={`px-3.5 py-2 rounded-[10px] border ${
+                  hasHighlight
+                    ? 'bg-inkPrimary border-inkPrimary'
+                    : 'bg-canvasSubtle border-canvasBorder'
+                }`}
               >
-                <Text style={[styles.chipText, hasHighlight ? styles.chipTextActive : null]}>
+                <Text
+                  className={`text-[13px] font-semibold ${
+                    hasHighlight ? 'text-white' : 'text-inkPrimary'
+                  }`}
+                >
                   Highlight
                 </Text>
               </Pressable>
@@ -649,15 +731,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalRow}
+              contentContainerClassName="gap-2 pr-2"
             >
               {TEXT_STYLE_PRESETS.map((preset) => (
                 <Pressable
                   key={preset.id}
                   onPress={() => onUpdateLayer(selectedLayer.id, preset.patch)}
-                  style={styles.presetStyleChip}
+                  className="px-3 py-1.5 rounded-full border border-indigo-200 bg-indigo-50"
                 >
-                  <Text style={styles.presetStyleText}>{preset.label}</Text>
+                  <Text className="text-xs font-bold text-indigo-700">{preset.label}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -669,9 +751,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer?.type === 'image') {
       if (panel === 'img-filters') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Filters</Text>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">Filters</Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
@@ -679,7 +761,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalRow}
+              contentContainerClassName="gap-2 pr-2"
             >
               {FILTER_OPTIONS.map((f) => {
                 const active = selectedLayer.filter === f.id;
@@ -687,9 +769,17 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={f.id}
                     onPress={() => onSetImageFilter(selectedLayer.id, f.id)}
-                    style={[styles.chipBtn, active ? styles.chipBtnActive : null]}
+                    className={`px-3.5 py-2 rounded-[10px] border ${
+                      active
+                        ? 'bg-inkPrimary border-inkPrimary'
+                        : 'bg-canvasSubtle border-canvasBorder'
+                    }`}
                   >
-                    <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
+                    <Text
+                      className={`text-[13px] font-semibold ${
+                        active ? 'text-white' : 'text-inkPrimary'
+                      }`}
+                    >
                       {f.label}
                     </Text>
                   </Pressable>
@@ -703,10 +793,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       if (panel === 'img-adjust') {
         const adj = selectedLayer.adjustments;
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Adjustments</Text>
-              <View style={styles.headerRightActions}>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">Adjustments</Text>
+              <View className="flex-row items-center gap-3.5">
                 <Pressable
                   onPress={() =>
                     onUpdateImageAdjustments(
@@ -717,7 +807,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   }
                   hitSlop={8}
                 >
-                  <Text style={styles.resetText}>Reset</Text>
+                  <Text className="text-xs font-semibold text-inkSecondary">Reset</Text>
                 </Pressable>
                 <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                   <Feather name="x" size={16} color={THEME.textMuted} />
@@ -725,10 +815,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               </View>
             </View>
 
-            <View style={styles.sliderGroup}>
-              <View style={styles.sliderRow}>
-                <Text style={styles.sliderLabel}>Brightness</Text>
-                <Text style={styles.sliderValue}>
+            <View className="gap-0.5">
+              <View className="flex-row justify-between items-center mt-1">
+                <Text className="text-xs font-semibold text-inkSecondary">Brightness</Text>
+                <Text className="text-xs font-semibold text-inkPrimary">
                   {Math.round(adj.brightness * 100)}
                 </Text>
               </View>
@@ -746,9 +836,11 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
               />
 
-              <View style={styles.sliderRow}>
-                <Text style={styles.sliderLabel}>Contrast</Text>
-                <Text style={styles.sliderValue}>{adj.contrast.toFixed(2)}</Text>
+              <View className="flex-row justify-between items-center mt-1">
+                <Text className="text-xs font-semibold text-inkSecondary">Contrast</Text>
+                <Text className="text-xs font-semibold text-inkPrimary">
+                  {adj.contrast.toFixed(2)}
+                </Text>
               </View>
               <Slider
                 minimumValue={0.5}
@@ -764,9 +856,11 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
               />
 
-              <View style={styles.sliderRow}>
-                <Text style={styles.sliderLabel}>Saturation</Text>
-                <Text style={styles.sliderValue}>{adj.saturation.toFixed(2)}</Text>
+              <View className="flex-row justify-between items-center mt-1">
+                <Text className="text-xs font-semibold text-inkSecondary">Saturation</Text>
+                <Text className="text-xs font-semibold text-inkPrimary">
+                  {adj.saturation.toFixed(2)}
+                </Text>
               </View>
               <Slider
                 minimumValue={0}
@@ -782,9 +876,11 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
               />
 
-              <View style={styles.sliderRow}>
-                <Text style={styles.sliderLabel}>Blur</Text>
-                <Text style={styles.sliderValue}>{adj.blur.toFixed(1)}</Text>
+              <View className="flex-row justify-between items-center mt-1">
+                <Text className="text-xs font-semibold text-inkSecondary">Blur</Text>
+                <Text className="text-xs font-semibold text-inkPrimary">
+                  {adj.blur.toFixed(1)}
+                </Text>
               </View>
               <Slider
                 minimumValue={0}
@@ -806,9 +902,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'img-opacity') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -836,9 +932,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer?.type === 'shape') {
       if (panel === 'shape-fill') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Fill Color</Text>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">Fill Color</Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
@@ -846,7 +942,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.swatchRow}
+              contentContainerClassName="gap-2.5 py-0.5 pr-2"
             >
               {COLOR_PALETTE.map((swatch) => {
                 const active = selectedLayer.fillColor.toLowerCase() === swatch.toLowerCase();
@@ -854,11 +950,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={swatch}
                     onPress={() => onUpdateLayer(selectedLayer.id, { fillColor: swatch })}
-                    style={[
-                      styles.swatch,
-                      { backgroundColor: swatch },
-                      active ? styles.swatchActive : null,
-                    ]}
+                    className={`w-8 h-8 rounded-full ${
+                      active
+                        ? 'border-[2.5px] border-inkPrimary'
+                        : 'border border-canvasBorderStrong'
+                    }`}
+                    style={{ backgroundColor: swatch }}
                   />
                 );
               })}
@@ -869,9 +966,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'shape-stroke') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">
                 Stroke · {Math.round(selectedLayer.strokeWidth)} px
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -894,7 +991,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={[styles.swatchRow, { marginTop: 8 }]}
+              contentContainerClassName="gap-2.5 py-0.5 pr-2 mt-2"
             >
               {COLOR_PALETTE.map((swatch) => {
                 const active = selectedLayer.strokeColor.toLowerCase() === swatch.toLowerCase();
@@ -902,11 +999,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={swatch}
                     onPress={() => onUpdateLayer(selectedLayer.id, { strokeColor: swatch })}
-                    style={[
-                      styles.swatch,
-                      { backgroundColor: swatch },
-                      active ? styles.swatchActive : null,
-                    ]}
+                    className={`w-8 h-8 rounded-full ${
+                      active
+                        ? 'border-[2.5px] border-inkPrimary'
+                        : 'border border-canvasBorderStrong'
+                    }`}
+                    style={{ backgroundColor: swatch }}
                   />
                 );
               })}
@@ -917,9 +1015,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'shape-opacity') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -947,9 +1045,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer?.type === 'sticker') {
       if (panel === 'sticker-color') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Sticker Color</Text>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">Element Color</Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
@@ -957,7 +1055,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.swatchRow}
+              contentContainerClassName="gap-2.5 py-0.5 pr-2"
             >
               {COLOR_PALETTE.map((swatch) => {
                 const active = selectedLayer.color.toLowerCase() === swatch.toLowerCase();
@@ -965,11 +1063,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={swatch}
                     onPress={() => onUpdateLayer(selectedLayer.id, { color: swatch })}
-                    style={[
-                      styles.swatch,
-                      { backgroundColor: swatch },
-                      active ? styles.swatchActive : null,
-                    ]}
+                    className={`w-8 h-8 rounded-full ${
+                      active
+                        ? 'border-[2.5px] border-inkPrimary'
+                        : 'border border-canvasBorderStrong'
+                    }`}
+                    style={{ backgroundColor: swatch }}
                   />
                 );
               })}
@@ -985,23 +1084,31 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           { id: 'outline', label: 'Outline' },
         ];
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>Sticker Style</Text>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">Element Style</Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
                 <Feather name="x" size={16} color={THEME.textMuted} />
               </Pressable>
             </View>
-            <View style={styles.segmentRow}>
+            <View className="flex-row gap-2">
               {variants.map((v) => {
                 const active = selectedLayer.variant === v.id;
                 return (
                   <Pressable
                     key={v.id}
                     onPress={() => onUpdateLayer(selectedLayer.id, { variant: v.id })}
-                    style={[styles.segmentBtn, active ? styles.segmentBtnActive : null]}
+                    className={`flex-1 flex-row items-center justify-center gap-1.5 py-[9px] rounded-[10px] border ${
+                      active
+                        ? 'bg-inkPrimary border-inkPrimary'
+                        : 'bg-canvasSubtle border-canvasBorder'
+                    }`}
                   >
-                    <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
+                    <Text
+                      className={`text-[13px] font-semibold ${
+                        active ? 'text-white' : 'text-inkPrimary'
+                      }`}
+                    >
                       {v.label}
                     </Text>
                   </Pressable>
@@ -1014,9 +1121,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'sticker-opacity') {
         return (
-          <View style={styles.subPanel}>
-            <View style={styles.subHeader}>
-              <Text style={styles.subTitle}>
+          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-bold text-inkPrimary">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -1050,11 +1157,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         <>
           <ToolButton icon="image" label="Add Photo" onPress={onAddPhoto} />
           <ToolButton icon="type" label="Add Text" onPress={onAddText} />
-          <ToolButton
-            icon="star"
-            label="Stickers"
-            onPress={onOpenStickers}
-          />
+          <ToolButton icon="star" label="Stickers" onPress={onOpenStickers} />
           <ToolButton
             icon="hexagon"
             label="Elements"
@@ -1247,286 +1350,17 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
   return (
     <View
-      style={[
-        styles.container,
-        { paddingBottom: Math.max(10, insets.bottom) },
-      ]}
+      className="bg-white border-t border-canvasBorder"
+      style={{ paddingBottom: Math.max(10, insets.bottom) }}
     >
       {renderSubPanel()}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.dockContent}
+        contentContainerClassName="px-3 py-2.5 gap-2 items-center"
       >
         {renderDockItems()}
       </ScrollView>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: THEME.surface,
-    borderTopWidth: 1,
-    borderTopColor: THEME.border,
-  },
-  subPanel: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
-    backgroundColor: THEME.surface,
-  },
-  subHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  subTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  subGroupLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-    marginBottom: 6,
-  },
-  headerRightActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  resetText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-  tabRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  tabPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  tabPillActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  tabPillText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  tabPillTextActive: {
-    color: THEME.accentText,
-  },
-  horizontalRow: {
-    gap: 8,
-    paddingRight: 8,
-  },
-  chipBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  chipBtnActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  chipTextActive: {
-    color: THEME.accentText,
-  },
-  elementChipBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.borderStrong,
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  presetStyleChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#C7D2FE',
-    backgroundColor: '#EEF2FF',
-  },
-  presetStyleText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#4338CA',
-  },
-  dotIndicator: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  stickerBadgePreview: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stickerBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    color: '#FFFFFF',
-  },
-  gradientChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  gradientChipActive: {
-    borderColor: THEME.accent,
-    borderWidth: 2,
-  },
-  gradientPreview: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: THEME.borderStrong,
-  },
-  backdropChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingLeft: 6,
-    paddingRight: 12,
-    paddingVertical: 5,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: THEME.borderStrong,
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  backdropThumb: {
-    width: 26,
-    height: 26,
-    borderRadius: 7,
-    backgroundColor: THEME.border,
-  },
-  swatchRow: {
-    gap: 10,
-    paddingVertical: 2,
-    paddingRight: 8,
-  },
-  swatch: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: THEME.borderStrong,
-  },
-  swatchActive: {
-    borderWidth: 2.5,
-    borderColor: THEME.accent,
-  },
-  segmentRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  segmentBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 9,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  segmentBtnActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  sliderGroup: {
-    gap: 2,
-  },
-  sliderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  sliderLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-  sliderValue: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  dockContent: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 8,
-    alignItems: 'center',
-  },
-  toolBtn: {
-    minWidth: 68,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  toolBtnActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  toolLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  toolLabelActive: {
-    color: THEME.accentText,
-  },
-  toolLabelDanger: {
-    color: THEME.danger,
-  },
-});

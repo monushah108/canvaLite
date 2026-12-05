@@ -8,7 +8,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -86,19 +85,27 @@ export default function StudioScreen() {
   );
 
   const handleBlankCanvas = () => {
+    const aura = BACKGROUND_GRADIENTS[0];
     initNewCanvas(
-      { width: 1080, height: 1080, backgroundColor: '#FFFFFF' },
-      'Blank Canvas'
+      {
+        width: 1080,
+        height: 1080,
+        backgroundColor: aura.colors[0],
+        backgroundGradient: aura,
+      },
+      'Creative Canvas'
     );
     router.push('/editor');
   };
 
   const handleSelectPreset = (preset: CanvasPreset) => {
+    const aura = BACKGROUND_GRADIENTS[1];
     initNewCanvas(
       {
         width: preset.width,
         height: preset.height,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: aura.colors[0],
+        backgroundGradient: aura,
       },
       preset.label
     );
@@ -197,7 +204,8 @@ export default function StudioScreen() {
       const rawH = asset.height > 0 ? asset.height : 1080;
 
       const maxEdge = 1440;
-      const scaleFactor = Math.max(rawW, rawH) > maxEdge ? maxEdge / Math.max(rawW, rawH) : 1;
+      const scaleFactor =
+        Math.max(rawW, rawH) > maxEdge ? maxEdge / Math.max(rawW, rawH) : 1;
       const canvasW = Math.max(320, Math.round(rawW * scaleFactor));
       const canvasH = Math.max(320, Math.round(rawH * scaleFactor));
 
@@ -251,49 +259,50 @@ export default function StudioScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View className="flex-1 bg-canvasBg" style={{ paddingTop: insets.top }}>
       {/* Top Header */}
-      <View style={styles.header}>
-        <View style={styles.headerLeftRow}>
+      <View className="flex-row items-center justify-between px-[18px] py-3.5 bg-white border-b border-canvasBorder">
+        <View className="flex-row items-center gap-3">
           <Pressable
             onPress={() => router.back()}
-            style={styles.backBtn}
+            className="w-9 h-9 rounded-[10px] bg-canvasSubtle border border-canvasBorder items-center justify-center"
             hitSlop={8}
           >
             <Feather name="arrow-left" size={18} color={THEME.textPrimary} />
           </Pressable>
           <AppLogoMark size="sm" showWordmark />
         </View>
-        <Pressable onPress={handleBlankCanvas} style={styles.blankCta}>
+        <Pressable
+          onPress={handleBlankCanvas}
+          className="flex-row items-center gap-1.5 bg-inkPrimary px-3.5 py-[9px] rounded-full"
+        >
           <Feather name="plus" size={16} color={THEME.accentText} />
-          <Text style={styles.blankCtaText}>Blank</Text>
+          <Text className="text-[13px] font-semibold text-white">Blank</Text>
         </Pressable>
       </View>
 
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: Math.max(24, insets.bottom + 16) },
-        ]}
+        className="flex-1"
+        contentContainerClassName="pt-[18px]"
+        contentContainerStyle={{ paddingBottom: Math.max(24, insets.bottom + 16) }}
         showsVerticalScrollIndicator={false}
       >
         {/* Import Photo Primary Card */}
         <Pressable
           onPress={handleImportPhoto}
           disabled={isImporting}
-          style={styles.importCard}
+          className="flex-row items-center mx-5 p-3.5 rounded-[14px] bg-white border border-canvasBorder"
         >
-          <View style={styles.importIconCircle}>
+          <View className="w-[42px] h-[42px] rounded-xl bg-canvasSubtle border border-canvasBorder items-center justify-center mr-3">
             {isImporting ? (
               <ActivityIndicator size="small" color={THEME.textPrimary} />
             ) : (
               <Feather name="image" size={20} color={THEME.textPrimary} />
             )}
           </View>
-          <View style={styles.importMeta}>
-            <Text style={styles.importTitle}>Import Photo to Edit</Text>
-            <Text style={styles.importSub}>
+          <View className="flex-1 mr-2">
+            <Text className="text-[15px] font-bold text-inkPrimary">Import Photo to Edit</Text>
+            <Text className="text-xs text-inkMuted mt-0.5">
               Auto-sizes canvas to match your photo’s exact aspect ratio
             </Text>
           </View>
@@ -301,14 +310,14 @@ export default function StudioScreen() {
         </Pressable>
 
         {/* Aspect Ratio Presets */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick-Start Presets</Text>
+        <View className="flex-row items-center justify-between px-5 mt-[22px] mb-3">
+          <Text className="text-[15px] font-bold text-inkPrimary">Quick-Start Presets</Text>
         </View>
 
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.presetsRow}
+          contentContainerClassName="px-5 gap-2.5"
         >
           {CANVAS_PRESETS.map((preset) => {
             const box = getPreviewBoxDimensions(preset.width, preset.height);
@@ -316,20 +325,18 @@ export default function StudioScreen() {
               <Pressable
                 key={preset.id}
                 onPress={() => handleSelectPreset(preset)}
-                style={styles.presetCard}
+                className="w-[132px] p-3 rounded-[14px] bg-white border border-canvasBorder"
               >
-                <View style={styles.presetStage}>
+                <View className="h-[68px] rounded-[10px] bg-canvasSubtle items-center justify-center mb-2.5">
                   <View
-                    style={[
-                      styles.presetFrame,
-                      { width: box.w, height: box.h },
-                    ]}
+                    className="rounded border-[1.5px] border-inkPrimary bg-white"
+                    style={{ width: box.w, height: box.h }}
                   />
                 </View>
-                <Text style={styles.presetLabel} numberOfLines={1}>
+                <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
                   {preset.label}
                 </Text>
-                <Text style={styles.presetSub}>
+                <Text className="text-[11px] text-inkMuted mt-0.5">
                   {preset.aspectRatioLabel} · {preset.subtitle}
                 </Text>
               </Pressable>
@@ -338,35 +345,38 @@ export default function StudioScreen() {
 
           <Pressable
             onPress={() => setCustomModalVisible(true)}
-            style={styles.presetCard}
+            className="w-[132px] p-3 rounded-[14px] bg-white border border-canvasBorder"
           >
-            <View style={styles.presetStage}>
-              <View style={styles.customPlusBox}>
+            <View className="h-[68px] rounded-[10px] bg-canvasSubtle items-center justify-center mb-2.5">
+              <View className="w-11 h-11 rounded-[10px] border border-dashed border-canvasBorderStrong items-center justify-center">
                 <Feather name="sliders" size={18} color={THEME.textPrimary} />
               </View>
             </View>
-            <Text style={styles.presetLabel}>Custom Size</Text>
-            <Text style={styles.presetSub}>Width × Height px</Text>
+            <Text className="text-[13px] font-bold text-inkPrimary">Custom Size</Text>
+            <Text className="text-[11px] text-inkMuted mt-0.5">Width × Height px</Text>
           </Pressable>
         </ScrollView>
 
         {/* Design Elements */}
-        <View style={[styles.sectionHeader, { marginTop: 26 }]}>
-          <Text style={styles.sectionTitle}>Design Elements</Text>
-          <View style={styles.filterPills}>
+        <View className="flex-row items-center justify-between px-5 mt-[26px] mb-3">
+          <Text className="text-[15px] font-bold text-inkPrimary">Design Elements</Text>
+          <View className="flex-row gap-1.5">
             {(['Shapes', 'Badges'] as const).map((cat) => {
               const active = elementFilter === cat;
               return (
                 <Pressable
                   key={cat}
                   onPress={() => setElementFilter(cat)}
-                  style={[styles.filterPill, active ? styles.filterPillActive : null]}
+                  className={`px-2.5 py-1 rounded-full border ${
+                    active
+                      ? 'bg-inkPrimary border-inkPrimary'
+                      : 'bg-canvasSubtle border-canvasBorder'
+                  }`}
                 >
                   <Text
-                    style={[
-                      styles.filterPillText,
-                      active ? styles.filterPillTextActive : null,
-                    ]}
+                    className={`text-[11px] font-semibold ${
+                      active ? 'text-white' : 'text-inkSecondary'
+                    }`}
                   >
                     {cat}
                   </Text>
@@ -379,39 +389,40 @@ export default function StudioScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.presetsRow}
+          contentContainerClassName="px-5 gap-2.5"
         >
           {elementFilter === 'Shapes'
             ? SHAPE_OPTIONS.map((shape) => (
                 <Pressable
                   key={shape.id}
                   onPress={() => handleSelectShapeElement(shape)}
-                  style={styles.elementStudioCard}
+                  className="w-[112px] p-2.5 rounded-[14px] bg-white border border-canvasBorder"
                 >
-                  <View style={styles.elementStudioStage}>
+                  <View className="h-[76px] rounded-[10px] bg-canvasSubtle border border-canvasBorder items-center justify-center mb-2 px-1.5">
                     <Ionicons name={shape.icon} size={30} color={shape.defaultColor} />
                   </View>
-                  <Text style={styles.presetLabel} numberOfLines={1}>
+                  <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
                     {shape.label}
                   </Text>
-                  <Text style={styles.presetSub}>Shape Element</Text>
+                  <Text className="text-[11px] text-inkMuted mt-0.5">Shape Element</Text>
                 </Pressable>
               ))
             : STICKER_CATALOG.map((item) => (
                 <Pressable
                   key={item.id}
                   onPress={() => handleSelectStickerElement(item)}
-                  style={styles.elementStudioCard}
+                  className="w-[112px] p-2.5 rounded-[14px] bg-white border border-canvasBorder"
                 >
-                  <View style={styles.elementStudioStage}>
+                  <View className="h-[76px] rounded-[10px] bg-canvasSubtle border border-canvasBorder items-center justify-center mb-2 px-1.5">
                     {item.kind === 'badge' ? (
                       <View
-                        style={[
-                          styles.studioMiniBadge,
-                          { backgroundColor: item.defaultColor },
-                        ]}
+                        className="px-2 py-1 rounded-full max-w-[86px]"
+                        style={{ backgroundColor: item.defaultColor }}
                       >
-                        <Text style={styles.studioMiniBadgeText} numberOfLines={1}>
+                        <Text
+                          className="text-[9px] font-extrabold text-white tracking-wide"
+                          numberOfLines={1}
+                        >
                           {item.label}
                         </Text>
                       </View>
@@ -423,10 +434,10 @@ export default function StudioScreen() {
                       />
                     )}
                   </View>
-                  <Text style={styles.presetLabel} numberOfLines={1}>
+                  <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
                     {item.name}
                   </Text>
-                  <Text style={styles.presetSub}>
+                  <Text className="text-[11px] text-inkMuted mt-0.5">
                     {item.kind === 'badge' ? 'Badge' : 'Graphic'}
                   </Text>
                 </Pressable>
@@ -434,43 +445,43 @@ export default function StudioScreen() {
         </ScrollView>
 
         {/* Recent Drafts */}
-        <View style={[styles.sectionHeader, { marginTop: 26 }]}>
-          <Text style={styles.sectionTitle}>Recent Drafts</Text>
+        <View className="flex-row items-center justify-between px-5 mt-[26px] mb-3">
+          <Text className="text-[15px] font-bold text-inkPrimary">Recent Drafts</Text>
           {drafts.length > 0 ? (
-            <Text style={styles.sectionCount}>{drafts.length}</Text>
+            <Text className="text-xs font-semibold text-inkMuted">{drafts.length}</Text>
           ) : null}
         </View>
 
         {isLoadingDrafts ? (
-          <View style={styles.emptyBox}>
+          <View className="mx-5 py-9 px-6 rounded-2xl bg-white border border-canvasBorder items-center">
             <ActivityIndicator size="small" color={THEME.textPrimary} />
           </View>
         ) : drafts.length === 0 ? (
-          <View style={styles.emptyBox}>
+          <View className="mx-5 py-9 px-6 rounded-2xl bg-white border border-canvasBorder items-center">
             <Feather name="folder" size={26} color={THEME.textMuted} />
-            <Text style={styles.emptyTitle}>No saved drafts yet</Text>
-            <Text style={styles.emptySub}>
+            <Text className="text-sm font-bold text-inkPrimary mt-2.5">
+              No saved drafts yet
+            </Text>
+            <Text className="text-xs text-inkMuted text-center mt-1 leading-[18px]">
               Start a blank canvas or import a photo. Your edits save automatically when you leave the editor.
             </Text>
           </View>
         ) : (
-          <View style={styles.draftsGrid}>
+          <View className="flex-row flex-wrap px-5 gap-3">
             {drafts.map((draft) => (
               <Pressable
                 key={draft.id}
                 onPress={() => void handleOpenDraft(draft)}
-                style={styles.draftCard}
+                className="w-[48%] rounded-[14px] bg-white border border-canvasBorder overflow-hidden"
               >
                 <View
-                  style={[
-                    styles.draftThumbWrap,
-                    { backgroundColor: draft.backgroundColor },
-                  ]}
+                  className="h-[130px] border-b border-canvasBorder items-center justify-center relative"
+                  style={{ backgroundColor: draft.backgroundColor }}
                 >
                   {draft.thumbnailUri ? (
                     <Image
                       source={{ uri: draft.thumbnailUri }}
-                      style={styles.draftThumb}
+                      className="w-full h-full"
                       resizeMode="contain"
                     />
                   ) : (
@@ -482,18 +493,18 @@ export default function StudioScreen() {
                       e.stopPropagation();
                       handleDeleteDraft(draft);
                     }}
-                    style={styles.draftDeleteBtn}
+                    className="absolute top-2 right-2 w-[26px] h-[26px] rounded-full bg-white/90 border border-canvasBorder items-center justify-center"
                     hitSlop={6}
                   >
                     <Feather name="trash-2" size={13} color={THEME.textSecondary} />
                   </Pressable>
                 </View>
 
-                <View style={styles.draftMeta}>
-                  <Text style={styles.draftTitle} numberOfLines={1}>
+                <View className="p-2.5">
+                  <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
                     {draft.title}
                   </Text>
-                  <Text style={styles.draftSub}>
+                  <Text className="text-[11px] text-inkMuted mt-0.5">
                     {draft.width}×{draft.height} · {formatRelativeTime(draft.updatedAt)}
                   </Text>
                 </View>
@@ -511,47 +522,54 @@ export default function StudioScreen() {
         onRequestClose={() => setCustomModalVisible(false)}
       >
         <KeyboardAvoidingView
-          style={styles.modalBackdrop}
+          className="flex-1 bg-inkPrimary/40 justify-center px-6"
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          <View style={styles.modalCard}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Custom Canvas</Text>
+          <View className="bg-white rounded-[18px] p-[18px] border border-canvasBorder">
+            <View className="flex-row items-center justify-between mb-4">
+              <Text className="text-base font-bold text-inkPrimary">Custom Canvas</Text>
               <Pressable onPress={() => setCustomModalVisible(false)} hitSlop={8}>
                 <Feather name="x" size={18} color={THEME.textPrimary} />
               </Pressable>
             </View>
 
-            <View style={styles.inputRow}>
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Width (px)</Text>
+            <View className="flex-row items-center gap-2.5 mb-[18px]">
+              <View className="flex-1">
+                <Text className="text-xs font-semibold text-inkSecondary mb-1.5">
+                  Width (px)
+                </Text>
                 <TextInput
                   value={customWidth}
                   onChangeText={setCustomWidth}
                   keyboardType="number-pad"
                   maxLength={4}
-                  style={styles.input}
+                  className="h-11 rounded-[10px] border border-canvasBorderStrong bg-canvasSubtle px-3 text-[15px] font-semibold text-inkPrimary"
                   placeholder="1080"
                   placeholderTextColor={THEME.textMuted}
                 />
               </View>
-              <Text style={styles.multiplySign}>×</Text>
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Height (px)</Text>
+              <Text className="text-base text-inkMuted mt-5">×</Text>
+              <View className="flex-1">
+                <Text className="text-xs font-semibold text-inkSecondary mb-1.5">
+                  Height (px)
+                </Text>
                 <TextInput
                   value={customHeight}
                   onChangeText={setCustomHeight}
                   keyboardType="number-pad"
                   maxLength={4}
-                  style={styles.input}
+                  className="h-11 rounded-[10px] border border-canvasBorderStrong bg-canvasSubtle px-3 text-[15px] font-semibold text-inkPrimary"
                   placeholder="1350"
                   placeholderTextColor={THEME.textMuted}
                 />
               </View>
             </View>
 
-            <Pressable onPress={handleCreateCustom} style={styles.modalPrimaryBtn}>
-              <Text style={styles.modalPrimaryText}>Create Canvas</Text>
+            <Pressable
+              onPress={handleCreateCustom}
+              className="h-[46px] rounded-xl bg-inkPrimary items-center justify-center"
+            >
+              <Text className="text-sm font-bold text-white">Create Canvas</Text>
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -559,363 +577,3 @@ export default function StudioScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: THEME.bg,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    backgroundColor: THEME.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
-  },
-  headerLeftRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  appTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: THEME.textPrimary,
-    letterSpacing: -0.3,
-  },
-  appSubtitle: {
-    fontSize: 12,
-    color: THEME.textMuted,
-    marginTop: 1,
-  },
-  blankCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: THEME.accent,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 999,
-  },
-  blankCtaText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingTop: 18,
-  },
-  importCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 20,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  importIconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  importMeta: {
-    flex: 1,
-    marginRight: 8,
-  },
-  importTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  importSub: {
-    fontSize: 12,
-    color: THEME.textMuted,
-    marginTop: 2,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    marginTop: 22,
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  sectionCount: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textMuted,
-  },
-  presetsRow: {
-    paddingHorizontal: 20,
-    gap: 10,
-  },
-  presetCard: {
-    width: 132,
-    padding: 12,
-    borderRadius: 14,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  presetStage: {
-    height: 68,
-    borderRadius: 10,
-    backgroundColor: THEME.surfaceSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-  },
-  presetFrame: {
-    backgroundColor: THEME.surface,
-    borderWidth: 1.5,
-    borderColor: THEME.textPrimary,
-    borderRadius: 4,
-  },
-  customPlusBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.borderStrong,
-    backgroundColor: THEME.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  presetLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  presetSub: {
-    fontSize: 11,
-    color: THEME.textMuted,
-    marginTop: 2,
-  },
-  filterPills: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  filterPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  filterPillActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accent,
-  },
-  filterPillText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-  },
-  filterPillTextActive: {
-    color: THEME.accentText,
-  },
-  elementStudioCard: {
-    width: 112,
-    padding: 10,
-    borderRadius: 14,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  elementStudioStage: {
-    height: 76,
-    borderRadius: 10,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-    paddingHorizontal: 6,
-  },
-  studioMiniBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 999,
-    maxWidth: 86,
-  },
-  studioMiniBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 0.4,
-  },
-  emptyBox: {
-    marginHorizontal: 20,
-    paddingVertical: 36,
-    paddingHorizontal: 24,
-    borderRadius: 16,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-  },
-  emptyTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-    marginTop: 10,
-  },
-  emptySub: {
-    fontSize: 12,
-    color: THEME.textMuted,
-    textAlign: 'center',
-    marginTop: 4,
-    lineHeight: 18,
-  },
-  draftsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: 20,
-    gap: 12,
-  },
-  draftCard: {
-    width: '48%',
-    borderRadius: 14,
-    backgroundColor: THEME.surface,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    overflow: 'hidden',
-  },
-  draftThumbWrap: {
-    height: 130,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  draftThumb: {
-    width: '100%',
-    height: '100%',
-  },
-  draftDeleteBtn: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  draftMeta: {
-    padding: 10,
-  },
-  draftTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  draftSub: {
-    fontSize: 11,
-    color: THEME.textMuted,
-    marginTop: 2,
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.42)',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  modalCard: {
-    backgroundColor: THEME.surface,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    padding: 18,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  modalTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 10,
-    marginBottom: 18,
-  },
-  inputGroup: {
-    flex: 1,
-  },
-  inputLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: THEME.textSecondary,
-    marginBottom: 6,
-  },
-  input: {
-    height: 44,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surfaceSubtle,
-    paddingHorizontal: 12,
-    fontSize: 15,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  multiplySign: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: THEME.textMuted,
-    paddingBottom: 10,
-  },
-  modalPrimaryBtn: {
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: THEME.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalPrimaryText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: THEME.accentText,
-  },
-});

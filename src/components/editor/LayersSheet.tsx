@@ -3,7 +3,6 @@ import {
   FlatList,
   Modal,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -41,7 +40,7 @@ function getLayerSubtitle(layer: Layer): string {
     return `${layer.naturalWidth} × ${layer.naturalHeight}`;
   }
   if (layer.type === 'sticker') {
-    return `Sticker · ${layer.label}`;
+    return `Element · ${layer.label}`;
   }
   return layer.shapeType;
 }
@@ -68,36 +67,43 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop}>
-        <Pressable style={styles.backdropDismiss} onPress={onClose} />
-        <View style={[styles.sheet, { paddingBottom: Math.max(16, insets.bottom + 8) }]}>
-          <View style={styles.handleBar} />
-          <View style={styles.header}>
+      <View className="flex-1 bg-inkPrimary/30 justify-end">
+        <Pressable className="flex-1" onPress={onClose} />
+        <View
+          className="bg-white rounded-t-[20px] border-t border-canvasBorder max-h-[70%] pt-2.5"
+          style={{ paddingBottom: Math.max(16, insets.bottom + 8) }}
+        >
+          <View className="w-9 h-1 rounded-full bg-canvasBorderStrong self-center mb-3" />
+          <View className="flex-row items-center justify-between px-5 pb-3 border-b border-canvasBorder">
             <View>
-              <Text style={styles.title}>Layers</Text>
-              <Text style={styles.subtitle}>
+              <Text className="text-[17px] font-bold text-inkPrimary">Layers</Text>
+              <Text className="text-xs text-inkMuted mt-0.5">
                 {layers.length} {layers.length === 1 ? 'layer' : 'layers'}
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8}>
+            <Pressable
+              onPress={onClose}
+              className="w-8 h-8 rounded-full bg-canvasSubtle items-center justify-center"
+              hitSlop={8}
+            >
               <Feather name="x" size={18} color={THEME.textPrimary} />
             </Pressable>
           </View>
 
           {topToBottom.length === 0 ? (
-            <View style={styles.emptyState}>
+            <View className="py-10 px-6 items-center gap-1.5">
               <Feather name="layers" size={28} color={THEME.textMuted} />
-              <Text style={styles.emptyTitle}>No layers yet</Text>
-              <Text style={styles.emptySubtitle}>
-                Add photos, text, or shapes from the bottom toolbar.
+              <Text className="text-sm font-bold text-inkPrimary mt-1">No layers yet</Text>
+              <Text className="text-xs text-inkMuted text-center leading-[18px]">
+                Add photos, text, or elements from the bottom toolbar.
               </Text>
             </View>
           ) : (
             <FlatList
               data={topToBottom}
               keyExtractor={(item) => item.id}
-              style={styles.list}
-              contentContainerStyle={styles.listContent}
+              className="flex-grow-0"
+              contentContainerClassName="p-4 gap-2"
               renderItem={({ item, index }) => {
                 const isSelected = item.id === selectedLayerId;
                 const isTopMost = index === 0;
@@ -110,13 +116,13 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
                         onSelectLayer(item.id);
                       }
                     }}
-                    style={[
-                      styles.row,
-                      isSelected ? styles.rowSelected : null,
-                      !item.visible ? styles.rowHidden : null,
-                    ]}
+                    className={`flex-row items-center p-2.5 rounded-xl border ${
+                      isSelected
+                        ? 'border-inkPrimary bg-canvasSubtle'
+                        : 'border-canvasBorder bg-white'
+                    } ${!item.visible ? 'opacity-50' : ''}`}
                   >
-                    <View style={styles.iconBox}>
+                    <View className="w-9 h-9 rounded-[10px] bg-canvasSubtle border border-canvasBorder items-center justify-center mr-2.5">
                       <Feather
                         name={getLayerIconName(item)}
                         size={16}
@@ -124,20 +130,22 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
                       />
                     </View>
 
-                    <View style={styles.meta}>
-                      <Text style={styles.layerName} numberOfLines={1}>
+                    <View className="flex-1 mr-2">
+                      <Text className="text-sm font-semibold text-inkPrimary" numberOfLines={1}>
                         {item.name}
                       </Text>
-                      <Text style={styles.layerSub} numberOfLines={1}>
+                      <Text className="text-xs text-inkMuted mt-0.5" numberOfLines={1}>
                         {getLayerSubtitle(item)}
                       </Text>
                     </View>
 
-                    <View style={styles.actions}>
+                    <View className="flex-row items-center gap-1">
                       <Pressable
                         onPress={() => onBringForward(item.id)}
                         disabled={isTopMost}
-                        style={[styles.iconBtn, isTopMost ? styles.iconBtnDisabled : null]}
+                        className={`w-7 h-7 rounded-lg bg-canvasSubtle items-center justify-center ${
+                          isTopMost ? 'opacity-30' : ''
+                        }`}
                         hitSlop={6}
                       >
                         <Feather name="arrow-up" size={15} color={THEME.textPrimary} />
@@ -146,7 +154,9 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
                       <Pressable
                         onPress={() => onSendBackward(item.id)}
                         disabled={isBottomMost}
-                        style={[styles.iconBtn, isBottomMost ? styles.iconBtnDisabled : null]}
+                        className={`w-7 h-7 rounded-lg bg-canvasSubtle items-center justify-center ${
+                          isBottomMost ? 'opacity-30' : ''
+                        }`}
                         hitSlop={6}
                       >
                         <Feather name="arrow-down" size={15} color={THEME.textPrimary} />
@@ -154,7 +164,7 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
 
                       <Pressable
                         onPress={() => onToggleVisibility(item.id)}
-                        style={styles.iconBtn}
+                        className="w-7 h-7 rounded-lg bg-canvasSubtle items-center justify-center"
                         hitSlop={6}
                       >
                         <Feather
@@ -166,7 +176,7 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
 
                       <Pressable
                         onPress={() => onToggleLock(item.id)}
-                        style={styles.iconBtn}
+                        className="w-7 h-7 rounded-lg bg-canvasSubtle items-center justify-center"
                         hitSlop={6}
                       >
                         <Feather
@@ -178,7 +188,7 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
 
                       <Pressable
                         onPress={() => onDeleteLayer(item.id)}
-                        style={styles.iconBtn}
+                        className="w-7 h-7 rounded-lg bg-canvasSubtle items-center justify-center"
                         hitSlop={6}
                       >
                         <Feather name="trash-2" size={15} color={THEME.danger} />
@@ -194,141 +204,3 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.32)',
-    justifyContent: 'flex-end',
-  },
-  backdropDismiss: {
-    flex: 1,
-  },
-  sheet: {
-    backgroundColor: THEME.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderTopWidth: 1,
-    borderColor: THEME.border,
-    maxHeight: '70%',
-    paddingTop: 10,
-  },
-  handleBar: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: THEME.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 12,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: THEME.textPrimary,
-  },
-  subtitle: {
-    fontSize: 12,
-    color: THEME.textMuted,
-    marginTop: 2,
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: THEME.surfaceSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  list: {
-    flexGrow: 0,
-  },
-  listContent: {
-    padding: 16,
-    gap: 8,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.surface,
-  },
-  rowSelected: {
-    borderColor: THEME.textPrimary,
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  rowHidden: {
-    opacity: 0.55,
-  },
-  iconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    backgroundColor: THEME.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  meta: {
-    flex: 1,
-    marginRight: 8,
-  },
-  layerName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-  },
-  layerSub: {
-    fontSize: 12,
-    color: THEME.textMuted,
-    marginTop: 2,
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  iconBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: THEME.surfaceSubtle,
-  },
-  iconBtnDisabled: {
-    opacity: 0.3,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 44,
-    paddingHorizontal: 24,
-  },
-  emptyTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: THEME.textPrimary,
-    marginTop: 10,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    color: THEME.textMuted,
-    textAlign: 'center',
-    marginTop: 4,
-  },
-});
