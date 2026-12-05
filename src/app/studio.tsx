@@ -19,7 +19,6 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedScalePressable } from '@/components/ui/AnimatedScalePressable';
 import { AppLogoMark } from '@/components/ui/AppLogoMark';
-import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
 import {
   BACKGROUND_GRADIENTS,
@@ -505,11 +504,8 @@ export default function StudioScreen() {
           </View>
 
           {isLoadingDrafts ? (
-            <View className="mx-5 h-44 rounded-2xl overflow-hidden border border-canvasBorder dark:border-[#272E3F]">
-              <LoadingScreen
-                label="Loading Recent Projects…"
-                subtitle="Reading saved drafts"
-              />
+            <View className="mx-5 py-9 px-6 rounded-2xl bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] items-center">
+              <ActivityIndicator size="small" color={colors.textPrimary} />
             </View>
           ) : drafts.length === 0 ? (
           <View className="mx-5 py-9 px-6 rounded-2xl bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] items-center">
