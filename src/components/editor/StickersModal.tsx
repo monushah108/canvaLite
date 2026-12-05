@@ -135,7 +135,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
               style={{ backgroundColor: item.defaultColor }}
             >
               <Text
-                className="text-[10px] font-extrabold tracking-wide text-white"
+                className="text-[10px] font-nunito-extrabold tracking-wide text-white"
                 numberOfLines={1}
               >
                 {item.label}
@@ -143,7 +143,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
             </View>
           </View>
           <Text
-            className="text-[11px] font-semibold text-inkPrimary dark:text-slate-100"
+            className="text-[11px] font-nunito-semibold text-inkPrimary dark:text-slate-100"
             numberOfLines={1}
           >
             {item.name}
@@ -170,7 +170,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
           </View>
         </View>
         <Text
-          className="text-[11px] font-semibold text-inkPrimary dark:text-slate-100"
+          className="text-[11px] font-nunito-semibold text-inkPrimary dark:text-slate-100"
           numberOfLines={1}
         >
           {item.name}
@@ -195,7 +195,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
         />
       </View>
       <Text
-        className="text-[11px] font-semibold text-inkPrimary dark:text-slate-100"
+        className="text-[11px] font-nunito-semibold text-inkPrimary dark:text-slate-100"
         numberOfLines={1}
       >
         {item.title}
@@ -234,7 +234,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     activeTab === 'discover'
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -253,7 +253,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     activeTab === 'studio'
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -296,10 +296,10 @@ export const StickersModal: React.FC<StickersModalProps> = ({
             <View className="flex-1">
               {showKeyEditor ? (
                 <View className="mx-3.5 mt-3 p-3 rounded-xl bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
-                  <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                  <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                     Optional Tenor API v2 Key
                   </Text>
-                  <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-1 leading-4">
+                  <Text className="text-[11px] font-nunito text-inkMuted dark:text-slate-400 mt-1 leading-4">
                     Stickers already work out of the box. Paste a Google Tenor API v2 key here
                     if you want to switch to Tenor’s catalog.
                   </Text>
@@ -310,14 +310,14 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                     placeholderTextColor={colors.textMuted}
                     autoCapitalize="none"
                     autoCorrect={false}
-                    className="h-9 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-white dark:bg-[#141821] px-2.5 text-xs text-inkPrimary dark:text-slate-100 mt-2"
+                    className="h-9 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-white dark:bg-[#141821] px-2.5 font-nunito text-xs text-inkPrimary dark:text-slate-100 mt-2"
                   />
                   <View className="flex-row justify-end gap-2 mt-2.5">
                     <Pressable
                       onPress={() => setShowKeyEditor(false)}
                       className="px-3 py-1.5 rounded-lg"
                     >
-                      <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                      <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300">
                         Cancel
                       </Text>
                     </Pressable>
@@ -325,7 +325,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                       onPress={() => void handleSaveKey()}
                       className="px-3.5 py-1.5 rounded-lg bg-inkPrimary dark:bg-slate-100"
                     >
-                      <Text className="text-xs font-semibold text-white dark:text-slate-900">
+                      <Text className="text-xs font-nunito-semibold text-white dark:text-slate-900">
                         Apply
                       </Text>
                     </Pressable>
@@ -343,7 +343,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                   returnKeyType="search"
                   placeholder="Search stickers (e.g. heart, sparkle, cat)..."
                   placeholderTextColor={colors.textMuted}
-                  className="flex-1 text-[13px] text-inkPrimary dark:text-slate-100"
+                  className="flex-1 font-nunito text-[13px] text-inkPrimary dark:text-slate-100"
                 />
                 {searchText.length > 0 ? (
                   <Pressable
@@ -361,7 +361,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                   onPress={handleSearchSubmit}
                   className="bg-inkPrimary dark:bg-slate-100 px-3 py-1.5 rounded-[10px]"
                 >
-                  <Text className="text-xs font-semibold text-white dark:text-slate-900">
+                  <Text className="text-xs font-nunito-semibold text-white dark:text-slate-900">
                     Search
                   </Text>
                 </Pressable>
@@ -387,7 +387,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                       }`}
                     >
                       <Text
-                        className={`text-xs font-semibold ${
+                        className={`text-xs font-nunito-semibold ${
                           active
                             ? 'text-white dark:text-slate-900'
                             : 'text-inkSecondary dark:text-slate-300'
@@ -403,19 +403,19 @@ export const StickersModal: React.FC<StickersModalProps> = ({
               {isLoading ? (
                 <View className="flex-1 items-center justify-center gap-2.5 px-6">
                   <ActivityIndicator size="small" color={colors.textPrimary} />
-                  <Text className="text-[13px] text-inkMuted dark:text-slate-400 text-center">
+                  <Text className="text-[13px] font-nunito text-inkMuted dark:text-slate-400 text-center">
                     Loading stickers…
                   </Text>
                 </View>
               ) : errorMsg ? (
                 <View className="flex-1 items-center justify-center gap-2.5 px-6">
                   <Feather name="alert-circle" size={22} color={colors.danger} />
-                  <Text className="text-[13px] text-red-500 text-center">{errorMsg}</Text>
+                  <Text className="text-[13px] font-nunito text-red-500 text-center">{errorMsg}</Text>
                   <Pressable
                     onPress={() => void runStickerSearch(searchText)}
                     className="px-4 py-2 rounded-full bg-inkPrimary dark:bg-slate-100"
                   >
-                    <Text className="text-xs font-semibold text-white dark:text-slate-900">
+                    <Text className="text-xs font-nunito-semibold text-white dark:text-slate-900">
                       Retry
                     </Text>
                   </Pressable>
@@ -423,7 +423,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
               ) : remoteResults.length === 0 ? (
                 <View className="flex-1 items-center justify-center gap-2.5 px-6">
                   <Feather name="smile" size={24} color={colors.textMuted} />
-                  <Text className="text-[13px] text-inkMuted dark:text-slate-400 text-center">
+                  <Text className="text-[13px] font-nunito text-inkMuted dark:text-slate-400 text-center">
                     No stickers found. Try another keyword like &quot;love&quot; or &quot;cat&quot;.
                   </Text>
                 </View>
@@ -449,7 +449,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                   onChangeText={setStudioSearch}
                   placeholder="Filter elements, badges & icons..."
                   placeholderTextColor={colors.textMuted}
-                  className="flex-1 text-[13px] text-inkPrimary dark:text-slate-100"
+                  className="flex-1 font-nunito text-[13px] text-inkPrimary dark:text-slate-100"
                 />
                 {studioSearch.length > 0 ? (
                   <Pressable onPress={() => setStudioSearch('')} hitSlop={8}>

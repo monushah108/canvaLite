@@ -49,17 +49,17 @@ export const EditorGate: React.FC = () => {
   if (errorMsg) {
     return (
       <View className="flex-1 bg-canvasBg dark:bg-[#0B0D12] items-center justify-center px-6 gap-3">
-        <Text className="text-sm font-bold text-inkPrimary dark:text-slate-100 text-center">
+        <Text className="text-sm font-nunito-bold text-inkPrimary dark:text-slate-100 text-center">
           Canvas failed to initialize
         </Text>
-        <Text className="text-xs text-inkMuted dark:text-slate-400 text-center">
+        <Text className="text-xs font-nunito text-inkMuted dark:text-slate-400 text-center">
           {errorMsg}
         </Text>
         <Pressable
           onPress={() => void loadEditor()}
           className="px-4 py-2 rounded-full bg-inkPrimary dark:bg-slate-100 mt-1"
         >
-          <Text className="text-xs font-bold text-white dark:text-slate-900">
+          <Text className="text-xs font-nunito-bold text-white dark:text-slate-900">
             Retry
           </Text>
         </Pressable>

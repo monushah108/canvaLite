@@ -180,10 +180,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
           <View className="flex-row items-center justify-between mb-3.5">
             <View>
-              <Text className="text-[17px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[17px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Export Design
               </Text>
-              <Text className="text-xs text-inkMuted dark:text-slate-400 mt-0.5">
+              <Text className="text-xs font-nunito text-inkMuted dark:text-slate-400 mt-0.5">
                 {outputWidth} × {outputHeight} px
               </Text>
             </View>
@@ -206,7 +206,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </View>
           ) : null}
 
-          <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
+          <Text className="text-xs font-nunito-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
             File Format
           </Text>
           <View className="flex-row gap-2.5">
@@ -223,7 +223,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   }`}
                 >
                   <Text
-                    className={`text-sm font-bold ${
+                    className={`text-sm font-nunito-bold ${
                       active
                         ? 'text-white dark:text-slate-900'
                         : 'text-inkPrimary dark:text-slate-100'
@@ -232,7 +232,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     {fmt.toUpperCase()}
                   </Text>
                   <Text
-                    className={`text-[11px] mt-0.5 ${
+                    className={`text-[11px] font-nunito mt-0.5 ${
                       active
                         ? 'text-gray-300 dark:text-slate-600'
                         : 'text-inkMuted dark:text-slate-400'
@@ -245,7 +245,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             })}
           </View>
 
-          <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2 mt-3.5">
+          <Text className="text-xs font-nunito-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2 mt-3.5">
             Resolution
           </Text>
           <View className="flex-row gap-2.5">
@@ -262,7 +262,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   }`}
                 >
                   <Text
-                    className={`text-sm font-bold ${
+                    className={`text-sm font-nunito-bold ${
                       active
                         ? 'text-white dark:text-slate-900'
                         : 'text-inkPrimary dark:text-slate-100'
@@ -271,7 +271,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     {mult}x
                   </Text>
                   <Text
-                    className={`text-[11px] mt-0.5 ${
+                    className={`text-[11px] font-nunito mt-0.5 ${
                       active
                         ? 'text-gray-300 dark:text-slate-600'
                         : 'text-inkMuted dark:text-slate-400'
@@ -287,7 +287,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           {statusMessage ? (
             <View className="flex-row items-center gap-2 mt-3.5 px-3 py-2.5 rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
               <Feather name="check-circle" size={15} color={colors.textPrimary} />
-              <Text className="text-[13px] font-semibold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-semibold text-inkPrimary dark:text-slate-100">
                 {statusMessage}
               </Text>
             </View>
@@ -300,7 +300,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               className="flex-1 h-12 rounded-xl border border-canvasBorderStrong dark:border-[#364056] bg-white dark:bg-[#1C2230] flex-row items-center justify-center gap-2"
             >
               <Feather name="share" size={16} color={colors.textPrimary} />
-              <Text className="text-sm font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-sm font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Share
               </Text>
             </Pressable>
@@ -315,7 +315,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               ) : (
                 <>
                   <Feather name="download" size={16} color={colors.accentText} />
-                  <Text className="text-sm font-bold text-white dark:text-slate-900">
+                  <Text className="text-sm font-nunito-bold text-white dark:text-slate-900">
                     Save to Gallery
                   </Text>
                 </>

@@ -18,6 +18,7 @@ export interface ImageAdjustments {
 }
 
 export type FontFamilyOption =
+  | 'Nunito'
   | 'System'
   | 'Serif'
   | 'Monospace'

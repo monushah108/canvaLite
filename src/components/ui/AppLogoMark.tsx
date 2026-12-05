@@ -39,7 +39,7 @@ export const AppLogoMark: React.FC<AppLogoMarkProps> = ({
     <View className="flex-row items-center gap-2">
       {svgIcon}
       <Text
-        className={`font-bold text-inkPrimary dark:text-slate-100 tracking-tight ${
+        className={`font-nunito-bold text-inkPrimary dark:text-slate-100 tracking-tight ${
           size === 'lg' ? 'text-2xl' : 'text-[17px]'
         }`}
       >

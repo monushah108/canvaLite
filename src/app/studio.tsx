@@ -291,7 +291,7 @@ export default function StudioScreen() {
             className="flex-row items-center gap-1.5 bg-inkPrimary dark:bg-slate-100 px-3.5 py-[9px] rounded-full"
           >
             <Feather name="plus" size={16} color={colors.accentText} />
-            <Text className="text-[13px] font-semibold text-white dark:text-slate-900">
+            <Text className="text-[13px] font-nunito-semibold text-white dark:text-slate-900">
               Blank
             </Text>
           </Pressable>
@@ -319,10 +319,10 @@ export default function StudioScreen() {
               )}
             </View>
             <View className="flex-1 mr-2">
-              <Text className="text-[15px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[15px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Import Photo to Edit
               </Text>
-              <Text className="text-xs text-inkMuted dark:text-slate-400 mt-0.5">
+              <Text className="text-xs font-nunito text-inkMuted dark:text-slate-400 mt-0.5">
                 Auto-sizes canvas to match your photo’s exact aspect ratio
               </Text>
             </View>
@@ -333,7 +333,7 @@ export default function StudioScreen() {
         {/* Aspect Ratio Presets */}
         <Animated.View entering={FadeInDown.delay(100).duration(360)}>
           <View className="flex-row items-center justify-between px-5 mt-[22px] mb-3">
-            <Text className="text-[15px] font-bold text-inkPrimary dark:text-slate-100">
+            <Text className="text-[15px] font-nunito-bold text-inkPrimary dark:text-slate-100">
               Quick-Start Presets
             </Text>
           </View>
@@ -358,12 +358,12 @@ export default function StudioScreen() {
                     />
                   </View>
                   <Text
-                    className="text-[13px] font-bold text-inkPrimary dark:text-slate-100"
+                    className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100"
                     numberOfLines={1}
                   >
                     {preset.label}
                   </Text>
-                  <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+                  <Text className="text-[11px] font-nunito text-inkMuted dark:text-slate-400 mt-0.5">
                     {preset.aspectRatioLabel} · {preset.subtitle}
                   </Text>
                 </AnimatedScalePressable>
@@ -379,10 +379,10 @@ export default function StudioScreen() {
                   <Feather name="sliders" size={18} color={colors.textPrimary} />
                 </View>
               </View>
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Custom Size
               </Text>
-              <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+              <Text className="text-[11px] font-nunito text-inkMuted dark:text-slate-400 mt-0.5">
                 Width × Height px
               </Text>
             </AnimatedScalePressable>
@@ -392,7 +392,7 @@ export default function StudioScreen() {
         {/* Design Elements */}
         <Animated.View entering={FadeInDown.delay(160).duration(360)}>
           <View className="flex-row items-center justify-between px-5 mt-[26px] mb-3">
-            <Text className="text-[15px] font-bold text-inkPrimary dark:text-slate-100">
+            <Text className="text-[15px] font-nunito-bold text-inkPrimary dark:text-slate-100">
               Design Elements
             </Text>
             <View className="flex-row gap-1.5">
@@ -409,7 +409,7 @@ export default function StudioScreen() {
                     }`}
                   >
                     <Text
-                      className={`text-[11px] font-semibold ${
+                      className={`text-[11px] font-nunito-semibold ${
                         active
                           ? 'text-white dark:text-slate-900'
                           : 'text-inkSecondary dark:text-slate-300'
@@ -439,12 +439,12 @@ export default function StudioScreen() {
                       <Ionicons name={shape.icon} size={30} color={shape.defaultColor} />
                     </View>
                     <Text
-                      className="text-[13px] font-bold text-inkPrimary dark:text-slate-100"
+                      className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100"
                       numberOfLines={1}
                     >
                       {shape.label}
                     </Text>
-                    <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+                    <Text className="text-[11px] font-nunito text-inkMuted dark:text-slate-400 mt-0.5">
                       Shape Element
                     </Text>
                   </AnimatedScalePressable>
@@ -462,7 +462,7 @@ export default function StudioScreen() {
                           style={{ backgroundColor: item.defaultColor }}
                         >
                           <Text
-                            className="text-[9px] font-extrabold text-white tracking-wide"
+                            className="text-[9px] font-nunito-extrabold text-white tracking-wide"
                             numberOfLines={1}
                           >
                             {item.label}
@@ -477,12 +477,12 @@ export default function StudioScreen() {
                       )}
                     </View>
                     <Text
-                      className="text-[13px] font-bold text-inkPrimary dark:text-slate-100"
+                      className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100"
                       numberOfLines={1}
                     >
                       {item.name}
                     </Text>
-                    <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+                    <Text className="text-[11px] font-nunito text-inkMuted dark:text-slate-400 mt-0.5">
                       {item.kind === 'badge' ? 'Badge' : 'Graphic'}
                     </Text>
                   </AnimatedScalePressable>
@@ -493,11 +493,11 @@ export default function StudioScreen() {
         {/* Recent Drafts */}
         <Animated.View entering={FadeInDown.delay(220).duration(360)}>
           <View className="flex-row items-center justify-between px-5 mt-[26px] mb-3">
-            <Text className="text-[15px] font-bold text-inkPrimary dark:text-slate-100">
+            <Text className="text-[15px] font-nunito-bold text-inkPrimary dark:text-slate-100">
               Recent Drafts
             </Text>
             {drafts.length > 0 ? (
-              <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400">
+              <Text className="text-xs font-nunito-semibold text-inkMuted dark:text-slate-400">
                 {drafts.length}
               </Text>
             ) : null}
@@ -510,10 +510,10 @@ export default function StudioScreen() {
           ) : drafts.length === 0 ? (
           <View className="mx-5 py-9 px-6 rounded-2xl bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] items-center">
             <Feather name="folder" size={26} color={colors.textMuted} />
-            <Text className="text-sm font-bold text-inkPrimary dark:text-slate-100 mt-2.5">
+            <Text className="text-sm font-nunito-bold text-inkPrimary dark:text-slate-100 mt-2.5">
               No saved drafts yet
             </Text>
-            <Text className="text-xs text-inkMuted dark:text-slate-400 text-center mt-1 leading-[18px]">
+            <Text className="text-xs font-nunito text-inkMuted dark:text-slate-400 text-center mt-1 leading-[18px]">
               Start a blank canvas or import a photo. Your edits save automatically when you leave the editor.
             </Text>
           </View>
@@ -542,12 +542,12 @@ export default function StudioScreen() {
 
                   <View className="p-2.5">
                     <Text
-                      className="text-[13px] font-bold text-inkPrimary dark:text-slate-100"
+                      className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100"
                       numberOfLines={1}
                     >
                       {draft.title}
                     </Text>
-                    <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+                    <Text className="text-[11px] font-nunito text-inkMuted dark:text-slate-400 mt-0.5">
                       {draft.width}×{draft.height} · {formatRelativeTime(draft.updatedAt)}
                     </Text>
                   </View>
@@ -582,7 +582,7 @@ export default function StudioScreen() {
         >
           <View className="bg-white dark:bg-[#141821] rounded-[18px] p-[18px] border border-canvasBorder dark:border-[#272E3F]">
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-base font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-base font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Custom Canvas
               </Text>
               <Pressable onPress={() => setCustomModalVisible(false)} hitSlop={8}>
@@ -592,7 +592,7 @@ export default function StudioScreen() {
 
             <View className="flex-row items-center gap-2.5 mb-[18px]">
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300 mb-1.5">
+                <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300 mb-1.5">
                   Width (px)
                 </Text>
                 <TextInput
@@ -600,14 +600,14 @@ export default function StudioScreen() {
                   onChangeText={setCustomWidth}
                   keyboardType="number-pad"
                   maxLength={4}
-                  className="h-11 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230] px-3 text-[15px] font-semibold text-inkPrimary dark:text-slate-100"
+                  className="h-11 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230] px-3 text-[15px] font-nunito-semibold text-inkPrimary dark:text-slate-100"
                   placeholder="1080"
                   placeholderTextColor={colors.textMuted}
                 />
               </View>
-              <Text className="text-base text-inkMuted dark:text-slate-400 mt-5">×</Text>
+              <Text className="text-base font-nunito text-inkMuted dark:text-slate-400 mt-5">×</Text>
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300 mb-1.5">
+                <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300 mb-1.5">
                   Height (px)
                 </Text>
                 <TextInput
@@ -615,7 +615,7 @@ export default function StudioScreen() {
                   onChangeText={setCustomHeight}
                   keyboardType="number-pad"
                   maxLength={4}
-                  className="h-11 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230] px-3 text-[15px] font-semibold text-inkPrimary dark:text-slate-100"
+                  className="h-11 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230] px-3 text-[15px] font-nunito-semibold text-inkPrimary dark:text-slate-100"
                   placeholder="1350"
                   placeholderTextColor={colors.textMuted}
                 />
@@ -626,7 +626,7 @@ export default function StudioScreen() {
               onPress={handleCreateCustom}
               className="h-[46px] rounded-xl bg-inkPrimary dark:bg-slate-100 items-center justify-center"
             >
-              <Text className="text-sm font-bold text-white dark:text-slate-900">
+              <Text className="text-sm font-nunito-bold text-white dark:text-slate-900">
                 Create Canvas
               </Text>
             </Pressable>
@@ -643,10 +643,10 @@ export default function StudioScreen() {
       >
         <View className="flex-1 bg-black/55 justify-center px-6">
           <View className="bg-white dark:bg-[#141821] rounded-[18px] p-[18px] border border-canvasBorder dark:border-[#272E3F]">
-            <Text className="text-base font-bold text-inkPrimary dark:text-slate-100">
+            <Text className="text-base font-nunito-bold text-inkPrimary dark:text-slate-100">
               Delete Project?
             </Text>
-            <Text className="text-xs text-inkMuted dark:text-slate-400 mt-1.5 leading-[18px]">
+            <Text className="text-xs font-nunito text-inkMuted dark:text-slate-400 mt-1.5 leading-[18px]">
               Remove &quot;{pendingDeleteDraft?.title}&quot; from your recent projects? This cannot be undone.
             </Text>
 
@@ -656,7 +656,7 @@ export default function StudioScreen() {
                 disabled={isDeletingDraft}
                 className="flex-1 h-11 rounded-xl border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center"
               >
-                <Text className="text-sm font-semibold text-inkPrimary dark:text-slate-100">
+                <Text className="text-sm font-nunito-semibold text-inkPrimary dark:text-slate-100">
                   Cancel
                 </Text>
               </Pressable>
@@ -669,7 +669,7 @@ export default function StudioScreen() {
                 {isDeletingDraft ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text className="text-sm font-bold text-white">Delete</Text>
+                  <Text className="text-sm font-nunito-bold text-white">Delete</Text>
                 )}
               </Pressable>
             </View>

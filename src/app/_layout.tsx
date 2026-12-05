@@ -1,6 +1,16 @@
 import '../../global.css';
 import React, { useEffect } from 'react';
 import { Platform, View } from 'react-native';
+import {
+  Nunito_400Regular,
+  Nunito_400Regular_Italic,
+  Nunito_500Medium,
+  Nunito_600SemiBold,
+  Nunito_700Bold,
+  Nunito_700Bold_Italic,
+  Nunito_800ExtraBold,
+  useFonts,
+} from '@expo-google-fonts/nunito';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
@@ -13,6 +23,16 @@ if (Platform.OS === 'web' && typeof globalThis.document !== 'undefined') {
 }
 
 export default function RootLayout() {
+  useFonts({
+    Nunito: Nunito_400Regular,
+    Nunito_400Regular,
+    Nunito_500Medium,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Nunito_400Regular_Italic,
+    Nunito_700Bold_Italic,
+  });
   const { setColorScheme } = useColorScheme();
   const hydrateTheme = useThemeStore((s) => s.hydrateTheme);
   const { mode, isDark, colors } = useAppTheme();

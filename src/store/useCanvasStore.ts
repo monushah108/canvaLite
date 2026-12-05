@@ -316,7 +316,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
       name: `Text ${state.layers.filter((l) => l.type === 'text').length + 1}`,
       text: params?.text ?? 'Double tap to edit',
       fontSize: Math.max(28, baseSize),
-      fontFamily: 'System',
+      fontFamily: 'Nunito',
       color: isDarkBg ? '#FFFFFF' : '#111827',
       textAlign: 'center',
       bold: false,

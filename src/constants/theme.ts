@@ -490,6 +490,15 @@ export const STICKER_CATALOG: StickerCatalogItem[] = [
 
 export const FONT_OPTIONS: { id: FontFamilyOption; label: string; families: string[] }[] = [
   {
+    id: 'Nunito',
+    label: 'Nunito',
+    families: Platform.select({
+      ios: ['Nunito_700Bold', 'Nunito_400Regular', 'Nunito', 'Helvetica Neue'],
+      android: ['Nunito_700Bold', 'Nunito_400Regular', 'Nunito', 'sans-serif'],
+      default: ['Nunito_700Bold', 'Nunito_400Regular', 'Nunito', 'sans-serif'],
+    }),
+  },
+  {
     id: 'System',
     label: 'Sans',
     families: Platform.select({

@@ -118,7 +118,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             accessibilityLabel="Create new design"
           >
             <Feather name="plus" size={15} color={colors.accentText} />
-            <Text className="text-xs font-bold text-white dark:text-slate-900">
+            <Text className="text-xs font-nunito-bold text-white dark:text-slate-900">
               Create
             </Text>
           </Pressable>
@@ -142,11 +142,11 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         {/* Content Type Row */}
         <Animated.View entering={FadeInDown.delay(40).duration(380)}>
           <View className="flex-row items-center justify-between px-[18px] mb-3">
-            <Text className="text-base font-bold text-gray-900 dark:text-slate-100">
+            <Text className="text-base font-nunito-bold text-gray-900 dark:text-slate-100">
               Content Type
             </Text>
             <Pressable onPress={onOpenStudio} hitSlop={8}>
-              <Text className="text-[13px] font-semibold text-indigo-600 dark:text-cyan-400">
+              <Text className="text-[13px] font-nunito-semibold text-indigo-600 dark:text-cyan-400">
                 View All
               </Text>
             </Pressable>
@@ -172,7 +172,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                       color={item.iconColor}
                     />
                   </View>
-                  <Text className="text-xs font-semibold text-gray-900 dark:text-slate-200">
+                  <Text className="text-xs font-nunito-semibold text-gray-900 dark:text-slate-200">
                     {item.label}
                   </Text>
                 </AnimatedScalePressable>
@@ -185,10 +185,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         <Animated.View entering={FadeInDown.delay(110).duration(380)}>
           <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
             <View>
-              <Text className="text-lg font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
+              <Text className="text-lg font-nunito-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
                 Font Families
               </Text>
-              <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+              <Text className="text-xs font-nunito text-gray-500 dark:text-slate-400 mt-0.5">
                 Start typing with classic typography styles
               </Text>
             </View>
@@ -215,7 +215,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                     Aa
                   </Text>
                   <Text
-                    className="text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                    className="text-[11px] font-nunito-semibold text-slate-600 dark:text-slate-400"
                     numberOfLines={1}
                   >
                     {font.label}
@@ -230,10 +230,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         <Animated.View entering={FadeInDown.delay(180).duration(380)}>
           <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
             <View>
-              <Text className="text-lg font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
+              <Text className="text-lg font-nunito-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
                 Creative Backgrounds
               </Text>
-              <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+              <Text className="text-xs font-nunito text-gray-500 dark:text-slate-400 mt-0.5">
                 Aura gradients and editorial textures for your canvas
               </Text>
             </View>
@@ -263,11 +263,11 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                     />
                   ) : null}
                   <View className="absolute left-2 bottom-2 bg-gray-900/75 px-2 py-0.5 rounded-full">
-                    <Text className="text-[10px] font-bold text-white">Backdrop</Text>
+                    <Text className="text-[10px] font-nunito-bold text-white">Backdrop</Text>
                   </View>
                 </View>
                 <Text
-                  className="text-[13px] font-bold text-gray-900 dark:text-slate-200"
+                  className="text-[13px] font-nunito-bold text-gray-900 dark:text-slate-200"
                   numberOfLines={1}
                 >
                   {backdrop.label}
@@ -295,12 +295,12 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                       />
                     ) : null}
                     <View className="absolute left-2 bottom-2 bg-gray-900/75 px-2 py-0.5 rounded-full">
-                      <Text className="text-[10px] font-bold text-white">Aura</Text>
+                      <Text className="text-[10px] font-nunito-bold text-white">Aura</Text>
                     </View>
                   </LinearGradient>
                 </View>
                 <Text
-                  className="text-[13px] font-bold text-gray-900 dark:text-slate-200"
+                  className="text-[13px] font-nunito-bold text-gray-900 dark:text-slate-200"
                   numberOfLines={1}
                 >
                   {grad.label}
@@ -313,10 +313,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         {/* Top Popular Categories */}
         <Animated.View entering={FadeInDown.delay(250).duration(380)}>
           <View className="px-[18px] mt-6 mb-3">
-            <Text className="text-lg font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
+            <Text className="text-lg font-nunito-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
               Top Popular Categories
             </Text>
-            <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+            <Text className="text-xs font-nunito text-gray-500 dark:text-slate-400 mt-0.5">
               Quick-launch classic social sizes
             </Text>
           </View>
@@ -346,7 +346,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                     />
                   </LinearGradient>
                 </View>
-                <Text className="text-[13px] font-semibold text-gray-900 dark:text-slate-200">
+                <Text className="text-[13px] font-nunito-semibold text-gray-900 dark:text-slate-200">
                   {cat.title}
                 </Text>
               </AnimatedScalePressable>
@@ -372,7 +372,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             style={{ paddingBottom: Math.max(20, insets.bottom + 10) }}
           >
             <View className="w-9 h-1 rounded-full bg-gray-300 dark:bg-[#364056] self-center mb-3.5" />
-            <Text className="text-[17px] font-bold text-gray-900 dark:text-slate-100 mb-3">
+            <Text className="text-[17px] font-nunito-bold text-gray-900 dark:text-slate-100 mb-3">
               Start Creating
             </Text>
 
@@ -387,10 +387,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 <Feather name="image" size={18} color={colors.textPrimary} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                <Text className="text-sm font-nunito-bold text-gray-900 dark:text-slate-100">
                   Edit a Photo
                 </Text>
-                <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                <Text className="text-xs font-nunito text-gray-500 dark:text-slate-400 mt-0.5">
                   Pick from your gallery and auto-size canvas
                 </Text>
               </View>
@@ -408,10 +408,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 <Feather name="plus-square" size={18} color={colors.textPrimary} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                <Text className="text-sm font-nunito-bold text-gray-900 dark:text-slate-100">
                   Creative Aura Canvas (1:1)
                 </Text>
-                <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                <Text className="text-xs font-nunito text-gray-500 dark:text-slate-400 mt-0.5">
                   Start with aura backdrop, elements, fonts, and stickers
                 </Text>
               </View>
@@ -429,10 +429,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 <Ionicons name="sparkles-outline" size={18} color={colors.textPrimary} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                <Text className="text-sm font-nunito-bold text-gray-900 dark:text-slate-100">
                   Browse Elements & Stickers
                 </Text>
-                <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                <Text className="text-xs font-nunito text-gray-500 dark:text-slate-400 mt-0.5">
                   Badges, vector shapes, icons, and sticker search
                 </Text>
               </View>
@@ -450,10 +450,10 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 <Feather name="grid" size={18} color={colors.textPrimary} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                <Text className="text-sm font-nunito-bold text-gray-900 dark:text-slate-100">
                   Elements & Drafts
                 </Text>
-                <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                <Text className="text-xs font-nunito text-gray-500 dark:text-slate-400 mt-0.5">
                   Browse canvas sizes, elements, and recent projects
                 </Text>
               </View>

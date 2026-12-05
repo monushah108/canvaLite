@@ -128,7 +128,7 @@ const ToolButton: React.FC<ToolButtonProps> = ({
         }
       />
       <Text
-        className={`text-[11px] font-semibold ${
+        className={`text-[11px] font-nunito-semibold ${
           danger
             ? 'text-red-600 dark:text-red-400'
             : active
@@ -196,7 +196,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       return (
         <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
           <View className="flex-row items-center justify-between mb-2.5">
-            <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+            <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
               Graphic Elements
             </Text>
             <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -218,7 +218,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 className="flex-row items-center gap-1.5 px-3 py-2 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230]"
               >
                 <Ionicons name={item.icon} size={16} color={item.defaultColor} />
-                <Text className="text-[13px] font-semibold text-inkPrimary dark:text-slate-100">
+                <Text className="text-[13px] font-nunito-semibold text-inkPrimary dark:text-slate-100">
                   {item.label}
                 </Text>
               </Pressable>
@@ -254,7 +254,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     }`}
                   >
                     <Text
-                      className={`text-xs font-semibold ${
+                      className={`text-xs font-nunito-semibold ${
                         active
                           ? 'text-white dark:text-slate-900'
                           : 'text-inkPrimary dark:text-slate-100'
@@ -313,7 +313,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     !canvasConfig.backgroundGradient && !canvasConfig.backgroundImageUri
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -344,7 +344,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                         style={{ width: '100%', height: '100%' }}
                       />
                     </View>
-                    <Text className="text-[13px] font-semibold text-inkPrimary dark:text-slate-100">
+                    <Text className="text-[13px] font-nunito-semibold text-inkPrimary dark:text-slate-100">
                       {grad.label}
                     </Text>
                   </Pressable>
@@ -368,7 +368,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     !canvasConfig.backgroundImageUri
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -394,7 +394,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                       className="w-[26px] h-[26px] rounded-[7px] bg-canvasBorder dark:bg-[#272E3F]"
                       resizeMode="cover"
                     />
-                    <Text className="text-[13px] font-semibold text-inkPrimary dark:text-slate-100">
+                    <Text className="text-[13px] font-nunito-semibold text-inkPrimary dark:text-slate-100">
                       {item.label}
                     </Text>
                   </Pressable>
@@ -422,7 +422,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     }`}
                   >
                     <Text
-                      className={`text-[13px] font-semibold ${
+                      className={`text-[13px] font-nunito-semibold ${
                         active
                           ? 'text-white dark:text-slate-900'
                           : 'text-inkPrimary dark:text-slate-100'
@@ -444,7 +444,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Font Family
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -470,7 +470,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     }`}
                   >
                     <Text
-                      className={`text-[13px] font-semibold ${
+                      className={`text-[13px] font-nunito-semibold ${
                         active
                           ? 'text-white dark:text-slate-900'
                           : 'text-inkPrimary dark:text-slate-100'
@@ -491,7 +491,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Font Size · {Math.round(selectedLayer.fontSize)} px
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -519,7 +519,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Text Color
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -560,7 +560,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Text Alignment
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -586,7 +586,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                       color={active ? colors.accentText : colors.textPrimary}
                     />
                     <Text
-                      className={`text-[13px] font-semibold ${
+                      className={`text-[13px] font-nunito-semibold ${
                         active
                           ? 'text-white dark:text-slate-900'
                           : 'text-inkPrimary dark:text-slate-100'
@@ -608,7 +608,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Font Styles & Effects
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -631,7 +631,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     selectedLayer.bold
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -652,7 +652,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     selectedLayer.italic
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -673,7 +673,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     selectedLayer.underline
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -694,7 +694,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     selectedLayer.uppercase
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -715,7 +715,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     isWide
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -736,7 +736,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     selectedLayer.textShadow
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -759,7 +759,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }`}
               >
                 <Text
-                  className={`text-[13px] font-semibold ${
+                  className={`text-[13px] font-nunito-semibold ${
                     hasHighlight
                       ? 'text-white dark:text-slate-900'
                       : 'text-inkPrimary dark:text-slate-100'
@@ -781,7 +781,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   onPress={() => onUpdateLayer(selectedLayer.id, preset.patch)}
                   className="px-3 py-1.5 rounded-full border border-indigo-200 dark:border-cyan-800 bg-indigo-50 dark:bg-cyan-950"
                 >
-                  <Text className="text-xs font-bold text-indigo-700 dark:text-cyan-300">
+                  <Text className="text-xs font-nunito-bold text-indigo-700 dark:text-cyan-300">
                     {preset.label}
                   </Text>
                 </Pressable>
@@ -797,7 +797,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Filters
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -822,7 +822,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     }`}
                   >
                     <Text
-                      className={`text-[13px] font-semibold ${
+                      className={`text-[13px] font-nunito-semibold ${
                         active
                           ? 'text-white dark:text-slate-900'
                           : 'text-inkPrimary dark:text-slate-100'
@@ -843,7 +843,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Adjustments
               </Text>
               <View className="flex-row items-center gap-3.5">
@@ -857,7 +857,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   }
                   hitSlop={8}
                 >
-                  <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                  <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300">
                     Reset
                   </Text>
                 </Pressable>
@@ -869,10 +869,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
             <View className="gap-0.5">
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300">
                   Brightness
                 </Text>
-                <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
+                <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
                   {Math.round(adj.brightness * 100)}
                 </Text>
               </View>
@@ -891,10 +891,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               />
 
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300">
                   Contrast
                 </Text>
-                <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
+                <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
                   {adj.contrast.toFixed(2)}
                 </Text>
               </View>
@@ -913,10 +913,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               />
 
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300">
                   Saturation
                 </Text>
-                <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
+                <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
                   {adj.saturation.toFixed(2)}
                 </Text>
               </View>
@@ -935,10 +935,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               />
 
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300">
                   Blur
                 </Text>
-                <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
+                <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
                   {adj.blur.toFixed(1)}
                 </Text>
               </View>
@@ -964,7 +964,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -994,7 +994,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Fill Color
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -1030,7 +1030,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Stroke · {Math.round(selectedLayer.strokeWidth)} px
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -1079,7 +1079,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -1109,7 +1109,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Element Color
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -1150,7 +1150,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Element Style
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -1171,7 +1171,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     }`}
                   >
                     <Text
-                      className={`text-[13px] font-semibold ${
+                      className={`text-[13px] font-nunito-semibold ${
                         active
                           ? 'text-white dark:text-slate-900'
                           : 'text-inkPrimary dark:text-slate-100'
@@ -1191,7 +1191,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
@@ -1220,7 +1220,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       return (
         <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
           <View className="flex-row items-center justify-between mb-2.5">
-            <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+            <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
               Element Size · {Math.round(selectedLayer.scale * 100)}%
             </Text>
             <View className="flex-row items-center gap-3.5">
@@ -1228,7 +1228,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() => onUpdateLayer(selectedLayer.id, { scale: 1 })}
                 hitSlop={8}
               >
-                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300">
                   Reset 1x
                 </Text>
               </Pressable>

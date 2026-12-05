@@ -30,7 +30,7 @@ export const ThemeToggleButton: React.FC<ThemeToggleButtonProps> = ({
         color={isDark ? '#FDE047' : '#111827'}
       />
       {!compact ? (
-        <Text className="text-xs font-bold text-inkPrimary dark:text-slate-100">
+        <Text className="text-xs font-nunito-bold text-inkPrimary dark:text-slate-100">
           {isDark ? 'Light' : 'Dark'}
         </Text>
       ) : null}

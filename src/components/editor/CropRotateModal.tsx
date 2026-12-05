@@ -122,11 +122,11 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
         >
           <View className="flex-row items-center justify-between mb-3.5">
             <Pressable onPress={onClose} className="py-1.5 px-1">
-              <Text className="text-sm font-medium text-inkSecondary dark:text-slate-300">
+              <Text className="text-sm font-nunito-medium text-inkSecondary dark:text-slate-300">
                 Cancel
               </Text>
             </Pressable>
-            <Text className="text-base font-bold text-inkPrimary dark:text-slate-100">
+            <Text className="text-base font-nunito-bold text-inkPrimary dark:text-slate-100">
               Crop & Rotate
             </Text>
             <Pressable
@@ -137,7 +137,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
               {isProcessing ? (
                 <ActivityIndicator size="small" color={colors.accentText} />
               ) : (
-                <Text className="text-[13px] font-semibold text-white dark:text-slate-900">
+                <Text className="text-[13px] font-nunito-semibold text-white dark:text-slate-900">
                   Apply
                 </Text>
               )}
@@ -162,7 +162,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
             </View>
           </View>
 
-          <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
+          <Text className="text-xs font-nunito-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
             Transform
           </Text>
           <View className="flex-row gap-2 mb-4">
@@ -171,7 +171,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
               className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border border-canvasBorder dark:border-[#272E3F] bg-canvasSubtle dark:bg-[#1C2230]"
             >
               <Feather name="rotate-ccw" size={16} color={colors.textPrimary} />
-              <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
+              <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
                 -90°
               </Text>
             </Pressable>
@@ -181,7 +181,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
               className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border border-canvasBorder dark:border-[#272E3F] bg-canvasSubtle dark:bg-[#1C2230]"
             >
               <Feather name="rotate-cw" size={16} color={colors.textPrimary} />
-              <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
+              <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
                 +90°
               </Text>
             </Pressable>
@@ -200,7 +200,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
                 color={flipH ? colors.accentText : colors.textPrimary}
               />
               <Text
-                className={`text-xs font-semibold ${
+                className={`text-xs font-nunito-semibold ${
                   flipH
                     ? 'text-white dark:text-slate-900'
                     : 'text-inkPrimary dark:text-slate-100'
@@ -224,7 +224,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
                 color={flipV ? colors.accentText : colors.textPrimary}
               />
               <Text
-                className={`text-xs font-semibold ${
+                className={`text-xs font-nunito-semibold ${
                   flipV
                     ? 'text-white dark:text-slate-900'
                     : 'text-inkPrimary dark:text-slate-100'
@@ -235,7 +235,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
             </Pressable>
           </View>
 
-          <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
+          <Text className="text-xs font-nunito-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
             Crop Aspect Ratio
           </Text>
           <View className="flex-row gap-2">
@@ -252,7 +252,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
                   }`}
                 >
                   <Text
-                    className={`text-xs font-semibold ${
+                    className={`text-xs font-nunito-semibold ${
                       active
                         ? 'text-white dark:text-slate-900'
                         : 'text-inkPrimary dark:text-slate-100'

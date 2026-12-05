@@ -320,7 +320,7 @@ export default function EditorWorkspace() {
         </View>
 
         <View className="px-2.5 py-[5px] rounded-full bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
-          <Text className="text-[11px] font-semibold text-inkSecondary dark:text-slate-300">
+          <Text className="text-[11px] font-nunito-semibold text-inkSecondary dark:text-slate-300">
             {canvasConfig.width} × {canvasConfig.height}
           </Text>
         </View>
@@ -335,7 +335,7 @@ export default function EditorWorkspace() {
             className="flex-row items-center gap-1.5 px-3.5 h-9 rounded-full bg-inkPrimary dark:bg-slate-100"
           >
             <Feather name="share" size={14} color={colors.accentText} />
-            <Text className="text-[13px] font-semibold text-white dark:text-slate-900">
+            <Text className="text-[13px] font-nunito-semibold text-white dark:text-slate-900">
               Export
             </Text>
           </Pressable>
@@ -388,7 +388,7 @@ export default function EditorWorkspace() {
         {selectedLayer ? (
           <View className="absolute top-3 left-3.5 flex-row items-center gap-1.5 pl-2.5 pr-1.5 py-[5px] rounded-full bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] max-w-[210px] shadow-sm">
             <Text
-              className="text-[11px] font-bold text-inkPrimary dark:text-slate-100 max-w-[110px]"
+              className="text-[11px] font-nunito-bold text-inkPrimary dark:text-slate-100 max-w-[110px]"
               numberOfLines={1}
             >
               {selectedLayer.name}
@@ -417,7 +417,7 @@ export default function EditorWorkspace() {
             className="absolute top-3 right-3.5 flex-row items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] shadow-sm"
           >
             <Feather name="maximize-2" size={12} color={colors.textPrimary} />
-            <Text className="text-[11px] font-semibold text-inkPrimary dark:text-slate-100">
+            <Text className="text-[11px] font-nunito-semibold text-inkPrimary dark:text-slate-100">
               {zoomPercent}% · Reset
             </Text>
           </Pressable>

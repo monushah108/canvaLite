@@ -77,10 +77,10 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
           <View className="w-9 h-1 rounded-full bg-canvasBorderStrong dark:bg-[#364056] self-center mb-3" />
           <View className="flex-row items-center justify-between px-5 pb-3 border-b border-canvasBorder dark:border-[#272E3F]">
             <View>
-              <Text className="text-[17px] font-bold text-inkPrimary dark:text-slate-100">
+              <Text className="text-[17px] font-nunito-bold text-inkPrimary dark:text-slate-100">
                 Layers
               </Text>
-              <Text className="text-xs text-inkMuted dark:text-slate-400 mt-0.5">
+              <Text className="text-xs font-nunito text-inkMuted dark:text-slate-400 mt-0.5">
                 {layers.length} {layers.length === 1 ? 'layer' : 'layers'}
               </Text>
             </View>
@@ -96,10 +96,10 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
           {topToBottom.length === 0 ? (
             <View className="py-10 px-6 items-center gap-1.5">
               <Feather name="layers" size={28} color={colors.textMuted} />
-              <Text className="text-sm font-bold text-inkPrimary dark:text-slate-100 mt-1">
+              <Text className="text-sm font-nunito-bold text-inkPrimary dark:text-slate-100 mt-1">
                 No layers yet
               </Text>
-              <Text className="text-xs text-inkMuted dark:text-slate-400 text-center leading-[18px]">
+              <Text className="text-xs font-nunito text-inkMuted dark:text-slate-400 text-center leading-[18px]">
                 Add photos, text, or elements from the bottom toolbar.
               </Text>
             </View>
@@ -137,13 +137,13 @@ export const LayersSheet: React.FC<LayersSheetProps> = ({
 
                     <View className="flex-1 mr-2">
                       <Text
-                        className="text-sm font-semibold text-inkPrimary dark:text-slate-100"
+                        className="text-sm font-nunito-semibold text-inkPrimary dark:text-slate-100"
                         numberOfLines={1}
                       >
                         {item.name}
                       </Text>
                       <Text
-                        className="text-xs text-inkMuted dark:text-slate-400 mt-0.5"
+                        className="text-xs font-nunito text-inkMuted dark:text-slate-400 mt-0.5"
                         numberOfLines={1}
                       >
                         {getLayerSubtitle(item)}
