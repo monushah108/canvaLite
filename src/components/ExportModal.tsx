@@ -15,8 +15,8 @@ import { File, Paths } from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { THEME } from '@/constants/theme';
 import type { SkiaCanvasStageHandle } from '@/components/canvas/SkiaCanvasStage';
+import { useAppTheme } from '@/store/useThemeStore';
 import type { CanvasConfig, ExportFormat, ExportMultiplier } from '@/types/canvas';
 
 interface ExportModalProps {
@@ -33,6 +33,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onClose,
 }) => {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const [format, setFormat] = useState<ExportFormat>('png');
   const [multiplier, setMultiplier] = useState<ExportMultiplier>(1);
   const [previewDataUri, setPreviewDataUri] = useState<string | null>(null);
@@ -169,32 +170,34 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       onShow={handleCapturePreview}
       onRequestClose={handleClose}
     >
-      <View className="flex-1 bg-inkPrimary/35 justify-end">
+      <View className="flex-1 bg-black/50 justify-end">
         <Pressable className="flex-1" onPress={handleClose} />
         <View
-          className="bg-white rounded-t-[22px] border-t border-canvasBorder px-5 pt-2.5"
+          className="bg-white dark:bg-[#141821] rounded-t-[22px] border-t border-canvasBorder dark:border-[#272E3F] px-5 pt-2.5"
           style={{ paddingBottom: Math.max(22, insets.bottom + 10) }}
         >
-          <View className="w-9 h-1 rounded-full bg-canvasBorderStrong self-center mb-3" />
+          <View className="w-9 h-1 rounded-full bg-canvasBorderStrong dark:bg-[#364056] self-center mb-3" />
 
           <View className="flex-row items-center justify-between mb-3.5">
             <View>
-              <Text className="text-[17px] font-bold text-inkPrimary">Export Design</Text>
-              <Text className="text-xs text-inkMuted mt-0.5">
+              <Text className="text-[17px] font-bold text-inkPrimary dark:text-slate-100">
+                Export Design
+              </Text>
+              <Text className="text-xs text-inkMuted dark:text-slate-400 mt-0.5">
                 {outputWidth} × {outputHeight} px
               </Text>
             </View>
             <Pressable
               onPress={handleClose}
-              className="w-8 h-8 rounded-full bg-canvasSubtle items-center justify-center"
+              className="w-8 h-8 rounded-full bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center"
               hitSlop={8}
             >
-              <Feather name="x" size={18} color={THEME.textPrimary} />
+              <Feather name="x" size={18} color={colors.textPrimary} />
             </Pressable>
           </View>
 
           {previewDataUri ? (
-            <View className="h-[150px] rounded-[14px] bg-canvasSubtle border border-canvasBorder p-2.5 mb-4 items-center justify-center">
+            <View className="h-[150px] rounded-[14px] bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F] p-2.5 mb-4 items-center justify-center">
               <Image
                 source={{ uri: previewDataUri }}
                 className="w-full h-full"
@@ -203,7 +206,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </View>
           ) : null}
 
-          <Text className="text-xs font-semibold text-inkMuted uppercase tracking-wider mb-2">
+          <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
             File Format
           </Text>
           <View className="flex-row gap-2.5">
@@ -215,20 +218,24 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   onPress={() => setFormat(fmt)}
                   className={`flex-1 py-2.5 px-3 rounded-xl border items-center ${
                     active
-                      ? 'bg-inkPrimary border-inkPrimary'
-                      : 'bg-white border-canvasBorder'
+                      ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                      : 'bg-white dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                   }`}
                 >
                   <Text
                     className={`text-sm font-bold ${
-                      active ? 'text-white' : 'text-inkPrimary'
+                      active
+                        ? 'text-white dark:text-slate-900'
+                        : 'text-inkPrimary dark:text-slate-100'
                     }`}
                   >
                     {fmt.toUpperCase()}
                   </Text>
                   <Text
                     className={`text-[11px] mt-0.5 ${
-                      active ? 'text-gray-300' : 'text-inkMuted'
+                      active
+                        ? 'text-gray-300 dark:text-slate-600'
+                        : 'text-inkMuted dark:text-slate-400'
                     }`}
                   >
                     {fmt === 'png' ? 'Lossless' : 'Smaller size'}
@@ -238,7 +245,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             })}
           </View>
 
-          <Text className="text-xs font-semibold text-inkMuted uppercase tracking-wider mb-2 mt-3.5">
+          <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2 mt-3.5">
             Resolution
           </Text>
           <View className="flex-row gap-2.5">
@@ -250,20 +257,24 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   onPress={() => setMultiplier(mult)}
                   className={`flex-1 py-2.5 px-3 rounded-xl border items-center ${
                     active
-                      ? 'bg-inkPrimary border-inkPrimary'
-                      : 'bg-white border-canvasBorder'
+                      ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                      : 'bg-white dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                   }`}
                 >
                   <Text
                     className={`text-sm font-bold ${
-                      active ? 'text-white' : 'text-inkPrimary'
+                      active
+                        ? 'text-white dark:text-slate-900'
+                        : 'text-inkPrimary dark:text-slate-100'
                     }`}
                   >
                     {mult}x
                   </Text>
                   <Text
                     className={`text-[11px] mt-0.5 ${
-                      active ? 'text-gray-300' : 'text-inkMuted'
+                      active
+                        ? 'text-gray-300 dark:text-slate-600'
+                        : 'text-inkMuted dark:text-slate-400'
                     }`}
                   >
                     {canvasConfig.width * mult} × {canvasConfig.height * mult}
@@ -274,9 +285,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           </View>
 
           {statusMessage ? (
-            <View className="flex-row items-center gap-2 mt-3.5 px-3 py-2.5 rounded-[10px] bg-canvasSubtle border border-canvasBorder">
-              <Feather name="check-circle" size={15} color={THEME.textPrimary} />
-              <Text className="text-[13px] font-semibold text-inkPrimary">{statusMessage}</Text>
+            <View className="flex-row items-center gap-2 mt-3.5 px-3 py-2.5 rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
+              <Feather name="check-circle" size={15} color={colors.textPrimary} />
+              <Text className="text-[13px] font-semibold text-inkPrimary dark:text-slate-100">
+                {statusMessage}
+              </Text>
             </View>
           ) : null}
 
@@ -284,23 +297,27 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             <Pressable
               onPress={handleShare}
               disabled={isExporting}
-              className="flex-1 h-12 rounded-xl border border-canvasBorderStrong bg-white flex-row items-center justify-center gap-2"
+              className="flex-1 h-12 rounded-xl border border-canvasBorderStrong dark:border-[#364056] bg-white dark:bg-[#1C2230] flex-row items-center justify-center gap-2"
             >
-              <Feather name="share" size={16} color={THEME.textPrimary} />
-              <Text className="text-sm font-bold text-inkPrimary">Share</Text>
+              <Feather name="share" size={16} color={colors.textPrimary} />
+              <Text className="text-sm font-bold text-inkPrimary dark:text-slate-100">
+                Share
+              </Text>
             </Pressable>
 
             <Pressable
               onPress={handleSaveToGallery}
               disabled={isExporting}
-              className="flex-[1.6] h-12 rounded-xl bg-inkPrimary flex-row items-center justify-center gap-2"
+              className="flex-[1.6] h-12 rounded-xl bg-inkPrimary dark:bg-slate-100 flex-row items-center justify-center gap-2"
             >
               {isExporting ? (
-                <ActivityIndicator size="small" color={THEME.accentText} />
+                <ActivityIndicator size="small" color={colors.accentText} />
               ) : (
                 <>
-                  <Feather name="download" size={16} color={THEME.accentText} />
-                  <Text className="text-sm font-bold text-white">Save to Gallery</Text>
+                  <Feather name="download" size={16} color={colors.accentText} />
+                  <Text className="text-sm font-bold text-white dark:text-slate-900">
+                    Save to Gallery
+                  </Text>
                 </>
               )}
             </Pressable>

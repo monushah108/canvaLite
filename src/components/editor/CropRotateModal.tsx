@@ -10,7 +10,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { FlipType, ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { THEME } from '@/constants/theme';
+import { useAppTheme } from '@/store/useThemeStore';
 import { persistAssetUri } from '@/utils/draftStorage';
 
 type AspectOption = 'original' | '1:1' | '4:3' | '16:9' | '9:16';
@@ -41,6 +41,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
   onApply,
 }) => {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const [rotationDeg, setRotationDeg] = useState(0);
   const [flipH, setFlipH] = useState(false);
   const [flipV, setFlipV] = useState(false);
@@ -114,32 +115,38 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-inkPrimary/40 justify-end">
+      <View className="flex-1 bg-black/55 justify-end">
         <View
-          className="bg-white rounded-t-[20px] border-t border-canvasBorder px-[18px] pt-3.5"
+          className="bg-white dark:bg-[#141821] rounded-t-[20px] border-t border-canvasBorder dark:border-[#272E3F] px-[18px] pt-3.5"
           style={{ paddingBottom: Math.max(20, insets.bottom + 10) }}
         >
           <View className="flex-row items-center justify-between mb-3.5">
             <Pressable onPress={onClose} className="py-1.5 px-1">
-              <Text className="text-sm font-medium text-inkSecondary">Cancel</Text>
+              <Text className="text-sm font-medium text-inkSecondary dark:text-slate-300">
+                Cancel
+              </Text>
             </Pressable>
-            <Text className="text-base font-bold text-inkPrimary">Crop & Rotate</Text>
+            <Text className="text-base font-bold text-inkPrimary dark:text-slate-100">
+              Crop & Rotate
+            </Text>
             <Pressable
               onPress={handleApply}
               disabled={isProcessing}
-              className="bg-inkPrimary px-4 py-[7px] rounded-full"
+              className="bg-inkPrimary dark:bg-slate-100 px-4 py-[7px] rounded-full"
             >
               {isProcessing ? (
-                <ActivityIndicator size="small" color={THEME.accentText} />
+                <ActivityIndicator size="small" color={colors.accentText} />
               ) : (
-                <Text className="text-[13px] font-semibold text-white">Apply</Text>
+                <Text className="text-[13px] font-semibold text-white dark:text-slate-900">
+                  Apply
+                </Text>
               )}
             </Pressable>
           </View>
 
-          <View className="h-[260px] rounded-[14px] bg-canvasSubtle border border-canvasBorder items-center justify-center mb-4">
+          <View className="h-[260px] rounded-[14px] bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F] items-center justify-center mb-4">
             <View
-              className="overflow-hidden border-[1.5px] border-inkPrimary bg-white items-center justify-center"
+              className="overflow-hidden border-[1.5px] border-inkPrimary dark:border-slate-200 bg-white dark:bg-[#0B0D12] items-center justify-center"
               style={
                 selectedRatio
                   ? { aspectRatio: selectedRatio, maxHeight: 240, maxWidth: '88%' }
@@ -155,42 +162,48 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
             </View>
           </View>
 
-          <Text className="text-xs font-semibold text-inkMuted uppercase tracking-wider mb-2">
+          <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
             Transform
           </Text>
           <View className="flex-row gap-2 mb-4">
             <Pressable
               onPress={() => setRotationDeg((prev) => prev - 90)}
-              className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border border-canvasBorder bg-canvasSubtle"
+              className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border border-canvasBorder dark:border-[#272E3F] bg-canvasSubtle dark:bg-[#1C2230]"
             >
-              <Feather name="rotate-ccw" size={16} color={THEME.textPrimary} />
-              <Text className="text-xs font-semibold text-inkPrimary">-90°</Text>
+              <Feather name="rotate-ccw" size={16} color={colors.textPrimary} />
+              <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
+                -90°
+              </Text>
             </Pressable>
 
             <Pressable
               onPress={() => setRotationDeg((prev) => prev + 90)}
-              className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border border-canvasBorder bg-canvasSubtle"
+              className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border border-canvasBorder dark:border-[#272E3F] bg-canvasSubtle dark:bg-[#1C2230]"
             >
-              <Feather name="rotate-cw" size={16} color={THEME.textPrimary} />
-              <Text className="text-xs font-semibold text-inkPrimary">+90°</Text>
+              <Feather name="rotate-cw" size={16} color={colors.textPrimary} />
+              <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
+                +90°
+              </Text>
             </Pressable>
 
             <Pressable
               onPress={() => setFlipH((prev) => !prev)}
               className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border ${
                 flipH
-                  ? 'bg-inkPrimary border-inkPrimary'
-                  : 'bg-canvasSubtle border-canvasBorder'
+                  ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                  : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
               }`}
             >
               <Feather
                 name="repeat"
                 size={16}
-                color={flipH ? THEME.accentText : THEME.textPrimary}
+                color={flipH ? colors.accentText : colors.textPrimary}
               />
               <Text
                 className={`text-xs font-semibold ${
-                  flipH ? 'text-white' : 'text-inkPrimary'
+                  flipH
+                    ? 'text-white dark:text-slate-900'
+                    : 'text-inkPrimary dark:text-slate-100'
                 }`}
               >
                 Flip H
@@ -201,18 +214,20 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
               onPress={() => setFlipV((prev) => !prev)}
               className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-[10px] border ${
                 flipV
-                  ? 'bg-inkPrimary border-inkPrimary'
-                  : 'bg-canvasSubtle border-canvasBorder'
+                  ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                  : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
               }`}
             >
               <Feather
                 name="refresh-cw"
                 size={16}
-                color={flipV ? THEME.accentText : THEME.textPrimary}
+                color={flipV ? colors.accentText : colors.textPrimary}
               />
               <Text
                 className={`text-xs font-semibold ${
-                  flipV ? 'text-white' : 'text-inkPrimary'
+                  flipV
+                    ? 'text-white dark:text-slate-900'
+                    : 'text-inkPrimary dark:text-slate-100'
                 }`}
               >
                 Flip V
@@ -220,7 +235,7 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
             </Pressable>
           </View>
 
-          <Text className="text-xs font-semibold text-inkMuted uppercase tracking-wider mb-2">
+          <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400 uppercase tracking-wider mb-2">
             Crop Aspect Ratio
           </Text>
           <View className="flex-row gap-2">
@@ -232,13 +247,15 @@ export const CropRotateModal: React.FC<CropRotateModalProps> = ({
                   onPress={() => setAspect(item.id)}
                   className={`flex-1 py-[9px] rounded-[10px] border items-center ${
                     active
-                      ? 'bg-inkPrimary border-inkPrimary'
-                      : 'bg-canvasSubtle border-canvasBorder'
+                      ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                      : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                   }`}
                 >
                   <Text
                     className={`text-xs font-semibold ${
-                      active ? 'text-white' : 'text-inkPrimary'
+                      active
+                        ? 'text-white dark:text-slate-900'
+                        : 'text-inkPrimary dark:text-slate-100'
                     }`}
                   >
                     {item.label}

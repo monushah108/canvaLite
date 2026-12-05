@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   Image,
   Modal,
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AnimatedScalePressable } from '@/components/ui/AnimatedScalePressable';
 import { AppLogoMark } from '@/components/ui/AppLogoMark';
+import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
 import {
   CONTENT_TYPES,
   POPULAR_CATEGORIES,
@@ -25,13 +26,12 @@ import {
   FONT_OPTIONS,
   resolveFontFamilies,
 } from '@/constants/theme';
+import { useAppTheme } from '@/store/useThemeStore';
 import type {
   BackgroundGradient,
   CreativeBackdropPreset,
   FontFamilyOption,
 } from '@/types/canvas';
-
-type BottomNavTab = 'home' | 'explore' | 'challenges' | 'profile';
 
 export interface DiscoverScreenProps {
   onOpenStudio: () => void;
@@ -70,29 +70,8 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   onSelectFontPreset,
 }) => {
   const insets = useSafeAreaInsets();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<BottomNavTab>('explore');
+  const { isDark, colors } = useAppTheme();
   const [createMenuVisible, setCreateMenuVisible] = useState(false);
-
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const filteredFonts = normalizedQuery
-    ? FONT_OPTIONS.filter((f) => f.label.toLowerCase().includes(normalizedQuery))
-    : FONT_OPTIONS;
-
-  const filteredGradients = normalizedQuery
-    ? BACKGROUND_GRADIENTS.filter((g) => g.label.toLowerCase().includes(normalizedQuery))
-    : BACKGROUND_GRADIENTS;
-
-  const filteredBackdrops = normalizedQuery
-    ? CREATIVE_BACKDROPS.filter((b) => b.label.toLowerCase().includes(normalizedQuery))
-    : CREATIVE_BACKDROPS;
-
-  const filteredCategories = normalizedQuery
-    ? POPULAR_CATEGORIES.filter((cat) =>
-        cat.title.toLowerCase().includes(normalizedQuery)
-      )
-    : POPULAR_CATEGORIES;
 
   const handleContentTypePress = (item: ContentTypeItem) => {
     if (item.id === 'images') {
@@ -114,24 +93,13 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
     onCreateBlankCanvas(category.width, category.height, `${category.title} Post`);
   };
 
-  const handleNavPress = (tab: BottomNavTab) => {
-    setActiveTab(tab);
-    if (tab === 'home') {
-      onOpenStudio();
-    } else if (tab === 'challenges') {
-      Alert.alert(
-        'Creative Prompts',
-        'Try combining Aura Backgrounds with Graphic Elements and Editorial Fonts in CanvaLite.'
-      );
-    } else if (tab === 'profile') {
-      onOpenStudio();
-    }
-  };
-
   return (
-    <View className="flex-1 bg-white" style={{ paddingTop: insets.top }}>
-      {/* Top Header with SVG CanvaLite Icon & Logo */}
-      <View className="flex-row items-center justify-between px-[18px] py-3 bg-white">
+    <View
+      className="flex-1 bg-canvasBg dark:bg-[#0B0D12]"
+      style={{ paddingTop: insets.top }}
+    >
+      {/* Top Header with SVG CanvaLite Icon, Logo, Create & Theme Toggle */}
+      <View className="flex-row items-center justify-between px-[18px] py-3 bg-white dark:bg-[#0F1219] border-b border-gray-100 dark:border-[#1E2433]">
         <Pressable
           onPress={onOpenStudio}
           className="items-start justify-center"
@@ -141,308 +109,251 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
           <AppLogoMark size="sm" showWordmark />
         </Pressable>
 
-        <View className="flex-row items-center gap-2.5">
-          <Text className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
-            Discover
-          </Text>
+        <View className="flex-row items-center gap-2">
+          <ThemeToggleButton compact />
+          <Pressable
+            onPress={() => setCreateMenuVisible(true)}
+            className="flex-row items-center gap-1 px-3 h-9 rounded-full bg-inkPrimary dark:bg-slate-100"
+            hitSlop={6}
+            accessibilityLabel="Create new design"
+          >
+            <Feather name="plus" size={15} color={colors.accentText} />
+            <Text className="text-xs font-bold text-white dark:text-slate-900">
+              Create
+            </Text>
+          </Pressable>
           <Pressable
             onPress={onOpenStudio}
-            className="w-9 h-9 rounded-full bg-gray-100 items-center justify-center"
+            className="w-9 h-9 rounded-full bg-gray-100 dark:bg-[#1C2230] border border-gray-200 dark:border-[#272E3F] items-center justify-center"
             hitSlop={8}
             accessibilityLabel="Open drafts and elements studio"
           >
-            <Feather name="layers" size={18} color="#111827" />
+            <Feather name="layers" size={17} color={colors.textPrimary} />
           </Pressable>
         </View>
       </View>
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="pt-1"
-        contentContainerStyle={{ paddingBottom: 104 + insets.bottom }}
+        contentContainerClassName="pt-4"
+        contentContainerStyle={{ paddingBottom: Math.max(28, insets.bottom + 16) }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Search Bar */}
-        <View className="flex-row items-center bg-gray-100 rounded-xl mx-[18px] px-3 h-11 gap-2">
-          <Feather name="search" size={18} color="#6B7280" />
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search elements, fonts, backdrops..."
-            placeholderTextColor="#6B7280"
-            className="flex-1 text-sm text-gray-900"
-          />
-          {searchQuery.length > 0 ? (
-            <Pressable onPress={() => setSearchQuery('')} hitSlop={8}>
-              <Feather name="x-circle" size={16} color="#9CA3AF" />
-            </Pressable>
-          ) : null}
-          <Pressable
-            onPress={() => setCreateMenuVisible(true)}
-            className="w-[30px] h-[30px] rounded-lg items-center justify-center"
-            hitSlop={8}
-          >
-            <Feather name="sliders" size={17} color="#111827" />
-          </Pressable>
-        </View>
-
         {/* Content Type Row */}
-        <View className="flex-row items-center justify-between px-[18px] mt-5 mb-3">
-          <Text className="text-base font-bold text-gray-900">Content Type</Text>
-          <Pressable onPress={onOpenStudio} hitSlop={8}>
-            <Text className="text-[13px] font-semibold text-indigo-600">View All</Text>
-          </Pressable>
-        </View>
-
-        <View className="flex-row justify-between px-[18px]">
-          {CONTENT_TYPES.map((item) => (
-            <Pressable
-              key={item.id}
-              onPress={() => handleContentTypePress(item)}
-              className="items-center w-[23%]"
-            >
-              <View
-                className="w-[58px] h-[58px] rounded-[20px] border items-center justify-center mb-1.5"
-                style={{
-                  backgroundColor: item.tintBg,
-                  borderColor: item.borderColor,
-                }}
-              >
-                <Ionicons
-                  name={getContentTypeIcon(item.id)}
-                  size={24}
-                  color={item.iconColor}
-                />
-              </View>
-              <Text className="text-xs font-semibold text-gray-900">{item.label}</Text>
+        <Animated.View entering={FadeInDown.delay(40).duration(380)}>
+          <View className="flex-row items-center justify-between px-[18px] mb-3">
+            <Text className="text-base font-bold text-gray-900 dark:text-slate-100">
+              Content Type
+            </Text>
+            <Pressable onPress={onOpenStudio} hitSlop={8}>
+              <Text className="text-[13px] font-semibold text-indigo-600 dark:text-cyan-400">
+                View All
+              </Text>
             </Pressable>
-          ))}
-        </View>
+          </View>
+
+          <View className="flex-row justify-between px-[18px]">
+            {CONTENT_TYPES.map((item) => (
+              <View key={item.id} className="w-[23%]">
+                <AnimatedScalePressable
+                  onPress={() => handleContentTypePress(item)}
+                  className="items-center"
+                >
+                  <View
+                    className="w-[58px] h-[58px] rounded-[20px] border items-center justify-center mb-1.5"
+                    style={{
+                      backgroundColor: isDark ? '#171C28' : item.tintBg,
+                      borderColor: isDark ? '#2B3347' : item.borderColor,
+                    }}
+                  >
+                    <Ionicons
+                      name={getContentTypeIcon(item.id)}
+                      size={24}
+                      color={item.iconColor}
+                    />
+                  </View>
+                  <Text className="text-xs font-semibold text-gray-900 dark:text-slate-200">
+                    {item.label}
+                  </Text>
+                </AnimatedScalePressable>
+              </View>
+            ))}
+          </View>
+        </Animated.View>
 
         {/* Font Families Showcase */}
-        <View className="flex-row items-center justify-between px-[18px] mt-[22px] mb-3">
-          <View>
-            <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
-              Font Families
-            </Text>
-            <Text className="text-xs text-gray-500 mt-0.5">
-              Start typing with curated typography styles
-            </Text>
+        <Animated.View entering={FadeInDown.delay(110).duration(380)}>
+          <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
+            <View>
+              <Text className="text-lg font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
+                Font Families
+              </Text>
+              <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                Start typing with classic typography styles
+              </Text>
+            </View>
           </View>
-        </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="px-[18px] gap-3"
-        >
-          {filteredFonts.map((font) => {
-            const familyName = resolveFontFamilies(font.id)[0];
-            return (
-              <Pressable
-                key={font.id}
-                onPress={() => onSelectFontPreset(font.id, font.label)}
-                className="w-[102px] h-[84px] rounded-2xl bg-slate-50 border border-slate-200 items-center justify-center px-2 gap-1"
-              >
-                <Text
-                  className="text-[26px] text-gray-900 font-bold"
-                  style={{ fontFamily: familyName }}
-                  numberOfLines={1}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="px-[18px] gap-3"
+          >
+            {FONT_OPTIONS.map((font) => {
+              const familyName = resolveFontFamilies(font.id)[0];
+              return (
+                <AnimatedScalePressable
+                  key={font.id}
+                  onPress={() => onSelectFontPreset(font.id, font.label)}
+                  className="w-[104px] h-[86px] rounded-2xl bg-white dark:bg-[#141821] border border-slate-200 dark:border-[#272E3F] items-center justify-center px-2 gap-1"
                 >
-                  Aa
-                </Text>
-                <Text className="text-[11px] font-semibold text-slate-600" numberOfLines={1}>
-                  {font.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+                  <Text
+                    className="text-[26px] text-gray-900 dark:text-slate-100 font-bold"
+                    style={{ fontFamily: familyName }}
+                    numberOfLines={1}
+                  >
+                    Aa
+                  </Text>
+                  <Text
+                    className="text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+                    numberOfLines={1}
+                  >
+                    {font.label}
+                  </Text>
+                </AnimatedScalePressable>
+              );
+            })}
+          </ScrollView>
+        </Animated.View>
 
         {/* Creative Backgrounds Showcase */}
-        <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
-          <View>
-            <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
-              Creative Backgrounds
-            </Text>
-            <Text className="text-xs text-gray-500 mt-0.5">
-              Aura gradients and editorial textures for your canvas
-            </Text>
-          </View>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="px-[18px] gap-3"
-        >
-          {filteredBackdrops.map((backdrop) => (
-            <Pressable
-              key={backdrop.id}
-              onPress={() => onSelectBackdropBackground(backdrop)}
-              className="w-[118px] gap-1.5"
-            >
-              <View className="w-[118px] h-[136px] rounded-2xl overflow-hidden relative bg-gray-100 border border-black/10">
-                <Image
-                  source={{ uri: backdrop.imageUrl }}
-                  className="w-full h-full"
-                  resizeMode="cover"
-                />
-                {backdrop.overlayColor ? (
-                  <View
-                    className="absolute inset-0"
-                    style={{ backgroundColor: backdrop.overlayColor }}
-                  />
-                ) : null}
-                <View className="absolute left-2 bottom-2 bg-gray-900/65 px-2 py-0.5 rounded-full">
-                  <Text className="text-[10px] font-bold text-white">Backdrop</Text>
-                </View>
-              </View>
-              <Text className="text-[13px] font-bold text-gray-900" numberOfLines={1}>
-                {backdrop.label}
+        <Animated.View entering={FadeInDown.delay(180).duration(380)}>
+          <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
+            <View>
+              <Text className="text-lg font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
+                Creative Backgrounds
               </Text>
-            </Pressable>
-          ))}
+              <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                Aura gradients and editorial textures for your canvas
+              </Text>
+            </View>
+          </View>
 
-          {filteredGradients.map((grad) => (
-            <Pressable
-              key={grad.id}
-              onPress={() => onSelectGradientBackground(grad)}
-              className="w-[118px] gap-1.5"
-            >
-              <View className="w-[118px] h-[136px] rounded-2xl overflow-hidden relative bg-gray-100 border border-black/10">
-                <LinearGradient
-                  colors={grad.colors}
-                  start={{ x: 0, y: 0 }}
-                  end={grad.direction === 'diagonal' ? { x: 1, y: 1 } : { x: 0, y: 1 }}
-                  style={{ width: '100%', height: '100%' }}
-                >
-                  {grad.glowColor ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="px-[18px] gap-3"
+          >
+            {CREATIVE_BACKDROPS.map((backdrop) => (
+              <AnimatedScalePressable
+                key={backdrop.id}
+                onPress={() => onSelectBackdropBackground(backdrop)}
+                className="w-[118px] gap-1.5"
+              >
+                <View className="w-[118px] h-[136px] rounded-2xl overflow-hidden relative bg-gray-100 dark:bg-[#141821] border border-black/10 dark:border-[#272E3F]">
+                  <Image
+                    source={{ uri: backdrop.imageUrl }}
+                    className="w-full h-full"
+                    resizeMode="cover"
+                  />
+                  {backdrop.overlayColor ? (
                     <View
-                      className="absolute w-[84px] h-[84px] rounded-full -top-[18px] -right-[18px]"
-                      style={{ backgroundColor: grad.glowColor }}
+                      className="absolute inset-0"
+                      style={{ backgroundColor: backdrop.overlayColor }}
                     />
                   ) : null}
-                  <View className="absolute left-2 bottom-2 bg-gray-900/65 px-2 py-0.5 rounded-full">
-                    <Text className="text-[10px] font-bold text-white">Aura</Text>
+                  <View className="absolute left-2 bottom-2 bg-gray-900/75 px-2 py-0.5 rounded-full">
+                    <Text className="text-[10px] font-bold text-white">Backdrop</Text>
                   </View>
-                </LinearGradient>
-              </View>
-              <Text className="text-[13px] font-bold text-gray-900" numberOfLines={1}>
-                {grad.label}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+                </View>
+                <Text
+                  className="text-[13px] font-bold text-gray-900 dark:text-slate-200"
+                  numberOfLines={1}
+                >
+                  {backdrop.label}
+                </Text>
+              </AnimatedScalePressable>
+            ))}
+
+            {BACKGROUND_GRADIENTS.map((grad) => (
+              <AnimatedScalePressable
+                key={grad.id}
+                onPress={() => onSelectGradientBackground(grad)}
+                className="w-[118px] gap-1.5"
+              >
+                <View className="w-[118px] h-[136px] rounded-2xl overflow-hidden relative bg-gray-100 dark:bg-[#141821] border border-black/10 dark:border-[#272E3F]">
+                  <LinearGradient
+                    colors={grad.colors}
+                    start={{ x: 0, y: 0 }}
+                    end={grad.direction === 'diagonal' ? { x: 1, y: 1 } : { x: 0, y: 1 }}
+                    style={{ width: '100%', height: '100%' }}
+                  >
+                    {grad.glowColor ? (
+                      <View
+                        className="absolute w-[84px] h-[84px] rounded-full -top-[18px] -right-[18px]"
+                        style={{ backgroundColor: grad.glowColor }}
+                      />
+                    ) : null}
+                    <View className="absolute left-2 bottom-2 bg-gray-900/75 px-2 py-0.5 rounded-full">
+                      <Text className="text-[10px] font-bold text-white">Aura</Text>
+                    </View>
+                  </LinearGradient>
+                </View>
+                <Text
+                  className="text-[13px] font-bold text-gray-900 dark:text-slate-200"
+                  numberOfLines={1}
+                >
+                  {grad.label}
+                </Text>
+              </AnimatedScalePressable>
+            ))}
+          </ScrollView>
+        </Animated.View>
 
         {/* Top Popular Categories */}
-        <View className="px-[18px] mt-6 mb-3">
-          <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
-            Top Popular Categories
-          </Text>
-          <Text className="text-xs text-gray-500 mt-0.5">
-            Browse and collect assets to use in your next edit
-          </Text>
-        </View>
+        <Animated.View entering={FadeInDown.delay(250).duration(380)}>
+          <View className="px-[18px] mt-6 mb-3">
+            <Text className="text-lg font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
+              Top Popular Categories
+            </Text>
+            <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+              Quick-launch classic social sizes
+            </Text>
+          </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="px-[18px] gap-3"
-        >
-          {filteredCategories.map((cat) => (
-            <Pressable
-              key={cat.id}
-              onPress={() => handleCategoryPress(cat)}
-              className="items-center w-[106px]"
-            >
-              <View className="w-[106px] h-[106px] rounded-2xl overflow-hidden mb-2">
-                <LinearGradient
-                  colors={cat.gradientColors}
-                  start={{ x: 0.1, y: 0 }}
-                  end={{ x: 0.9, y: 1 }}
-                  style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
-                >
-                  <Ionicons
-                    name={getBrandIcon(cat.brand)}
-                    size={44}
-                    color="#FFFFFF"
-                  />
-                </LinearGradient>
-              </View>
-              <Text className="text-[13px] font-semibold text-gray-900">{cat.title}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="px-[18px] gap-3"
+          >
+            {POPULAR_CATEGORIES.map((cat) => (
+              <AnimatedScalePressable
+                key={cat.id}
+                onPress={() => handleCategoryPress(cat)}
+                className="items-center w-[106px]"
+              >
+                <View className="w-[106px] h-[106px] rounded-2xl overflow-hidden mb-2 border border-black/5 dark:border-[#272E3F]">
+                  <LinearGradient
+                    colors={cat.gradientColors}
+                    start={{ x: 0.1, y: 0 }}
+                    end={{ x: 0.9, y: 1 }}
+                    style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Ionicons
+                      name={getBrandIcon(cat.brand)}
+                      size={44}
+                      color="#FFFFFF"
+                    />
+                  </LinearGradient>
+                </View>
+                <Text className="text-[13px] font-semibold text-gray-900 dark:text-slate-200">
+                  {cat.title}
+                </Text>
+              </AnimatedScalePressable>
+            ))}
+          </ScrollView>
+        </Animated.View>
       </ScrollView>
-
-      {/* Floating 5-Item Bottom Navigation Bar */}
-      <View
-        className="absolute left-0 right-0 bottom-0 bg-white/95 border-t border-gray-100 pt-2"
-        style={{ paddingBottom: Math.max(10, insets.bottom) }}
-      >
-        <View className="flex-row items-center justify-around px-3">
-          <Pressable
-            onPress={() => handleNavPress('home')}
-            className="w-11 h-10 items-center justify-center"
-            hitSlop={6}
-          >
-            <Ionicons
-              name={activeTab === 'home' ? 'home' : 'home-outline'}
-              size={22}
-              color={activeTab === 'home' ? '#111827' : '#9CA3AF'}
-            />
-          </Pressable>
-
-          <Pressable
-            onPress={() => handleNavPress('explore')}
-            className="w-11 h-10 items-center justify-center"
-            hitSlop={6}
-          >
-            <Ionicons
-              name={activeTab === 'explore' ? 'compass' : 'compass-outline'}
-              size={24}
-              color={activeTab === 'explore' ? '#4F46E5' : '#9CA3AF'}
-            />
-          </Pressable>
-
-          {/* Elevated Center "+" Button */}
-          <Pressable
-            onPress={() => setCreateMenuVisible(true)}
-            className="-mt-3"
-            accessibilityRole="button"
-            accessibilityLabel="Create or pick photo"
-          >
-            <View className="w-[52px] h-[52px] rounded-full bg-gray-100 border border-gray-200 items-center justify-center shadow-md">
-              <Feather name="plus" size={24} color="#111827" />
-            </View>
-          </Pressable>
-
-          <Pressable
-            onPress={() => handleNavPress('challenges')}
-            className="w-11 h-10 items-center justify-center"
-            hitSlop={6}
-          >
-            <Ionicons
-              name={activeTab === 'challenges' ? 'trophy' : 'trophy-outline'}
-              size={22}
-              color={activeTab === 'challenges' ? '#111827' : '#9CA3AF'}
-            />
-          </Pressable>
-
-          <Pressable
-            onPress={() => handleNavPress('profile')}
-            className="w-11 h-10 items-center justify-center"
-            hitSlop={6}
-          >
-            <Ionicons
-              name={activeTab === 'profile' ? 'person' : 'person-outline'}
-              size={22}
-              color={activeTab === 'profile' ? '#111827' : '#9CA3AF'}
-            />
-          </Pressable>
-        </View>
-      </View>
 
       {/* Create Action Sheet Modal */}
       <Modal
@@ -451,35 +362,39 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         animationType="fade"
         onRequestClose={() => setCreateMenuVisible(false)}
       >
-        <View className="flex-1 bg-gray-900/35 justify-end">
+        <View className="flex-1 bg-black/50 justify-end">
           <Pressable
             className="flex-1"
             onPress={() => setCreateMenuVisible(false)}
           />
           <View
-            className="bg-white rounded-t-[22px] px-5 pt-2.5"
+            className="bg-white dark:bg-[#141821] border-t border-gray-200 dark:border-[#272E3F] rounded-t-[22px] px-5 pt-2.5"
             style={{ paddingBottom: Math.max(20, insets.bottom + 10) }}
           >
-            <View className="w-9 h-1 rounded-full bg-gray-300 self-center mb-3.5" />
-            <Text className="text-[17px] font-bold text-gray-900 mb-3">Start Creating</Text>
+            <View className="w-9 h-1 rounded-full bg-gray-300 dark:bg-[#364056] self-center mb-3.5" />
+            <Text className="text-[17px] font-bold text-gray-900 dark:text-slate-100 mb-3">
+              Start Creating
+            </Text>
 
             <Pressable
               onPress={() => {
                 setCreateMenuVisible(false);
                 onImportPhoto();
               }}
-              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 bg-white mb-2.5"
+              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 dark:border-[#272E3F] bg-white dark:bg-[#1C2230] mb-2.5"
             >
-              <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
-                <Feather name="image" size={18} color="#111827" />
+              <View className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-[#252D3F] items-center justify-center mr-3">
+                <Feather name="image" size={18} color={colors.textPrimary} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900">Edit a Photo</Text>
-                <Text className="text-xs text-gray-500 mt-0.5">
+                <Text className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                  Edit a Photo
+                </Text>
+                <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                   Pick from your gallery and auto-size canvas
                 </Text>
               </View>
-              <Feather name="chevron-right" size={18} color="#9CA3AF" />
+              <Feather name="chevron-right" size={18} color={colors.textMuted} />
             </Pressable>
 
             <Pressable
@@ -487,18 +402,20 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 setCreateMenuVisible(false);
                 onCreateBlankCanvas(1080, 1080, 'Creative Canvas');
               }}
-              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 bg-white mb-2.5"
+              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 dark:border-[#272E3F] bg-white dark:bg-[#1C2230] mb-2.5"
             >
-              <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
-                <Feather name="plus-square" size={18} color="#111827" />
+              <View className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-[#252D3F] items-center justify-center mr-3">
+                <Feather name="plus-square" size={18} color={colors.textPrimary} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900">Creative Aura Canvas (1:1)</Text>
-                <Text className="text-xs text-gray-500 mt-0.5">
+                <Text className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                  Creative Aura Canvas (1:1)
+                </Text>
+                <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                   Start with aura backdrop, elements, fonts, and stickers
                 </Text>
               </View>
-              <Feather name="chevron-right" size={18} color="#9CA3AF" />
+              <Feather name="chevron-right" size={18} color={colors.textMuted} />
             </Pressable>
 
             <Pressable
@@ -506,18 +423,20 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 setCreateMenuVisible(false);
                 onOpenStickersFlow();
               }}
-              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 bg-white mb-2.5"
+              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 dark:border-[#272E3F] bg-white dark:bg-[#1C2230] mb-2.5"
             >
-              <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
-                <Ionicons name="sparkles-outline" size={18} color="#111827" />
+              <View className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-[#252D3F] items-center justify-center mr-3">
+                <Ionicons name="sparkles-outline" size={18} color={colors.textPrimary} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900">Browse Elements & Stickers</Text>
-                <Text className="text-xs text-gray-500 mt-0.5">
+                <Text className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                  Browse Elements & Stickers
+                </Text>
+                <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                   Badges, vector shapes, icons, and sticker search
                 </Text>
               </View>
-              <Feather name="chevron-right" size={18} color="#9CA3AF" />
+              <Feather name="chevron-right" size={18} color={colors.textMuted} />
             </Pressable>
 
             <Pressable
@@ -525,18 +444,20 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 setCreateMenuVisible(false);
                 onOpenStudio();
               }}
-              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 bg-white mb-2.5"
+              className="flex-row items-center p-3 rounded-[14px] border border-gray-200 dark:border-[#272E3F] bg-white dark:bg-[#1C2230] mb-2.5"
             >
-              <View className="w-10 h-10 rounded-xl bg-gray-100 items-center justify-center mr-3">
-                <Feather name="grid" size={18} color="#111827" />
+              <View className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-[#252D3F] items-center justify-center mr-3">
+                <Feather name="grid" size={18} color={colors.textPrimary} />
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-gray-900">Elements & Drafts</Text>
-                <Text className="text-xs text-gray-500 mt-0.5">
+                <Text className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                  Elements & Drafts
+                </Text>
+                <Text className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                   Browse canvas sizes, elements, and recent projects
                 </Text>
               </View>
-              <Feather name="chevron-right" size={18} color="#9CA3AF" />
+              <Feather name="chevron-right" size={18} color={colors.textMuted} />
             </Pressable>
           </View>
         </View>

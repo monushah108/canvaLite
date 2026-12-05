@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { STICKER_CATALOG, THEME, type StickerCatalogItem } from '@/constants/theme';
+import { STICKER_CATALOG, type StickerCatalogItem } from '@/constants/theme';
+import { useAppTheme } from '@/store/useThemeStore';
 import type { StickerId } from '@/types/canvas';
 import {
   getTenorApiKey,
@@ -50,6 +51,7 @@ export const StickersModal: React.FC<StickersModalProps> = ({
   onSelectRemoteSticker,
 }) => {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const [activeTab, setActiveTab] = useState<StickerTab>('discover');
 
   const [tenorKey, setTenorKey] = useState('');
@@ -125,9 +127,9 @@ export const StickersModal: React.FC<StickersModalProps> = ({
             onSelectStudioSticker(item.id);
             onClose();
           }}
-          className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder bg-white p-2 items-center"
+          className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821] p-2 items-center"
         >
-          <View className="w-full h-[68px] rounded-[10px] bg-canvasSubtle items-center justify-center mb-1.5 px-1">
+          <View className="w-full h-[68px] rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center mb-1.5 px-1">
             <View
               className="px-2.5 py-1.5 rounded-full max-w-[96%]"
               style={{ backgroundColor: item.defaultColor }}
@@ -140,7 +142,10 @@ export const StickersModal: React.FC<StickersModalProps> = ({
               </Text>
             </View>
           </View>
-          <Text className="text-[11px] font-semibold text-inkPrimary" numberOfLines={1}>
+          <Text
+            className="text-[11px] font-semibold text-inkPrimary dark:text-slate-100"
+            numberOfLines={1}
+          >
             {item.name}
           </Text>
         </Pressable>
@@ -154,17 +159,20 @@ export const StickersModal: React.FC<StickersModalProps> = ({
           onSelectStudioSticker(item.id);
           onClose();
         }}
-        className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder bg-white p-2 items-center"
+        className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821] p-2 items-center"
       >
-        <View className="w-full h-[68px] rounded-[10px] bg-canvasSubtle items-center justify-center mb-1.5 px-1">
+        <View className="w-full h-[68px] rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center mb-1.5 px-1">
           <View
             className="w-12 h-12 rounded-full items-center justify-center"
-            style={{ backgroundColor: `${item.defaultColor}18` }}
+            style={{ backgroundColor: `${item.defaultColor}22` }}
           >
             <Ionicons name={iconName} size={28} color={item.defaultColor} />
           </View>
         </View>
-        <Text className="text-[11px] font-semibold text-inkPrimary" numberOfLines={1}>
+        <Text
+          className="text-[11px] font-semibold text-inkPrimary dark:text-slate-100"
+          numberOfLines={1}
+        >
           {item.name}
         </Text>
       </Pressable>
@@ -177,16 +185,19 @@ export const StickersModal: React.FC<StickersModalProps> = ({
         onSelectRemoteSticker(item);
         onClose();
       }}
-      className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder bg-white p-2 items-center"
+      className="flex-1 max-w-[32%] rounded-[14px] border border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821] p-2 items-center"
     >
-      <View className="w-full h-[78px] rounded-[10px] bg-canvasSubtle items-center justify-center p-1.5 mb-1.5 overflow-hidden">
+      <View className="w-full h-[78px] rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center p-1.5 mb-1.5 overflow-hidden">
         <Image
           source={{ uri: item.previewUrl }}
           className="w-full h-full"
           resizeMode="contain"
         />
       </View>
-      <Text className="text-[11px] font-semibold text-inkPrimary" numberOfLines={1}>
+      <Text
+        className="text-[11px] font-semibold text-inkPrimary dark:text-slate-100"
+        numberOfLines={1}
+      >
         {item.title}
       </Text>
     </Pressable>
@@ -201,30 +212,32 @@ export const StickersModal: React.FC<StickersModalProps> = ({
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
-        className="flex-1 bg-inkPrimary/35 justify-end"
+        className="flex-1 bg-black/55 justify-end"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <Pressable className="flex-1" onPress={onClose} />
         <View
-          className="bg-white rounded-t-[22px] border-t border-canvasBorder h-[76%] pt-2.5"
+          className="bg-white dark:bg-[#141821] rounded-t-[22px] border-t border-canvasBorder dark:border-[#272E3F] h-[76%] pt-2.5"
           style={{ paddingBottom: Math.max(16, insets.bottom + 8) }}
         >
-          <View className="w-9 h-1 rounded-full bg-canvasBorderStrong self-center mb-3" />
+          <View className="w-9 h-1 rounded-full bg-canvasBorderStrong dark:bg-[#364056] self-center mb-3" />
 
           {/* Header Tabs */}
-          <View className="flex-row items-center justify-between px-4 pb-3 border-b border-canvasBorder">
+          <View className="flex-row items-center justify-between px-4 pb-3 border-b border-canvasBorder dark:border-[#272E3F]">
             <View className="flex-row gap-2">
               <Pressable
                 onPress={() => setActiveTab('discover')}
                 className={`px-3.5 py-1.5 rounded-full border ${
                   activeTab === 'discover'
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    activeTab === 'discover' ? 'text-white' : 'text-inkPrimary'
+                    activeTab === 'discover'
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Discover Stickers
@@ -235,13 +248,15 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                 onPress={() => setActiveTab('studio')}
                 className={`px-3.5 py-1.5 rounded-full border ${
                   activeTab === 'studio'
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    activeTab === 'studio' ? 'text-white' : 'text-inkPrimary'
+                    activeTab === 'studio'
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Elements
@@ -255,24 +270,24 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                   onPress={() => setShowKeyEditor((prev) => !prev)}
                   className={`w-8 h-8 rounded-full border items-center justify-center ${
                     tenorKey
-                      ? 'bg-inkPrimary border-inkPrimary'
-                      : 'bg-canvasSubtle border-canvasBorder'
+                      ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                      : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                   }`}
                   hitSlop={8}
                 >
                   <Feather
                     name="key"
                     size={14}
-                    color={tenorKey ? THEME.accentText : THEME.textSecondary}
+                    color={tenorKey ? colors.accentText : colors.textSecondary}
                   />
                 </Pressable>
               ) : null}
               <Pressable
                 onPress={onClose}
-                className="w-8 h-8 rounded-full bg-canvasSubtle items-center justify-center"
+                className="w-8 h-8 rounded-full bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center"
                 hitSlop={8}
               >
-                <Feather name="x" size={18} color={THEME.textPrimary} />
+                <Feather name="x" size={18} color={colors.textPrimary} />
               </Pressable>
             </View>
           </View>
@@ -280,11 +295,11 @@ export const StickersModal: React.FC<StickersModalProps> = ({
           {activeTab === 'discover' ? (
             <View className="flex-1">
               {showKeyEditor ? (
-                <View className="mx-3.5 mt-3 p-3 rounded-xl bg-canvasSubtle border border-canvasBorder">
-                  <Text className="text-[13px] font-bold text-inkPrimary">
+                <View className="mx-3.5 mt-3 p-3 rounded-xl bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
+                  <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
                     Optional Tenor API v2 Key
                   </Text>
-                  <Text className="text-[11px] text-inkMuted mt-1 leading-4">
+                  <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-1 leading-4">
                     Stickers already work out of the box. Paste a Google Tenor API v2 key here
                     if you want to switch to Tenor’s catalog.
                   </Text>
@@ -292,39 +307,43 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                     value={keyInput}
                     onChangeText={setKeyInput}
                     placeholder="Optional Tenor API Key (leave empty for default)..."
-                    placeholderTextColor={THEME.textMuted}
+                    placeholderTextColor={colors.textMuted}
                     autoCapitalize="none"
                     autoCorrect={false}
-                    className="h-9 rounded-[10px] border border-canvasBorderStrong bg-white px-2.5 text-xs text-inkPrimary mt-2"
+                    className="h-9 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-white dark:bg-[#141821] px-2.5 text-xs text-inkPrimary dark:text-slate-100 mt-2"
                   />
                   <View className="flex-row justify-end gap-2 mt-2.5">
                     <Pressable
                       onPress={() => setShowKeyEditor(false)}
                       className="px-3 py-1.5 rounded-lg"
                     >
-                      <Text className="text-xs font-semibold text-inkSecondary">Cancel</Text>
+                      <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                        Cancel
+                      </Text>
                     </Pressable>
                     <Pressable
                       onPress={() => void handleSaveKey()}
-                      className="px-3.5 py-1.5 rounded-lg bg-inkPrimary"
+                      className="px-3.5 py-1.5 rounded-lg bg-inkPrimary dark:bg-slate-100"
                     >
-                      <Text className="text-xs font-semibold text-white">Apply</Text>
+                      <Text className="text-xs font-semibold text-white dark:text-slate-900">
+                        Apply
+                      </Text>
                     </Pressable>
                   </View>
                 </View>
               ) : null}
 
               {/* Search Bar */}
-              <View className="flex-row items-center gap-2 mx-3.5 mt-3 pl-3 pr-1.5 h-[42px] rounded-xl bg-canvasSubtle border border-canvasBorder">
-                <Feather name="search" size={16} color={THEME.textMuted} />
+              <View className="flex-row items-center gap-2 mx-3.5 mt-3 pl-3 pr-1.5 h-[42px] rounded-xl bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
+                <Feather name="search" size={16} color={colors.textMuted} />
                 <TextInput
                   value={searchText}
                   onChangeText={setSearchText}
                   onSubmitEditing={handleSearchSubmit}
                   returnKeyType="search"
                   placeholder="Search stickers (e.g. heart, sparkle, cat)..."
-                  placeholderTextColor={THEME.textMuted}
-                  className="flex-1 text-[13px] text-inkPrimary"
+                  placeholderTextColor={colors.textMuted}
+                  className="flex-1 text-[13px] text-inkPrimary dark:text-slate-100"
                 />
                 {searchText.length > 0 ? (
                   <Pressable
@@ -335,14 +354,16 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                     }}
                     hitSlop={8}
                   >
-                    <Feather name="x-circle" size={16} color={THEME.textMuted} />
+                    <Feather name="x-circle" size={16} color={colors.textMuted} />
                   </Pressable>
                 ) : null}
                 <Pressable
                   onPress={handleSearchSubmit}
-                  className="bg-inkPrimary px-3 py-1.5 rounded-[10px]"
+                  className="bg-inkPrimary dark:bg-slate-100 px-3 py-1.5 rounded-[10px]"
                 >
-                  <Text className="text-xs font-semibold text-white">Search</Text>
+                  <Text className="text-xs font-semibold text-white dark:text-slate-900">
+                    Search
+                  </Text>
                 </Pressable>
               </View>
 
@@ -361,13 +382,15 @@ export const StickersModal: React.FC<StickersModalProps> = ({
                       onPress={() => handleSelectCategory(cat.id, cat.query)}
                       className={`px-3 py-1.5 rounded-full border ${
                         active
-                          ? 'bg-inkPrimary border-inkPrimary'
-                          : 'bg-canvasSubtle border-canvasBorder'
+                          ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                          : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                       }`}
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          active ? 'text-white' : 'text-inkSecondary'
+                          active
+                            ? 'text-white dark:text-slate-900'
+                            : 'text-inkSecondary dark:text-slate-300'
                         }`}
                       >
                         {cat.label}
@@ -379,26 +402,28 @@ export const StickersModal: React.FC<StickersModalProps> = ({
 
               {isLoading ? (
                 <View className="flex-1 items-center justify-center gap-2.5 px-6">
-                  <ActivityIndicator size="small" color={THEME.textPrimary} />
-                  <Text className="text-[13px] text-inkMuted text-center">
+                  <ActivityIndicator size="small" color={colors.textPrimary} />
+                  <Text className="text-[13px] text-inkMuted dark:text-slate-400 text-center">
                     Loading stickers…
                   </Text>
                 </View>
               ) : errorMsg ? (
                 <View className="flex-1 items-center justify-center gap-2.5 px-6">
-                  <Feather name="alert-circle" size={22} color={THEME.danger} />
-                  <Text className="text-[13px] text-red-600 text-center">{errorMsg}</Text>
+                  <Feather name="alert-circle" size={22} color={colors.danger} />
+                  <Text className="text-[13px] text-red-500 text-center">{errorMsg}</Text>
                   <Pressable
                     onPress={() => void runStickerSearch(searchText)}
-                    className="px-4 py-2 rounded-full bg-inkPrimary"
+                    className="px-4 py-2 rounded-full bg-inkPrimary dark:bg-slate-100"
                   >
-                    <Text className="text-xs font-semibold text-white">Retry</Text>
+                    <Text className="text-xs font-semibold text-white dark:text-slate-900">
+                      Retry
+                    </Text>
                   </Pressable>
                 </View>
               ) : remoteResults.length === 0 ? (
                 <View className="flex-1 items-center justify-center gap-2.5 px-6">
-                  <Feather name="smile" size={24} color={THEME.textMuted} />
-                  <Text className="text-[13px] text-inkMuted text-center">
+                  <Feather name="smile" size={24} color={colors.textMuted} />
+                  <Text className="text-[13px] text-inkMuted dark:text-slate-400 text-center">
                     No stickers found. Try another keyword like &quot;love&quot; or &quot;cat&quot;.
                   </Text>
                 </View>
@@ -417,18 +442,18 @@ export const StickersModal: React.FC<StickersModalProps> = ({
             </View>
           ) : (
             <View className="flex-1">
-              <View className="flex-row items-center gap-2 mx-3.5 mt-3 px-3 h-[42px] rounded-xl bg-canvasSubtle border border-canvasBorder">
-                <Feather name="search" size={16} color={THEME.textMuted} />
+              <View className="flex-row items-center gap-2 mx-3.5 mt-3 px-3 h-[42px] rounded-xl bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
+                <Feather name="search" size={16} color={colors.textMuted} />
                 <TextInput
                   value={studioSearch}
                   onChangeText={setStudioSearch}
                   placeholder="Filter elements, badges & icons..."
-                  placeholderTextColor={THEME.textMuted}
-                  className="flex-1 text-[13px] text-inkPrimary"
+                  placeholderTextColor={colors.textMuted}
+                  className="flex-1 text-[13px] text-inkPrimary dark:text-slate-100"
                 />
                 {studioSearch.length > 0 ? (
                   <Pressable onPress={() => setStudioSearch('')} hitSlop={8}>
-                    <Feather name="x-circle" size={16} color={THEME.textMuted} />
+                    <Feather name="x-circle" size={16} color={colors.textMuted} />
                   </Pressable>
                 ) : null}
               </View>

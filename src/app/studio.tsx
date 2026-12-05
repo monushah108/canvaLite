@@ -15,18 +15,22 @@ import {
 import { Feather, Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AnimatedScalePressable } from '@/components/ui/AnimatedScalePressable';
 import { AppLogoMark } from '@/components/ui/AppLogoMark';
+import { LoadingScreen } from '@/components/ui/LoadingScreen';
+import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
 import {
   BACKGROUND_GRADIENTS,
   CANVAS_PRESETS,
   SHAPE_OPTIONS,
   STICKER_CATALOG,
-  THEME,
   type ShapeOptionItem,
   type StickerCatalogItem,
 } from '@/constants/theme';
 import { useCanvasStore } from '@/store/useCanvasStore';
+import { useAppTheme } from '@/store/useThemeStore';
 import type { CanvasPreset, DraftSummary } from '@/types/canvas';
 import {
   deleteDraftDocument,
@@ -57,6 +61,7 @@ function getPreviewBoxDimensions(width: number, height: number): { w: number; h:
 
 export default function StudioScreen() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const initNewCanvas = useCanvasStore((s) => s.initNewCanvas);
   const addShapeLayer = useCanvasStore((s) => s.addShapeLayer);
   const addStickerLayer = useCanvasStore((s) => s.addStickerLayer);
@@ -264,26 +269,34 @@ export default function StudioScreen() {
   };
 
   return (
-    <View className="flex-1 bg-canvasBg" style={{ paddingTop: insets.top }}>
+    <View
+      className="flex-1 bg-canvasBg dark:bg-[#0B0D12]"
+      style={{ paddingTop: insets.top }}
+    >
       {/* Top Header */}
-      <View className="flex-row items-center justify-between px-[18px] py-3.5 bg-white border-b border-canvasBorder">
+      <View className="flex-row items-center justify-between px-[18px] py-3.5 bg-white dark:bg-[#0F1219] border-b border-canvasBorder dark:border-[#1E2433]">
         <View className="flex-row items-center gap-3">
           <Pressable
             onPress={() => router.back()}
-            className="w-9 h-9 rounded-[10px] bg-canvasSubtle border border-canvasBorder items-center justify-center"
+            className="w-9 h-9 rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F] items-center justify-center"
             hitSlop={8}
           >
-            <Feather name="arrow-left" size={18} color={THEME.textPrimary} />
+            <Feather name="arrow-left" size={18} color={colors.textPrimary} />
           </Pressable>
           <AppLogoMark size="sm" showWordmark />
         </View>
-        <Pressable
-          onPress={handleBlankCanvas}
-          className="flex-row items-center gap-1.5 bg-inkPrimary px-3.5 py-[9px] rounded-full"
-        >
-          <Feather name="plus" size={16} color={THEME.accentText} />
-          <Text className="text-[13px] font-semibold text-white">Blank</Text>
-        </Pressable>
+        <View className="flex-row items-center gap-2">
+          <ThemeToggleButton compact />
+          <Pressable
+            onPress={handleBlankCanvas}
+            className="flex-row items-center gap-1.5 bg-inkPrimary dark:bg-slate-100 px-3.5 py-[9px] rounded-full"
+          >
+            <Feather name="plus" size={16} color={colors.accentText} />
+            <Text className="text-[13px] font-semibold text-white dark:text-slate-900">
+              Blank
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView
@@ -293,181 +306,218 @@ export default function StudioScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Import Photo Primary Card */}
-        <Pressable
-          onPress={handleImportPhoto}
-          disabled={isImporting}
-          className="flex-row items-center mx-5 p-3.5 rounded-[14px] bg-white border border-canvasBorder"
-        >
-          <View className="w-[42px] h-[42px] rounded-xl bg-canvasSubtle border border-canvasBorder items-center justify-center mr-3">
-            {isImporting ? (
-              <ActivityIndicator size="small" color={THEME.textPrimary} />
-            ) : (
-              <Feather name="image" size={20} color={THEME.textPrimary} />
-            )}
-          </View>
-          <View className="flex-1 mr-2">
-            <Text className="text-[15px] font-bold text-inkPrimary">Import Photo to Edit</Text>
-            <Text className="text-xs text-inkMuted mt-0.5">
-              Auto-sizes canvas to match your photo’s exact aspect ratio
-            </Text>
-          </View>
-          <Feather name="chevron-right" size={18} color={THEME.textMuted} />
-        </Pressable>
+        <Animated.View entering={FadeInDown.delay(40).duration(360)}>
+          <AnimatedScalePressable
+            onPress={handleImportPhoto}
+            disabled={isImporting}
+            className="flex-row items-center mx-5 p-3.5 rounded-[14px] bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F]"
+          >
+            <View className="w-[42px] h-[42px] rounded-xl bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F] items-center justify-center mr-3">
+              {isImporting ? (
+                <ActivityIndicator size="small" color={colors.textPrimary} />
+              ) : (
+                <Feather name="image" size={20} color={colors.textPrimary} />
+              )}
+            </View>
+            <View className="flex-1 mr-2">
+              <Text className="text-[15px] font-bold text-inkPrimary dark:text-slate-100">
+                Import Photo to Edit
+              </Text>
+              <Text className="text-xs text-inkMuted dark:text-slate-400 mt-0.5">
+                Auto-sizes canvas to match your photo’s exact aspect ratio
+              </Text>
+            </View>
+            <Feather name="chevron-right" size={18} color={colors.textMuted} />
+          </AnimatedScalePressable>
+        </Animated.View>
 
         {/* Aspect Ratio Presets */}
-        <View className="flex-row items-center justify-between px-5 mt-[22px] mb-3">
-          <Text className="text-[15px] font-bold text-inkPrimary">Quick-Start Presets</Text>
-        </View>
+        <Animated.View entering={FadeInDown.delay(100).duration(360)}>
+          <View className="flex-row items-center justify-between px-5 mt-[22px] mb-3">
+            <Text className="text-[15px] font-bold text-inkPrimary dark:text-slate-100">
+              Quick-Start Presets
+            </Text>
+          </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="px-5 gap-2.5"
-        >
-          {CANVAS_PRESETS.map((preset) => {
-            const box = getPreviewBoxDimensions(preset.width, preset.height);
-            return (
-              <Pressable
-                key={preset.id}
-                onPress={() => handleSelectPreset(preset)}
-                className="w-[132px] p-3 rounded-[14px] bg-white border border-canvasBorder"
-              >
-                <View className="h-[68px] rounded-[10px] bg-canvasSubtle items-center justify-center mb-2.5">
-                  <View
-                    className="rounded border-[1.5px] border-inkPrimary bg-white"
-                    style={{ width: box.w, height: box.h }}
-                  />
-                </View>
-                <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
-                  {preset.label}
-                </Text>
-                <Text className="text-[11px] text-inkMuted mt-0.5">
-                  {preset.aspectRatioLabel} · {preset.subtitle}
-                </Text>
-              </Pressable>
-            );
-          })}
-
-          <Pressable
-            onPress={() => setCustomModalVisible(true)}
-            className="w-[132px] p-3 rounded-[14px] bg-white border border-canvasBorder"
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="px-5 gap-2.5"
           >
-            <View className="h-[68px] rounded-[10px] bg-canvasSubtle items-center justify-center mb-2.5">
-              <View className="w-11 h-11 rounded-[10px] border border-dashed border-canvasBorderStrong items-center justify-center">
-                <Feather name="sliders" size={18} color={THEME.textPrimary} />
-              </View>
-            </View>
-            <Text className="text-[13px] font-bold text-inkPrimary">Custom Size</Text>
-            <Text className="text-[11px] text-inkMuted mt-0.5">Width × Height px</Text>
-          </Pressable>
-        </ScrollView>
-
-        {/* Design Elements */}
-        <View className="flex-row items-center justify-between px-5 mt-[26px] mb-3">
-          <Text className="text-[15px] font-bold text-inkPrimary">Design Elements</Text>
-          <View className="flex-row gap-1.5">
-            {(['Shapes', 'Badges'] as const).map((cat) => {
-              const active = elementFilter === cat;
+            {CANVAS_PRESETS.map((preset) => {
+              const box = getPreviewBoxDimensions(preset.width, preset.height);
               return (
-                <Pressable
-                  key={cat}
-                  onPress={() => setElementFilter(cat)}
-                  className={`px-2.5 py-1 rounded-full border ${
-                    active
-                      ? 'bg-inkPrimary border-inkPrimary'
-                      : 'bg-canvasSubtle border-canvasBorder'
-                  }`}
+                <AnimatedScalePressable
+                  key={preset.id}
+                  onPress={() => handleSelectPreset(preset)}
+                  className="w-[132px] p-3 rounded-[14px] bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F]"
                 >
+                  <View className="h-[68px] rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center mb-2.5">
+                    <View
+                      className="rounded border-[1.5px] border-inkPrimary dark:border-slate-300 bg-white dark:bg-[#0F1219]"
+                      style={{ width: box.w, height: box.h }}
+                    />
+                  </View>
                   <Text
-                    className={`text-[11px] font-semibold ${
-                      active ? 'text-white' : 'text-inkSecondary'
-                    }`}
+                    className="text-[13px] font-bold text-inkPrimary dark:text-slate-100"
+                    numberOfLines={1}
                   >
-                    {cat}
+                    {preset.label}
                   </Text>
-                </Pressable>
+                  <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+                    {preset.aspectRatioLabel} · {preset.subtitle}
+                  </Text>
+                </AnimatedScalePressable>
               );
             })}
-          </View>
-        </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="px-5 gap-2.5"
-        >
-          {elementFilter === 'Shapes'
-            ? SHAPE_OPTIONS.map((shape) => (
-                <Pressable
-                  key={shape.id}
-                  onPress={() => handleSelectShapeElement(shape)}
-                  className="w-[112px] p-2.5 rounded-[14px] bg-white border border-canvasBorder"
-                >
-                  <View className="h-[76px] rounded-[10px] bg-canvasSubtle border border-canvasBorder items-center justify-center mb-2 px-1.5">
-                    <Ionicons name={shape.icon} size={30} color={shape.defaultColor} />
-                  </View>
-                  <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
-                    {shape.label}
-                  </Text>
-                  <Text className="text-[11px] text-inkMuted mt-0.5">Shape Element</Text>
-                </Pressable>
-              ))
-            : STICKER_CATALOG.map((item) => (
-                <Pressable
-                  key={item.id}
-                  onPress={() => handleSelectStickerElement(item)}
-                  className="w-[112px] p-2.5 rounded-[14px] bg-white border border-canvasBorder"
-                >
-                  <View className="h-[76px] rounded-[10px] bg-canvasSubtle border border-canvasBorder items-center justify-center mb-2 px-1.5">
-                    {item.kind === 'badge' ? (
-                      <View
-                        className="px-2 py-1 rounded-full max-w-[86px]"
-                        style={{ backgroundColor: item.defaultColor }}
-                      >
-                        <Text
-                          className="text-[9px] font-extrabold text-white tracking-wide"
-                          numberOfLines={1}
+            <AnimatedScalePressable
+              onPress={() => setCustomModalVisible(true)}
+              className="w-[132px] p-3 rounded-[14px] bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F]"
+            >
+              <View className="h-[68px] rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center mb-2.5">
+                <View className="w-11 h-11 rounded-[10px] border border-dashed border-canvasBorderStrong dark:border-[#364056] items-center justify-center">
+                  <Feather name="sliders" size={18} color={colors.textPrimary} />
+                </View>
+              </View>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Custom Size
+              </Text>
+              <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+                Width × Height px
+              </Text>
+            </AnimatedScalePressable>
+          </ScrollView>
+        </Animated.View>
+
+        {/* Design Elements */}
+        <Animated.View entering={FadeInDown.delay(160).duration(360)}>
+          <View className="flex-row items-center justify-between px-5 mt-[26px] mb-3">
+            <Text className="text-[15px] font-bold text-inkPrimary dark:text-slate-100">
+              Design Elements
+            </Text>
+            <View className="flex-row gap-1.5">
+              {(['Shapes', 'Badges'] as const).map((cat) => {
+                const active = elementFilter === cat;
+                return (
+                  <Pressable
+                    key={cat}
+                    onPress={() => setElementFilter(cat)}
+                    className={`px-2.5 py-1 rounded-full border ${
+                      active
+                        ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
+                    }`}
+                  >
+                    <Text
+                      className={`text-[11px] font-semibold ${
+                        active
+                          ? 'text-white dark:text-slate-900'
+                          : 'text-inkSecondary dark:text-slate-300'
+                      }`}
+                    >
+                      {cat}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="px-5 gap-2.5"
+          >
+            {elementFilter === 'Shapes'
+              ? SHAPE_OPTIONS.map((shape) => (
+                  <AnimatedScalePressable
+                    key={shape.id}
+                    onPress={() => handleSelectShapeElement(shape)}
+                    className="w-[112px] p-2.5 rounded-[14px] bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F]"
+                  >
+                    <View className="h-[76px] rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F] items-center justify-center mb-2 px-1.5">
+                      <Ionicons name={shape.icon} size={30} color={shape.defaultColor} />
+                    </View>
+                    <Text
+                      className="text-[13px] font-bold text-inkPrimary dark:text-slate-100"
+                      numberOfLines={1}
+                    >
+                      {shape.label}
+                    </Text>
+                    <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+                      Shape Element
+                    </Text>
+                  </AnimatedScalePressable>
+                ))
+              : STICKER_CATALOG.map((item) => (
+                  <AnimatedScalePressable
+                    key={item.id}
+                    onPress={() => handleSelectStickerElement(item)}
+                    className="w-[112px] p-2.5 rounded-[14px] bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F]"
+                  >
+                    <View className="h-[76px] rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F] items-center justify-center mb-2 px-1.5">
+                      {item.kind === 'badge' ? (
+                        <View
+                          className="px-2 py-1 rounded-full max-w-[86px]"
+                          style={{ backgroundColor: item.defaultColor }}
                         >
-                          {item.label}
-                        </Text>
-                      </View>
-                    ) : (
-                      <Ionicons
-                        name={item.previewIcon ?? 'sparkles'}
-                        size={28}
-                        color={item.defaultColor}
-                      />
-                    )}
-                  </View>
-                  <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
-                    {item.name}
-                  </Text>
-                  <Text className="text-[11px] text-inkMuted mt-0.5">
-                    {item.kind === 'badge' ? 'Badge' : 'Graphic'}
-                  </Text>
-                </Pressable>
-              ))}
-        </ScrollView>
+                          <Text
+                            className="text-[9px] font-extrabold text-white tracking-wide"
+                            numberOfLines={1}
+                          >
+                            {item.label}
+                          </Text>
+                        </View>
+                      ) : (
+                        <Ionicons
+                          name={item.previewIcon ?? 'sparkles'}
+                          size={28}
+                          color={item.defaultColor}
+                        />
+                      )}
+                    </View>
+                    <Text
+                      className="text-[13px] font-bold text-inkPrimary dark:text-slate-100"
+                      numberOfLines={1}
+                    >
+                      {item.name}
+                    </Text>
+                    <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
+                      {item.kind === 'badge' ? 'Badge' : 'Graphic'}
+                    </Text>
+                  </AnimatedScalePressable>
+                ))}
+          </ScrollView>
+        </Animated.View>
 
         {/* Recent Drafts */}
-        <View className="flex-row items-center justify-between px-5 mt-[26px] mb-3">
-          <Text className="text-[15px] font-bold text-inkPrimary">Recent Drafts</Text>
-          {drafts.length > 0 ? (
-            <Text className="text-xs font-semibold text-inkMuted">{drafts.length}</Text>
-          ) : null}
-        </View>
-
-        {isLoadingDrafts ? (
-          <View className="mx-5 py-9 px-6 rounded-2xl bg-white border border-canvasBorder items-center">
-            <ActivityIndicator size="small" color={THEME.textPrimary} />
+        <Animated.View entering={FadeInDown.delay(220).duration(360)}>
+          <View className="flex-row items-center justify-between px-5 mt-[26px] mb-3">
+            <Text className="text-[15px] font-bold text-inkPrimary dark:text-slate-100">
+              Recent Drafts
+            </Text>
+            {drafts.length > 0 ? (
+              <Text className="text-xs font-semibold text-inkMuted dark:text-slate-400">
+                {drafts.length}
+              </Text>
+            ) : null}
           </View>
-        ) : drafts.length === 0 ? (
-          <View className="mx-5 py-9 px-6 rounded-2xl bg-white border border-canvasBorder items-center">
-            <Feather name="folder" size={26} color={THEME.textMuted} />
-            <Text className="text-sm font-bold text-inkPrimary mt-2.5">
+
+          {isLoadingDrafts ? (
+            <View className="mx-5 h-44 rounded-2xl overflow-hidden border border-canvasBorder dark:border-[#272E3F]">
+              <LoadingScreen
+                label="Loading Recent Projects…"
+                subtitle="Reading saved drafts"
+              />
+            </View>
+          ) : drafts.length === 0 ? (
+          <View className="mx-5 py-9 px-6 rounded-2xl bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] items-center">
+            <Feather name="folder" size={26} color={colors.textMuted} />
+            <Text className="text-sm font-bold text-inkPrimary dark:text-slate-100 mt-2.5">
               No saved drafts yet
             </Text>
-            <Text className="text-xs text-inkMuted text-center mt-1 leading-[18px]">
+            <Text className="text-xs text-inkMuted dark:text-slate-400 text-center mt-1 leading-[18px]">
               Start a blank canvas or import a photo. Your edits save automatically when you leave the editor.
             </Text>
           </View>
@@ -476,11 +526,11 @@ export default function StudioScreen() {
             {drafts.map((draft) => (
               <View
                 key={draft.id}
-                className="w-[48%] rounded-[14px] bg-white border border-canvasBorder overflow-hidden relative"
+                className="w-[48%] rounded-[14px] bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] overflow-hidden relative"
               >
                 <Pressable onPress={() => void handleOpenDraft(draft)}>
                   <View
-                    className="h-[130px] border-b border-canvasBorder items-center justify-center"
+                    className="h-[130px] border-b border-canvasBorder dark:border-[#272E3F] items-center justify-center"
                     style={{ backgroundColor: draft.backgroundColor }}
                   >
                     {draft.thumbnailUri ? (
@@ -490,15 +540,18 @@ export default function StudioScreen() {
                         resizeMode="contain"
                       />
                     ) : (
-                      <Feather name="file" size={22} color={THEME.textMuted} />
+                      <Feather name="file" size={22} color={colors.textMuted} />
                     )}
                   </View>
 
                   <View className="p-2.5">
-                    <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
+                    <Text
+                      className="text-[13px] font-bold text-inkPrimary dark:text-slate-100"
+                      numberOfLines={1}
+                    >
                       {draft.title}
                     </Text>
-                    <Text className="text-[11px] text-inkMuted mt-0.5">
+                    <Text className="text-[11px] text-inkMuted dark:text-slate-400 mt-0.5">
                       {draft.width}×{draft.height} · {formatRelativeTime(draft.updatedAt)}
                     </Text>
                   </View>
@@ -506,17 +559,18 @@ export default function StudioScreen() {
 
                 <Pressable
                   onPress={() => handleDeleteDraft(draft)}
-                  className="absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-white/95 border border-canvasBorder items-center justify-center shadow-sm"
+                  className="absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-white/95 dark:bg-[#1C2230]/95 border border-canvasBorder dark:border-[#364056] items-center justify-center shadow-sm"
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={`Delete ${draft.title}`}
                 >
-                  <Feather name="trash-2" size={14} color={THEME.danger} />
+                  <Feather name="trash-2" size={14} color={colors.danger} />
                 </Pressable>
               </View>
             ))}
           </View>
         )}
+        </Animated.View>
       </ScrollView>
 
       {/* Custom Dimensions Modal */}
@@ -527,20 +581,22 @@ export default function StudioScreen() {
         onRequestClose={() => setCustomModalVisible(false)}
       >
         <KeyboardAvoidingView
-          className="flex-1 bg-inkPrimary/40 justify-center px-6"
+          className="flex-1 bg-black/55 justify-center px-6"
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          <View className="bg-white rounded-[18px] p-[18px] border border-canvasBorder">
+          <View className="bg-white dark:bg-[#141821] rounded-[18px] p-[18px] border border-canvasBorder dark:border-[#272E3F]">
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-base font-bold text-inkPrimary">Custom Canvas</Text>
+              <Text className="text-base font-bold text-inkPrimary dark:text-slate-100">
+                Custom Canvas
+              </Text>
               <Pressable onPress={() => setCustomModalVisible(false)} hitSlop={8}>
-                <Feather name="x" size={18} color={THEME.textPrimary} />
+                <Feather name="x" size={18} color={colors.textPrimary} />
               </Pressable>
             </View>
 
             <View className="flex-row items-center gap-2.5 mb-[18px]">
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-inkSecondary mb-1.5">
+                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300 mb-1.5">
                   Width (px)
                 </Text>
                 <TextInput
@@ -548,14 +604,14 @@ export default function StudioScreen() {
                   onChangeText={setCustomWidth}
                   keyboardType="number-pad"
                   maxLength={4}
-                  className="h-11 rounded-[10px] border border-canvasBorderStrong bg-canvasSubtle px-3 text-[15px] font-semibold text-inkPrimary"
+                  className="h-11 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230] px-3 text-[15px] font-semibold text-inkPrimary dark:text-slate-100"
                   placeholder="1080"
-                  placeholderTextColor={THEME.textMuted}
+                  placeholderTextColor={colors.textMuted}
                 />
               </View>
-              <Text className="text-base text-inkMuted mt-5">×</Text>
+              <Text className="text-base text-inkMuted dark:text-slate-400 mt-5">×</Text>
               <View className="flex-1">
-                <Text className="text-xs font-semibold text-inkSecondary mb-1.5">
+                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300 mb-1.5">
                   Height (px)
                 </Text>
                 <TextInput
@@ -563,18 +619,20 @@ export default function StudioScreen() {
                   onChangeText={setCustomHeight}
                   keyboardType="number-pad"
                   maxLength={4}
-                  className="h-11 rounded-[10px] border border-canvasBorderStrong bg-canvasSubtle px-3 text-[15px] font-semibold text-inkPrimary"
+                  className="h-11 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230] px-3 text-[15px] font-semibold text-inkPrimary dark:text-slate-100"
                   placeholder="1350"
-                  placeholderTextColor={THEME.textMuted}
+                  placeholderTextColor={colors.textMuted}
                 />
               </View>
             </View>
 
             <Pressable
               onPress={handleCreateCustom}
-              className="h-[46px] rounded-xl bg-inkPrimary items-center justify-center"
+              className="h-[46px] rounded-xl bg-inkPrimary dark:bg-slate-100 items-center justify-center"
             >
-              <Text className="text-sm font-bold text-white">Create Canvas</Text>
+              <Text className="text-sm font-bold text-white dark:text-slate-900">
+                Create Canvas
+              </Text>
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -587,10 +645,12 @@ export default function StudioScreen() {
         animationType="fade"
         onRequestClose={() => setPendingDeleteDraft(null)}
       >
-        <View className="flex-1 bg-inkPrimary/40 justify-center px-6">
-          <View className="bg-white rounded-[18px] p-[18px] border border-canvasBorder">
-            <Text className="text-base font-bold text-inkPrimary">Delete Project?</Text>
-            <Text className="text-xs text-inkMuted mt-1.5 leading-[18px]">
+        <View className="flex-1 bg-black/55 justify-center px-6">
+          <View className="bg-white dark:bg-[#141821] rounded-[18px] p-[18px] border border-canvasBorder dark:border-[#272E3F]">
+            <Text className="text-base font-bold text-inkPrimary dark:text-slate-100">
+              Delete Project?
+            </Text>
+            <Text className="text-xs text-inkMuted dark:text-slate-400 mt-1.5 leading-[18px]">
               Remove &quot;{pendingDeleteDraft?.title}&quot; from your recent projects? This cannot be undone.
             </Text>
 
@@ -598,9 +658,11 @@ export default function StudioScreen() {
               <Pressable
                 onPress={() => setPendingDeleteDraft(null)}
                 disabled={isDeletingDraft}
-                className="flex-1 h-11 rounded-xl border border-canvasBorderStrong bg-canvasSubtle items-center justify-center"
+                className="flex-1 h-11 rounded-xl border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230] items-center justify-center"
               >
-                <Text className="text-sm font-semibold text-inkPrimary">Cancel</Text>
+                <Text className="text-sm font-semibold text-inkPrimary dark:text-slate-100">
+                  Cancel
+                </Text>
               </Pressable>
 
               <Pressable

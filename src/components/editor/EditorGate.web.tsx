@@ -1,7 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
 import { WithSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
-import { THEME } from '@/constants/theme';
+import { LoadingScreen } from '@/components/ui/LoadingScreen';
 
 export const EditorGate: React.FC = () => {
   return (
@@ -11,12 +10,10 @@ export const EditorGate: React.FC = () => {
       }}
       getComponent={() => import('@/components/editor/EditorWorkspace')}
       fallback={
-        <View className="flex-1 bg-canvasBg items-center justify-center gap-2.5">
-          <ActivityIndicator size="small" color={THEME.textPrimary} />
-          <Text className="text-[13px] font-semibold text-inkSecondary">
-            Loading Canvas Engine…
-          </Text>
-        </View>
+        <LoadingScreen
+          label="Loading Canvas Engine…"
+          subtitle="Preparing Skia graphics & typography"
+        />
       }
     />
   );

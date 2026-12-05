@@ -21,8 +21,8 @@ import {
   resolveFontFamilies,
   SHAPE_OPTIONS,
   TEXT_STYLE_PRESETS,
-  THEME,
 } from '@/constants/theme';
+import { useAppTheme } from '@/store/useThemeStore';
 import type {
   BackgroundGradient,
   BackgroundPattern,
@@ -104,38 +104,44 @@ const ToolButton: React.FC<ToolButtonProps> = ({
   active = false,
   danger = false,
   onPress,
-}) => (
-  <Pressable
-    onPress={onPress}
-    className={`min-w-[68px] px-2.5 py-2 rounded-xl items-center justify-center gap-1 border ${
-      active ? 'bg-inkPrimary border-inkPrimary' : 'bg-white border-transparent'
-    }`}
-  >
-    <Feather
-      name={icon}
-      size={18}
-      color={
-        danger
-          ? THEME.danger
-          : active
-            ? THEME.accentText
-            : THEME.textPrimary
-      }
-    />
-    <Text
-      className={`text-[11px] font-semibold ${
-        danger
-          ? 'text-red-600'
-          : active
-            ? 'text-white'
-            : 'text-inkPrimary'
+}) => {
+  const { colors } = useAppTheme();
+
+  return (
+    <Pressable
+      onPress={onPress}
+      className={`min-w-[68px] px-2.5 py-2 rounded-xl items-center justify-center gap-1 border ${
+        active
+          ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+          : 'bg-white dark:bg-[#141821] border-transparent'
       }`}
-      numberOfLines={1}
     >
-      {label}
-    </Text>
-  </Pressable>
-);
+      <Feather
+        name={icon}
+        size={18}
+        color={
+          danger
+            ? colors.danger
+            : active
+              ? colors.accentText
+              : colors.textPrimary
+        }
+      />
+      <Text
+        className={`text-[11px] font-semibold ${
+          danger
+            ? 'text-red-600 dark:text-red-400'
+            : active
+              ? 'text-white dark:text-slate-900'
+              : 'text-inkPrimary dark:text-slate-100'
+        }`}
+        numberOfLines={1}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+};
 
 export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   selectedLayer,
@@ -162,6 +168,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onDeleteLayer,
 }) => {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const layerKey = `${selectedLayer?.id ?? 'none'}:${selectedLayer?.type ?? 'none'}`;
   const [panelState, setPanelState] = useState<{ layerKey: string; panel: ActivePanel }>({
     layerKey,
@@ -187,11 +194,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
     if (panel === 'shapes') {
       return (
-        <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+        <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
           <View className="flex-row items-center justify-between mb-2.5">
-            <Text className="text-[13px] font-bold text-inkPrimary">Graphic Elements</Text>
+            <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+              Graphic Elements
+            </Text>
             <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-              <Feather name="x" size={16} color={THEME.textMuted} />
+              <Feather name="x" size={16} color={colors.textMuted} />
             </Pressable>
           </View>
           <ScrollView
@@ -206,10 +215,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   onAddShape(item.id);
                   setPanel(null);
                 }}
-                className="flex-row items-center gap-1.5 px-3 py-2 rounded-[10px] border border-canvasBorderStrong bg-canvasSubtle"
+                className="flex-row items-center gap-1.5 px-3 py-2 rounded-[10px] border border-canvasBorderStrong dark:border-[#364056] bg-canvasSubtle dark:bg-[#1C2230]"
               >
                 <Ionicons name={item.icon} size={16} color={item.defaultColor} />
-                <Text className="text-[13px] font-semibold text-inkPrimary">{item.label}</Text>
+                <Text className="text-[13px] font-semibold text-inkPrimary dark:text-slate-100">
+                  {item.label}
+                </Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -220,7 +231,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (panel === 'background') {
       const currentPattern = canvasConfig.backgroundPattern ?? 'none';
       return (
-        <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+        <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
           <View className="flex-row items-center justify-between mb-2.5">
             <View className="flex-row gap-1.5">
               {(
@@ -238,13 +249,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => setBgTab(tab.id)}
                     className={`px-2.5 py-[5px] rounded-full border ${
                       active
-                        ? 'bg-inkPrimary border-inkPrimary'
-                        : 'bg-canvasSubtle border-canvasBorder'
+                        ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                     }`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        active ? 'text-white' : 'text-inkPrimary'
+                        active
+                          ? 'text-white dark:text-slate-900'
+                          : 'text-inkPrimary dark:text-slate-100'
                       }`}
                     >
                       {tab.label}
@@ -254,7 +267,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               })}
             </View>
             <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-              <Feather name="x" size={16} color={THEME.textMuted} />
+              <Feather name="x" size={16} color={colors.textMuted} />
             </Pressable>
           </View>
 
@@ -275,8 +288,8 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onChangeBackground(swatch)}
                     className={`w-8 h-8 rounded-full ${
                       isSelected
-                        ? 'border-[2.5px] border-inkPrimary'
-                        : 'border border-canvasBorderStrong'
+                        ? 'border-[2.5px] border-inkPrimary dark:border-white'
+                        : 'border border-canvasBorderStrong dark:border-[#364056]'
                     }`}
                     style={{ backgroundColor: swatch }}
                   />
@@ -295,15 +308,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() => onChangeBackgroundGradient(null)}
                 className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-[10px] border ${
                   !canvasConfig.backgroundGradient && !canvasConfig.backgroundImageUri
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
                     !canvasConfig.backgroundGradient && !canvasConfig.backgroundImageUri
-                      ? 'text-white'
-                      : 'text-inkPrimary'
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Solid
@@ -317,13 +330,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={grad.id}
                     onPress={() => onChangeBackgroundGradient(grad)}
-                    className={`flex-row items-center gap-2 px-2.5 py-[7px] rounded-[10px] bg-canvasSubtle ${
+                    className={`flex-row items-center gap-2 px-2.5 py-[7px] rounded-[10px] bg-canvasSubtle dark:bg-[#1C2230] ${
                       active
-                        ? 'border-2 border-inkPrimary'
-                        : 'border border-canvasBorder'
+                        ? 'border-2 border-inkPrimary dark:border-slate-100'
+                        : 'border border-canvasBorder dark:border-[#272E3F]'
                     }`}
                   >
-                    <View className="w-[22px] h-[22px] rounded-full overflow-hidden border border-canvasBorderStrong">
+                    <View className="w-[22px] h-[22px] rounded-full overflow-hidden border border-canvasBorderStrong dark:border-[#364056]">
                       <LinearGradient
                         colors={grad.colors}
                         start={{ x: 0, y: 0 }}
@@ -331,7 +344,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                         style={{ width: '100%', height: '100%' }}
                       />
                     </View>
-                    <Text className="text-[13px] font-semibold text-inkPrimary">
+                    <Text className="text-[13px] font-semibold text-inkPrimary dark:text-slate-100">
                       {grad.label}
                     </Text>
                   </Pressable>
@@ -350,13 +363,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() => onChangeBackgroundImage(null, null)}
                 className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-[10px] border ${
                   !canvasConfig.backgroundImageUri
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    !canvasConfig.backgroundImageUri ? 'text-white' : 'text-inkPrimary'
+                    !canvasConfig.backgroundImageUri
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   None
@@ -368,18 +383,18 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   <Pressable
                     key={item.id}
                     onPress={() => onChangeBackgroundImage(item.imageUrl, item.overlayColor)}
-                    className={`flex-row items-center gap-2 pl-1.5 pr-3 py-[5px] rounded-xl bg-canvasSubtle ${
+                    className={`flex-row items-center gap-2 pl-1.5 pr-3 py-[5px] rounded-xl bg-canvasSubtle dark:bg-[#1C2230] ${
                       active
-                        ? 'border-2 border-inkPrimary'
-                        : 'border border-canvasBorderStrong'
+                        ? 'border-2 border-inkPrimary dark:border-slate-100'
+                        : 'border border-canvasBorderStrong dark:border-[#364056]'
                     }`}
                   >
                     <Image
                       source={{ uri: item.imageUrl }}
-                      className="w-[26px] h-[26px] rounded-[7px] bg-canvasBorder"
+                      className="w-[26px] h-[26px] rounded-[7px] bg-canvasBorder dark:bg-[#272E3F]"
                       resizeMode="cover"
                     />
-                    <Text className="text-[13px] font-semibold text-inkPrimary">
+                    <Text className="text-[13px] font-semibold text-inkPrimary dark:text-slate-100">
                       {item.label}
                     </Text>
                   </Pressable>
@@ -402,13 +417,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onChangeBackgroundPattern(pat.id)}
                     className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-[10px] border ${
                       active
-                        ? 'bg-inkPrimary border-inkPrimary'
-                        : 'bg-canvasSubtle border-canvasBorder'
+                        ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                     }`}
                   >
                     <Text
                       className={`text-[13px] font-semibold ${
-                        active ? 'text-white' : 'text-inkPrimary'
+                        active
+                          ? 'text-white dark:text-slate-900'
+                          : 'text-inkPrimary dark:text-slate-100'
                       }`}
                     >
                       {pat.label}
@@ -425,11 +442,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer?.type === 'text') {
       if (panel === 'text-font') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">Font Family</Text>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Font Family
+              </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <ScrollView
@@ -446,13 +465,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onUpdateLayer(selectedLayer.id, { fontFamily: font.id })}
                     className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-[10px] border ${
                       active
-                        ? 'bg-inkPrimary border-inkPrimary'
-                        : 'bg-canvasSubtle border-canvasBorder'
+                        ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                     }`}
                   >
                     <Text
                       className={`text-[13px] font-semibold ${
-                        active ? 'text-white' : 'text-inkPrimary'
+                        active
+                          ? 'text-white dark:text-slate-900'
+                          : 'text-inkPrimary dark:text-slate-100'
                       }`}
                       style={{ fontFamily: previewFamily }}
                     >
@@ -468,13 +489,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'text-size') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
                 Font Size · {Math.round(selectedLayer.fontSize)} px
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <Slider
@@ -482,9 +503,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               maximumValue={180}
               step={1}
               value={selectedLayer.fontSize}
-              minimumTrackTintColor={THEME.accent}
-              maximumTrackTintColor={THEME.borderStrong}
-              thumbTintColor={THEME.accent}
+              minimumTrackTintColor={colors.accent}
+              maximumTrackTintColor={colors.borderStrong}
+              thumbTintColor={colors.accent}
               onSlidingStart={onPushSnapshot}
               onValueChange={(val) =>
                 onUpdateLayerTransient(selectedLayer.id, { fontSize: val })
@@ -496,11 +517,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'text-color') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">Text Color</Text>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Text Color
+              </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <ScrollView
@@ -516,8 +539,8 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onUpdateLayer(selectedLayer.id, { color: swatch })}
                     className={`w-8 h-8 rounded-full ${
                       active
-                        ? 'border-[2.5px] border-inkPrimary'
-                        : 'border border-canvasBorderStrong'
+                        ? 'border-[2.5px] border-inkPrimary dark:border-white'
+                        : 'border border-canvasBorderStrong dark:border-[#364056]'
                     }`}
                     style={{ backgroundColor: swatch }}
                   />
@@ -535,11 +558,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           { id: 'right', icon: 'align-right', label: 'Right' },
         ];
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">Text Alignment</Text>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Text Alignment
+              </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <View className="flex-row gap-2">
@@ -551,18 +576,20 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onUpdateLayer(selectedLayer.id, { textAlign: al.id })}
                     className={`flex-1 flex-row items-center justify-center gap-1.5 py-[9px] rounded-[10px] border ${
                       active
-                        ? 'bg-inkPrimary border-inkPrimary'
-                        : 'bg-canvasSubtle border-canvasBorder'
+                        ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                     }`}
                   >
                     <Feather
                       name={al.icon}
                       size={16}
-                      color={active ? THEME.accentText : THEME.textPrimary}
+                      color={active ? colors.accentText : colors.textPrimary}
                     />
                     <Text
                       className={`text-[13px] font-semibold ${
-                        active ? 'text-white' : 'text-inkPrimary'
+                        active
+                          ? 'text-white dark:text-slate-900'
+                          : 'text-inkPrimary dark:text-slate-100'
                       }`}
                     >
                       {al.label}
@@ -579,13 +606,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         const isWide = (selectedLayer.letterSpacing ?? 0) >= 3;
         const hasHighlight = Boolean(selectedLayer.backgroundHighlight);
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
                 Font Styles & Effects
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <ScrollView
@@ -599,13 +626,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
                 className={`px-3.5 py-2 rounded-[10px] border ${
                   selectedLayer.bold
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    selectedLayer.bold ? 'text-white' : 'text-inkPrimary'
+                    selectedLayer.bold
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Bold
@@ -618,13 +647,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
                 className={`px-3.5 py-2 rounded-[10px] border ${
                   selectedLayer.italic
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    selectedLayer.italic ? 'text-white' : 'text-inkPrimary'
+                    selectedLayer.italic
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Italic
@@ -637,13 +668,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
                 className={`px-3.5 py-2 rounded-[10px] border ${
                   selectedLayer.underline
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    selectedLayer.underline ? 'text-white' : 'text-inkPrimary'
+                    selectedLayer.underline
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Underline
@@ -656,13 +689,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
                 className={`px-3.5 py-2 rounded-[10px] border ${
                   selectedLayer.uppercase
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    selectedLayer.uppercase ? 'text-white' : 'text-inkPrimary'
+                    selectedLayer.uppercase
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   UPPER
@@ -675,13 +710,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
                 className={`px-3.5 py-2 rounded-[10px] border ${
                   isWide
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    isWide ? 'text-white' : 'text-inkPrimary'
+                    isWide
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Wide
@@ -694,13 +731,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
                 className={`px-3.5 py-2 rounded-[10px] border ${
                   selectedLayer.textShadow
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    selectedLayer.textShadow ? 'text-white' : 'text-inkPrimary'
+                    selectedLayer.textShadow
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Shadow
@@ -715,13 +754,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 }
                 className={`px-3.5 py-2 rounded-[10px] border ${
                   hasHighlight
-                    ? 'bg-inkPrimary border-inkPrimary'
-                    : 'bg-canvasSubtle border-canvasBorder'
+                    ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                    : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                 }`}
               >
                 <Text
                   className={`text-[13px] font-semibold ${
-                    hasHighlight ? 'text-white' : 'text-inkPrimary'
+                    hasHighlight
+                      ? 'text-white dark:text-slate-900'
+                      : 'text-inkPrimary dark:text-slate-100'
                   }`}
                 >
                   Highlight
@@ -738,9 +779,11 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 <Pressable
                   key={preset.id}
                   onPress={() => onUpdateLayer(selectedLayer.id, preset.patch)}
-                  className="px-3 py-1.5 rounded-full border border-indigo-200 bg-indigo-50"
+                  className="px-3 py-1.5 rounded-full border border-indigo-200 dark:border-cyan-800 bg-indigo-50 dark:bg-cyan-950"
                 >
-                  <Text className="text-xs font-bold text-indigo-700">{preset.label}</Text>
+                  <Text className="text-xs font-bold text-indigo-700 dark:text-cyan-300">
+                    {preset.label}
+                  </Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -752,11 +795,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer?.type === 'image') {
       if (panel === 'img-filters') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">Filters</Text>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Filters
+              </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <ScrollView
@@ -772,13 +817,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onSetImageFilter(selectedLayer.id, f.id)}
                     className={`px-3.5 py-2 rounded-[10px] border ${
                       active
-                        ? 'bg-inkPrimary border-inkPrimary'
-                        : 'bg-canvasSubtle border-canvasBorder'
+                        ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                     }`}
                   >
                     <Text
                       className={`text-[13px] font-semibold ${
-                        active ? 'text-white' : 'text-inkPrimary'
+                        active
+                          ? 'text-white dark:text-slate-900'
+                          : 'text-inkPrimary dark:text-slate-100'
                       }`}
                     >
                       {f.label}
@@ -794,9 +841,11 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       if (panel === 'img-adjust') {
         const adj = selectedLayer.adjustments;
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">Adjustments</Text>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Adjustments
+              </Text>
               <View className="flex-row items-center gap-3.5">
                 <Pressable
                   onPress={() =>
@@ -808,18 +857,22 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                   }
                   hitSlop={8}
                 >
-                  <Text className="text-xs font-semibold text-inkSecondary">Reset</Text>
+                  <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                    Reset
+                  </Text>
                 </Pressable>
                 <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                  <Feather name="x" size={16} color={THEME.textMuted} />
+                  <Feather name="x" size={16} color={colors.textMuted} />
                 </Pressable>
               </View>
             </View>
 
             <View className="gap-0.5">
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-xs font-semibold text-inkSecondary">Brightness</Text>
-                <Text className="text-xs font-semibold text-inkPrimary">
+                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                  Brightness
+                </Text>
+                <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
                   {Math.round(adj.brightness * 100)}
                 </Text>
               </View>
@@ -828,9 +881,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 maximumValue={0.6}
                 step={0.02}
                 value={adj.brightness}
-                minimumTrackTintColor={THEME.accent}
-                maximumTrackTintColor={THEME.borderStrong}
-                thumbTintColor={THEME.accent}
+                minimumTrackTintColor={colors.accent}
+                maximumTrackTintColor={colors.borderStrong}
+                thumbTintColor={colors.accent}
                 onSlidingStart={onPushSnapshot}
                 onValueChange={(val) =>
                   onUpdateImageAdjustments(selectedLayer.id, { brightness: val })
@@ -838,8 +891,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               />
 
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-xs font-semibold text-inkSecondary">Contrast</Text>
-                <Text className="text-xs font-semibold text-inkPrimary">
+                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                  Contrast
+                </Text>
+                <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
                   {adj.contrast.toFixed(2)}
                 </Text>
               </View>
@@ -848,9 +903,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 maximumValue={1.8}
                 step={0.02}
                 value={adj.contrast}
-                minimumTrackTintColor={THEME.accent}
-                maximumTrackTintColor={THEME.borderStrong}
-                thumbTintColor={THEME.accent}
+                minimumTrackTintColor={colors.accent}
+                maximumTrackTintColor={colors.borderStrong}
+                thumbTintColor={colors.accent}
                 onSlidingStart={onPushSnapshot}
                 onValueChange={(val) =>
                   onUpdateImageAdjustments(selectedLayer.id, { contrast: val })
@@ -858,8 +913,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               />
 
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-xs font-semibold text-inkSecondary">Saturation</Text>
-                <Text className="text-xs font-semibold text-inkPrimary">
+                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                  Saturation
+                </Text>
+                <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
                   {adj.saturation.toFixed(2)}
                 </Text>
               </View>
@@ -868,9 +925,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 maximumValue={2}
                 step={0.02}
                 value={adj.saturation}
-                minimumTrackTintColor={THEME.accent}
-                maximumTrackTintColor={THEME.borderStrong}
-                thumbTintColor={THEME.accent}
+                minimumTrackTintColor={colors.accent}
+                maximumTrackTintColor={colors.borderStrong}
+                thumbTintColor={colors.accent}
                 onSlidingStart={onPushSnapshot}
                 onValueChange={(val) =>
                   onUpdateImageAdjustments(selectedLayer.id, { saturation: val })
@@ -878,8 +935,10 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               />
 
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-xs font-semibold text-inkSecondary">Blur</Text>
-                <Text className="text-xs font-semibold text-inkPrimary">
+                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                  Blur
+                </Text>
+                <Text className="text-xs font-semibold text-inkPrimary dark:text-slate-100">
                   {adj.blur.toFixed(1)}
                 </Text>
               </View>
@@ -888,9 +947,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 maximumValue={18}
                 step={0.5}
                 value={adj.blur}
-                minimumTrackTintColor={THEME.accent}
-                maximumTrackTintColor={THEME.borderStrong}
-                thumbTintColor={THEME.accent}
+                minimumTrackTintColor={colors.accent}
+                maximumTrackTintColor={colors.borderStrong}
+                thumbTintColor={colors.accent}
                 onSlidingStart={onPushSnapshot}
                 onValueChange={(val) =>
                   onUpdateImageAdjustments(selectedLayer.id, { blur: val })
@@ -903,13 +962,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'img-opacity') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <Slider
@@ -917,9 +976,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               maximumValue={1}
               step={0.02}
               value={selectedLayer.opacity}
-              minimumTrackTintColor={THEME.accent}
-              maximumTrackTintColor={THEME.borderStrong}
-              thumbTintColor={THEME.accent}
+              minimumTrackTintColor={colors.accent}
+              maximumTrackTintColor={colors.borderStrong}
+              thumbTintColor={colors.accent}
               onSlidingStart={onPushSnapshot}
               onValueChange={(val) =>
                 onUpdateLayerTransient(selectedLayer.id, { opacity: val })
@@ -933,11 +992,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer?.type === 'shape') {
       if (panel === 'shape-fill') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">Fill Color</Text>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Fill Color
+              </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <ScrollView
@@ -953,8 +1014,8 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onUpdateLayer(selectedLayer.id, { fillColor: swatch })}
                     className={`w-8 h-8 rounded-full ${
                       active
-                        ? 'border-[2.5px] border-inkPrimary'
-                        : 'border border-canvasBorderStrong'
+                        ? 'border-[2.5px] border-inkPrimary dark:border-white'
+                        : 'border border-canvasBorderStrong dark:border-[#364056]'
                     }`}
                     style={{ backgroundColor: swatch }}
                   />
@@ -967,13 +1028,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'shape-stroke') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
                 Stroke · {Math.round(selectedLayer.strokeWidth)} px
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <Slider
@@ -981,9 +1042,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               maximumValue={24}
               step={1}
               value={selectedLayer.strokeWidth}
-              minimumTrackTintColor={THEME.accent}
-              maximumTrackTintColor={THEME.borderStrong}
-              thumbTintColor={THEME.accent}
+              minimumTrackTintColor={colors.accent}
+              maximumTrackTintColor={colors.borderStrong}
+              thumbTintColor={colors.accent}
               onSlidingStart={onPushSnapshot}
               onValueChange={(val) =>
                 onUpdateLayerTransient(selectedLayer.id, { strokeWidth: val })
@@ -1002,8 +1063,8 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onUpdateLayer(selectedLayer.id, { strokeColor: swatch })}
                     className={`w-8 h-8 rounded-full ${
                       active
-                        ? 'border-[2.5px] border-inkPrimary'
-                        : 'border border-canvasBorderStrong'
+                        ? 'border-[2.5px] border-inkPrimary dark:border-white'
+                        : 'border border-canvasBorderStrong dark:border-[#364056]'
                     }`}
                     style={{ backgroundColor: swatch }}
                   />
@@ -1016,13 +1077,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'shape-opacity') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <Slider
@@ -1030,9 +1091,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               maximumValue={1}
               step={0.02}
               value={selectedLayer.opacity}
-              minimumTrackTintColor={THEME.accent}
-              maximumTrackTintColor={THEME.borderStrong}
-              thumbTintColor={THEME.accent}
+              minimumTrackTintColor={colors.accent}
+              maximumTrackTintColor={colors.borderStrong}
+              thumbTintColor={colors.accent}
               onSlidingStart={onPushSnapshot}
               onValueChange={(val) =>
                 onUpdateLayerTransient(selectedLayer.id, { opacity: val })
@@ -1046,11 +1107,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer?.type === 'sticker') {
       if (panel === 'sticker-color') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">Element Color</Text>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Element Color
+              </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <ScrollView
@@ -1066,8 +1129,8 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onUpdateLayer(selectedLayer.id, { color: swatch })}
                     className={`w-8 h-8 rounded-full ${
                       active
-                        ? 'border-[2.5px] border-inkPrimary'
-                        : 'border border-canvasBorderStrong'
+                        ? 'border-[2.5px] border-inkPrimary dark:border-white'
+                        : 'border border-canvasBorderStrong dark:border-[#364056]'
                     }`}
                     style={{ backgroundColor: swatch }}
                   />
@@ -1085,11 +1148,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           { id: 'outline', label: 'Outline' },
         ];
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">Element Style</Text>
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
+                Element Style
+              </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <View className="flex-row gap-2">
@@ -1101,13 +1166,15 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                     onPress={() => onUpdateLayer(selectedLayer.id, { variant: v.id })}
                     className={`flex-1 flex-row items-center justify-center gap-1.5 py-[9px] rounded-[10px] border ${
                       active
-                        ? 'bg-inkPrimary border-inkPrimary'
-                        : 'bg-canvasSubtle border-canvasBorder'
+                        ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
                     }`}
                   >
                     <Text
                       className={`text-[13px] font-semibold ${
-                        active ? 'text-white' : 'text-inkPrimary'
+                        active
+                          ? 'text-white dark:text-slate-900'
+                          : 'text-inkPrimary dark:text-slate-100'
                       }`}
                     >
                       {v.label}
@@ -1122,13 +1189,13 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
       if (panel === 'sticker-opacity') {
         return (
-          <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
             <View className="flex-row items-center justify-between mb-2.5">
-              <Text className="text-[13px] font-bold text-inkPrimary">
+              <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
                 Opacity · {Math.round(selectedLayer.opacity * 100)}%
               </Text>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
             <Slider
@@ -1136,9 +1203,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               maximumValue={1}
               step={0.02}
               value={selectedLayer.opacity}
-              minimumTrackTintColor={THEME.accent}
-              maximumTrackTintColor={THEME.borderStrong}
-              thumbTintColor={THEME.accent}
+              minimumTrackTintColor={colors.accent}
+              maximumTrackTintColor={colors.borderStrong}
+              thumbTintColor={colors.accent}
               onSlidingStart={onPushSnapshot}
               onValueChange={(val) =>
                 onUpdateLayerTransient(selectedLayer.id, { opacity: val })
@@ -1151,9 +1218,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
     if (selectedLayer && panel === 'layer-size') {
       return (
-        <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+        <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
           <View className="flex-row items-center justify-between mb-2.5">
-            <Text className="text-[13px] font-bold text-inkPrimary">
+            <Text className="text-[13px] font-bold text-inkPrimary dark:text-slate-100">
               Element Size · {Math.round(selectedLayer.scale * 100)}%
             </Text>
             <View className="flex-row items-center gap-3.5">
@@ -1161,10 +1228,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
                 onPress={() => onUpdateLayer(selectedLayer.id, { scale: 1 })}
                 hitSlop={8}
               >
-                <Text className="text-xs font-semibold text-inkSecondary">Reset 1x</Text>
+                <Text className="text-xs font-semibold text-inkSecondary dark:text-slate-300">
+                  Reset 1x
+                </Text>
               </Pressable>
               <Pressable onPress={() => setPanel(null)} hitSlop={8}>
-                <Feather name="x" size={16} color={THEME.textMuted} />
+                <Feather name="x" size={16} color={colors.textMuted} />
               </Pressable>
             </View>
           </View>
@@ -1173,9 +1242,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             maximumValue={4}
             step={0.05}
             value={selectedLayer.scale}
-            minimumTrackTintColor={THEME.accent}
-            maximumTrackTintColor={THEME.borderStrong}
-            thumbTintColor={THEME.accent}
+            minimumTrackTintColor={colors.accent}
+            maximumTrackTintColor={colors.borderStrong}
+            thumbTintColor={colors.accent}
             onSlidingStart={onPushSnapshot}
             onValueChange={(val) =>
               onUpdateLayerTransient(selectedLayer.id, { scale: val })
@@ -1405,7 +1474,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
 
   return (
     <View
-      className="bg-white border-t border-canvasBorder"
+      className="bg-white dark:bg-[#141821] border-t border-canvasBorder dark:border-[#272E3F]"
       style={{ paddingBottom: Math.max(10, insets.bottom) }}
     >
       {renderSubPanel()}

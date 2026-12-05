@@ -70,14 +70,14 @@ export const AppLogoMark: React.FC<AppLogoMarkProps> = ({
       {svgIcon}
       <View className="flex-row items-baseline">
         <Text
-          className={`font-extrabold text-gray-900 tracking-tight ${
+          className={`font-extrabold text-gray-900 dark:text-slate-100 tracking-tight ${
             size === 'lg' ? 'text-2xl' : 'text-[17px]'
           }`}
         >
           Canva
         </Text>
         <Text
-          className={`font-extrabold text-indigo-600 tracking-tight ${
+          className={`font-extrabold text-indigo-600 dark:text-cyan-400 tracking-tight ${
             size === 'lg' ? 'text-2xl' : 'text-[17px]'
           }`}
         >

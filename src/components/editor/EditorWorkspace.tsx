@@ -31,13 +31,15 @@ import { CropRotateModal } from '@/components/editor/CropRotateModal';
 import { LayersSheet } from '@/components/editor/LayersSheet';
 import { StickersModal } from '@/components/editor/StickersModal';
 import { TextEditModal } from '@/components/editor/TextEditModal';
-import { THEME } from '@/constants/theme';
+import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
 import { useCanvasStore } from '@/store/useCanvasStore';
+import { useAppTheme } from '@/store/useThemeStore';
 import type { ImageLayer, ShapeType, StickerId, TextLayer } from '@/types/canvas';
 import { persistAssetUri, saveDraftDocument } from '@/utils/draftStorage';
 
 export default function EditorWorkspace() {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const stageRef = useRef<SkiaCanvasStageHandle | null>(null);
 
   const draftId = useCanvasStore((s) => s.draftId);
@@ -279,60 +281,65 @@ export default function EditorWorkspace() {
   };
 
   return (
-    <View className="flex-1 bg-canvasBg">
+    <View className="flex-1 bg-canvasBg dark:bg-[#0B0D12]">
       {/* Top Bar */}
       <View
-        className="flex-row items-center justify-between px-3.5 pb-2.5 bg-white border-b border-canvasBorder"
+        className="flex-row items-center justify-between px-3.5 pb-2.5 bg-white dark:bg-[#0F1219] border-b border-canvasBorder dark:border-[#1E2433]"
         style={{ paddingTop: Math.max(10, insets.top + 4) }}
       >
         <View className="flex-row items-center gap-1.5">
           <Pressable
             onPress={() => void handleBackAndSave()}
-            className="w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle border border-canvasBorder"
+            className="w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]"
             hitSlop={8}
           >
-            <Feather name="arrow-left" size={19} color={THEME.textPrimary} />
+            <Feather name="arrow-left" size={19} color={colors.textPrimary} />
           </Pressable>
 
           <Pressable
             onPress={undo}
             disabled={!canUndo}
-            className={`w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle border border-canvasBorder ${
+            className={`w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F] ${
               !canUndo ? 'opacity-35' : ''
             }`}
             hitSlop={8}
           >
-            <Feather name="rotate-ccw" size={18} color={THEME.textPrimary} />
+            <Feather name="rotate-ccw" size={18} color={colors.textPrimary} />
           </Pressable>
 
           <Pressable
             onPress={redo}
             disabled={!canRedo}
-            className={`w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle border border-canvasBorder ${
+            className={`w-9 h-9 rounded-[10px] items-center justify-center bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F] ${
               !canRedo ? 'opacity-35' : ''
             }`}
             hitSlop={8}
           >
-            <Feather name="rotate-cw" size={18} color={THEME.textPrimary} />
+            <Feather name="rotate-cw" size={18} color={colors.textPrimary} />
           </Pressable>
         </View>
 
-        <View className="px-2.5 py-[5px] rounded-full bg-canvasSubtle border border-canvasBorder">
-          <Text className="text-[11px] font-semibold text-inkSecondary">
+        <View className="px-2.5 py-[5px] rounded-full bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
+          <Text className="text-[11px] font-semibold text-inkSecondary dark:text-slate-300">
             {canvasConfig.width} × {canvasConfig.height}
           </Text>
         </View>
 
-        <Pressable
-          onPress={() => {
-            selectLayer(null);
-            setExportVisible(true);
-          }}
-          className="flex-row items-center gap-1.5 px-3.5 h-9 rounded-full bg-inkPrimary"
-        >
-          <Feather name="share" size={14} color={THEME.accentText} />
-          <Text className="text-[13px] font-semibold text-white">Export</Text>
-        </Pressable>
+        <View className="flex-row items-center gap-1.5">
+          <ThemeToggleButton compact />
+          <Pressable
+            onPress={() => {
+              selectLayer(null);
+              setExportVisible(true);
+            }}
+            className="flex-row items-center gap-1.5 px-3.5 h-9 rounded-full bg-inkPrimary dark:bg-slate-100"
+          >
+            <Feather name="share" size={14} color={colors.accentText} />
+            <Text className="text-[13px] font-semibold text-white dark:text-slate-900">
+              Export
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* Center Stage */}
@@ -379,24 +386,27 @@ export default function EditorWorkspace() {
         </GestureDetector>
 
         {selectedLayer ? (
-          <View className="absolute top-3 left-3.5 flex-row items-center gap-1.5 pl-2.5 pr-1.5 py-[5px] rounded-full bg-white border border-canvasBorder max-w-[210px] shadow-sm">
-            <Text className="text-[11px] font-bold text-inkPrimary max-w-[110px]" numberOfLines={1}>
+          <View className="absolute top-3 left-3.5 flex-row items-center gap-1.5 pl-2.5 pr-1.5 py-[5px] rounded-full bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] max-w-[210px] shadow-sm">
+            <Text
+              className="text-[11px] font-bold text-inkPrimary dark:text-slate-100 max-w-[110px]"
+              numberOfLines={1}
+            >
               {selectedLayer.name}
             </Text>
-            <View className="w-[1px] h-3.5 bg-canvasBorder" />
+            <View className="w-[1px] h-3.5 bg-canvasBorder dark:bg-[#272E3F]" />
             <Pressable
               onPress={() => duplicateLayer(selectedLayer.id)}
               className="w-6 h-6 rounded-full items-center justify-center"
               hitSlop={6}
             >
-              <Feather name="copy" size={13} color={THEME.textPrimary} />
+              <Feather name="copy" size={13} color={colors.textPrimary} />
             </Pressable>
             <Pressable
               onPress={() => deleteLayer(selectedLayer.id)}
               className="w-6 h-6 rounded-full items-center justify-center"
               hitSlop={6}
             >
-              <Feather name="trash-2" size={13} color={THEME.danger} />
+              <Feather name="trash-2" size={13} color={colors.danger} />
             </Pressable>
           </View>
         ) : null}
@@ -404,10 +414,10 @@ export default function EditorWorkspace() {
         {zoomPercent !== 100 ? (
           <Pressable
             onPress={handleResetViewport}
-            className="absolute top-3 right-3.5 flex-row items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border border-canvasBorder shadow-sm"
+            className="absolute top-3 right-3.5 flex-row items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-[#141821] border border-canvasBorder dark:border-[#272E3F] shadow-sm"
           >
-            <Feather name="maximize-2" size={12} color={THEME.textPrimary} />
-            <Text className="text-[11px] font-semibold text-inkPrimary">
+            <Feather name="maximize-2" size={12} color={colors.textPrimary} />
+            <Text className="text-[11px] font-semibold text-inkPrimary dark:text-slate-100">
               {zoomPercent}% · Reset
             </Text>
           </Pressable>
