@@ -15,10 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppLogoMark } from '@/components/ui/AppLogoMark';
 import {
   CONTENT_TYPES,
-  GAMING_CONTENT_ITEMS,
   POPULAR_CATEGORIES,
   type ContentTypeItem,
-  type GamingFeedItem,
   type PopularCategoryItem,
 } from '@/constants/discoverData';
 import {
@@ -26,15 +24,10 @@ import {
   CREATIVE_BACKDROPS,
   FONT_OPTIONS,
   resolveFontFamilies,
-  SHAPE_OPTIONS,
-  STICKER_CATALOG,
-  type ShapeOptionItem,
-  type StickerCatalogItem,
 } from '@/constants/theme';
 import type {
   BackgroundGradient,
   CreativeBackdropPreset,
-  FilterPreset,
   FontFamilyOption,
 } from '@/types/canvas';
 
@@ -44,12 +37,9 @@ export interface DiscoverScreenProps {
   onOpenStudio: () => void;
   onImportPhoto: () => void;
   onCreateBlankCanvas: (width: number, height: number, title: string) => void;
-  onOpenSampleEdit: (imageUrl: string, title: string, filter: FilterPreset) => void;
   onOpenStickersFlow: () => void;
   onSelectGradientBackground: (gradient: BackgroundGradient) => void;
   onSelectBackdropBackground: (backdrop: CreativeBackdropPreset) => void;
-  onSelectShapeElement: (item: ShapeOptionItem) => void;
-  onSelectCatalogSticker: (item: StickerCatalogItem) => void;
   onSelectFontPreset: (fontFamily: FontFamilyOption, label: string) => void;
 }
 
@@ -74,12 +64,9 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   onOpenStudio,
   onImportPhoto,
   onCreateBlankCanvas,
-  onOpenSampleEdit,
   onOpenStickersFlow,
   onSelectGradientBackground,
   onSelectBackdropBackground,
-  onSelectShapeElement,
-  onSelectCatalogSticker,
   onSelectFontPreset,
 }) => {
   const insets = useSafeAreaInsets();
@@ -89,21 +76,9 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const filteredShapes = normalizedQuery
-    ? SHAPE_OPTIONS.filter((s) => s.label.toLowerCase().includes(normalizedQuery))
-    : SHAPE_OPTIONS;
-
   const filteredFonts = normalizedQuery
     ? FONT_OPTIONS.filter((f) => f.label.toLowerCase().includes(normalizedQuery))
     : FONT_OPTIONS;
-
-  const filteredCatalogStickers = normalizedQuery
-    ? STICKER_CATALOG.filter(
-        (s) =>
-          s.name.toLowerCase().includes(normalizedQuery) ||
-          s.label.toLowerCase().includes(normalizedQuery)
-      )
-    : STICKER_CATALOG;
 
   const filteredGradients = normalizedQuery
     ? BACKGROUND_GRADIENTS.filter((g) => g.label.toLowerCase().includes(normalizedQuery))
@@ -118,14 +93,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
         cat.title.toLowerCase().includes(normalizedQuery)
       )
     : POPULAR_CATEGORIES;
-
-  const filteredGaming = normalizedQuery
-    ? GAMING_CONTENT_ITEMS.filter(
-        (item) =>
-          item.title.toLowerCase().includes(normalizedQuery) ||
-          item.subtitle.toLowerCase().includes(normalizedQuery)
-      )
-    : GAMING_CONTENT_ITEMS;
 
   const handleContentTypePress = (item: ContentTypeItem) => {
     if (item.id === 'images') {
@@ -145,10 +112,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
   const handleCategoryPress = (category: PopularCategoryItem) => {
     onCreateBlankCanvas(category.width, category.height, `${category.title} Post`);
-  };
-
-  const handleGamingPress = (item: GamingFeedItem) => {
-    onOpenSampleEdit(item.imageUrl, item.title, item.filter);
   };
 
   const handleNavPress = (tab: BottomNavTab) => {
@@ -255,96 +218,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             </Pressable>
           ))}
         </View>
-
-        {/* Graphic Elements Showcase */}
-        <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
-          <View>
-            <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
-              Design Elements
-            </Text>
-            <Text className="text-xs text-gray-500 mt-0.5">
-              Shapes, frames, arches, callouts & graphic symbols
-            </Text>
-          </View>
-          <Pressable onPress={onOpenStudio} hitSlop={8}>
-            <Text className="text-[13px] font-semibold text-indigo-600">Open Studio</Text>
-          </Pressable>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="px-[18px] gap-3"
-        >
-          {filteredShapes.map((shape) => (
-            <Pressable
-              key={shape.id}
-              onPress={() => onSelectShapeElement(shape)}
-              className="w-[92px] items-center gap-1.5"
-            >
-              <View className="w-[92px] h-[88px] rounded-2xl bg-gray-50 border border-gray-200 items-center justify-center">
-                <Ionicons name={shape.icon} size={30} color={shape.defaultColor} />
-              </View>
-              <Text className="text-xs font-semibold text-gray-900 text-center" numberOfLines={1}>
-                {shape.label}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-
-        {/* Badges & Graphic Accents */}
-        <View className="flex-row items-center justify-between px-[18px] mt-[22px] mb-3">
-          <View>
-            <Text className="text-lg font-extrabold text-gray-900 tracking-tight">
-              Badges & Accents
-            </Text>
-            <Text className="text-xs text-gray-500 mt-0.5">
-              Tap any badge or vector accent to place on canvas
-            </Text>
-          </View>
-          <Pressable onPress={onOpenStickersFlow} hitSlop={8}>
-            <Text className="text-[13px] font-semibold text-indigo-600">Browse More</Text>
-          </Pressable>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="px-[18px] gap-3"
-        >
-          {filteredCatalogStickers.map((item) => (
-            <Pressable
-              key={item.id}
-              onPress={() => onSelectCatalogSticker(item)}
-              className="w-24 items-center gap-1.5"
-            >
-              <View className="w-24 h-[86px] rounded-2xl bg-gray-100 border border-gray-200 items-center justify-center p-2">
-                {item.kind === 'badge' ? (
-                  <View
-                    className="px-2.5 py-1.5 rounded-full max-w-[84px]"
-                    style={{ backgroundColor: item.defaultColor }}
-                  >
-                    <Text
-                      className="text-[9px] font-extrabold text-white tracking-wide"
-                      numberOfLines={1}
-                    >
-                      {item.label}
-                    </Text>
-                  </View>
-                ) : (
-                  <Ionicons
-                    name={item.previewIcon ?? 'sparkles'}
-                    size={30}
-                    color={item.defaultColor}
-                  />
-                )}
-              </View>
-              <Text className="text-[11px] font-semibold text-gray-700 text-center" numberOfLines={1}>
-                {item.name}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
 
         {/* Font Families Showcase */}
         <View className="flex-row items-center justify-between px-[18px] mt-[22px] mb-3">
@@ -498,47 +371,6 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 </LinearGradient>
               </View>
               <Text className="text-[13px] font-semibold text-gray-900">{cat.title}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-
-        {/* Secondary Feed: Gaming Content */}
-        <View className="flex-row items-center justify-between px-[18px] mt-6 mb-3">
-          <Text className="text-base font-bold text-gray-900">Gaming Content</Text>
-          <Pressable onPress={onOpenStudio} hitSlop={8}>
-            <Text className="text-[13px] font-semibold text-indigo-600">See More</Text>
-          </Pressable>
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="px-[18px] gap-3"
-        >
-          {filteredGaming.map((item) => (
-            <Pressable
-              key={item.id}
-              onPress={() => handleGamingPress(item)}
-              className="w-[168px] h-28 rounded-[14px] overflow-hidden relative bg-gray-100"
-            >
-              <Image
-                source={{ uri: item.imageUrl }}
-                className="w-full h-full"
-                resizeMode="cover"
-              />
-              <View className="absolute left-0 right-0 bottom-0">
-                <LinearGradient
-                  colors={['transparent', 'rgba(17, 24, 39, 0.78)']}
-                  style={{ paddingHorizontal: 10, paddingVertical: 8 }}
-                >
-                  <Text className="text-[13px] font-bold text-white" numberOfLines={1}>
-                    {item.title}
-                  </Text>
-                  <Text className="text-[10px] text-white/85" numberOfLines={1}>
-                    {item.subtitle}
-                  </Text>
-                </LinearGradient>
-              </View>
             </Pressable>
           ))}
         </ScrollView>
