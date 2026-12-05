@@ -129,6 +129,10 @@ export default function EditorWorkspace() {
   const viewportGesture = Gesture.Simultaneous(viewportPinch, viewportPan);
 
   const viewportStyle = useAnimatedStyle(() => ({
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
     transform: [
       { translateX: vpTranslateX.value },
       { translateY: vpTranslateY.value },
@@ -341,10 +345,7 @@ export default function EditorWorkspace() {
           onPress={() => selectLayer(null)}
         />
         <GestureDetector gesture={viewportGesture}>
-          <Animated.View
-            className="flex-1 w-full items-center justify-center"
-            style={viewportStyle}
-          >
+          <Animated.View style={viewportStyle}>
             <View
               className="relative"
               style={{ width: displayWidth, height: displayHeight }}

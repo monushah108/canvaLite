@@ -70,6 +70,8 @@ export default function StudioScreen() {
   const [customModalVisible, setCustomModalVisible] = useState(false);
   const [customWidth, setCustomWidth] = useState('1080');
   const [customHeight, setCustomHeight] = useState('1350');
+  const [pendingDeleteDraft, setPendingDeleteDraft] = useState<DraftSummary | null>(null);
+  const [isDeletingDraft, setIsDeletingDraft] = useState(false);
 
   const refreshDrafts = useCallback(async () => {
     setIsLoadingDrafts(true);
@@ -245,17 +247,20 @@ export default function StudioScreen() {
   };
 
   const handleDeleteDraft = (summary: DraftSummary) => {
-    Alert.alert('Delete Draft', `Remove "${summary.title}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          await deleteDraftDocument(summary.id);
-          void refreshDrafts();
-        },
-      },
-    ]);
+    setPendingDeleteDraft(summary);
+  };
+
+  const handleConfirmDeleteDraft = async () => {
+    if (!pendingDeleteDraft || isDeletingDraft) return;
+    const targetId = pendingDeleteDraft.id;
+    setIsDeletingDraft(true);
+    try {
+      await deleteDraftDocument(targetId);
+      setDrafts((prev) => prev.filter((item) => item.id !== targetId));
+      setPendingDeleteDraft(null);
+    } finally {
+      setIsDeletingDraft(false);
+    }
   };
 
   return (
@@ -469,46 +474,46 @@ export default function StudioScreen() {
         ) : (
           <View className="flex-row flex-wrap px-5 gap-3">
             {drafts.map((draft) => (
-              <Pressable
+              <View
                 key={draft.id}
-                onPress={() => void handleOpenDraft(draft)}
-                className="w-[48%] rounded-[14px] bg-white border border-canvasBorder overflow-hidden"
+                className="w-[48%] rounded-[14px] bg-white border border-canvasBorder overflow-hidden relative"
               >
-                <View
-                  className="h-[130px] border-b border-canvasBorder items-center justify-center relative"
-                  style={{ backgroundColor: draft.backgroundColor }}
-                >
-                  {draft.thumbnailUri ? (
-                    <Image
-                      source={{ uri: draft.thumbnailUri }}
-                      className="w-full h-full"
-                      resizeMode="contain"
-                    />
-                  ) : (
-                    <Feather name="file" size={22} color={THEME.textMuted} />
-                  )}
-
-                  <Pressable
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      handleDeleteDraft(draft);
-                    }}
-                    className="absolute top-2 right-2 w-[26px] h-[26px] rounded-full bg-white/90 border border-canvasBorder items-center justify-center"
-                    hitSlop={6}
+                <Pressable onPress={() => void handleOpenDraft(draft)}>
+                  <View
+                    className="h-[130px] border-b border-canvasBorder items-center justify-center"
+                    style={{ backgroundColor: draft.backgroundColor }}
                   >
-                    <Feather name="trash-2" size={13} color={THEME.textSecondary} />
-                  </Pressable>
-                </View>
+                    {draft.thumbnailUri ? (
+                      <Image
+                        source={{ uri: draft.thumbnailUri }}
+                        className="w-full h-full"
+                        resizeMode="contain"
+                      />
+                    ) : (
+                      <Feather name="file" size={22} color={THEME.textMuted} />
+                    )}
+                  </View>
 
-                <View className="p-2.5">
-                  <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
-                    {draft.title}
-                  </Text>
-                  <Text className="text-[11px] text-inkMuted mt-0.5">
-                    {draft.width}×{draft.height} · {formatRelativeTime(draft.updatedAt)}
-                  </Text>
-                </View>
-              </Pressable>
+                  <View className="p-2.5">
+                    <Text className="text-[13px] font-bold text-inkPrimary" numberOfLines={1}>
+                      {draft.title}
+                    </Text>
+                    <Text className="text-[11px] text-inkMuted mt-0.5">
+                      {draft.width}×{draft.height} · {formatRelativeTime(draft.updatedAt)}
+                    </Text>
+                  </View>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => handleDeleteDraft(draft)}
+                  className="absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-white/95 border border-canvasBorder items-center justify-center shadow-sm"
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${draft.title}`}
+                >
+                  <Feather name="trash-2" size={14} color={THEME.danger} />
+                </Pressable>
+              </View>
             ))}
           </View>
         )}
@@ -573,6 +578,45 @@ export default function StudioScreen() {
             </Pressable>
           </View>
         </KeyboardAvoidingView>
+      </Modal>
+
+      {/* Delete Project Confirmation Modal */}
+      <Modal
+        visible={pendingDeleteDraft !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPendingDeleteDraft(null)}
+      >
+        <View className="flex-1 bg-inkPrimary/40 justify-center px-6">
+          <View className="bg-white rounded-[18px] p-[18px] border border-canvasBorder">
+            <Text className="text-base font-bold text-inkPrimary">Delete Project?</Text>
+            <Text className="text-xs text-inkMuted mt-1.5 leading-[18px]">
+              Remove &quot;{pendingDeleteDraft?.title}&quot; from your recent projects? This cannot be undone.
+            </Text>
+
+            <View className="flex-row gap-2.5 mt-4">
+              <Pressable
+                onPress={() => setPendingDeleteDraft(null)}
+                disabled={isDeletingDraft}
+                className="flex-1 h-11 rounded-xl border border-canvasBorderStrong bg-canvasSubtle items-center justify-center"
+              >
+                <Text className="text-sm font-semibold text-inkPrimary">Cancel</Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => void handleConfirmDeleteDraft()}
+                disabled={isDeletingDraft}
+                className="flex-1 h-11 rounded-xl bg-red-600 items-center justify-center"
+              >
+                {isDeletingDraft ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text className="text-sm font-bold text-white">Delete</Text>
+                )}
+              </Pressable>
+            </View>
+          </View>
+        </View>
       </Modal>
     </View>
   );

@@ -97,6 +97,8 @@ const CornerHandle: React.FC<CornerHandleProps> = ({
   const startVecY = useSharedValue(0);
 
   const panGesture = Gesture.Pan()
+    .minDistance(0)
+    .hitSlop(8)
     .onStart(() => {
       const currentScale = activeScale.value;
       startScale.set(currentScale);
@@ -120,7 +122,7 @@ const CornerHandle: React.FC<CornerHandleProps> = ({
       const nextScale = Math.min(8, Math.max(0.15, startScale.value * ratio));
       activeScale.set(nextScale);
     })
-    .onEnd(() => {
+    .onFinalize(() => {
       runOnJS(onCommit)(
         activeX.value,
         activeY.value,
@@ -140,20 +142,25 @@ const CornerHandle: React.FC<CornerHandleProps> = ({
     const ry = lx * Math.sin(rot) + ly * Math.cos(rot);
 
     return {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: 36,
+      height: 36,
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 30,
       transform: [
-        { translateX: cx + rx - 14 },
-        { translateY: cy + ry - 14 },
+        { translateX: cx + rx - 18 },
+        { translateY: cy + ry - 18 },
       ],
     };
   });
 
   return (
     <GestureDetector gesture={panGesture}>
-      <Animated.View
-        className="absolute top-0 left-0 w-7 h-7 items-center justify-center"
-        style={handleStyle}
-      >
-        <View className="w-3 h-3 rounded-full bg-white border-2 border-inkPrimary" />
+      <Animated.View style={handleStyle}>
+        <View className="w-3.5 h-3.5 rounded-full bg-white border-2 border-inkPrimary shadow-sm" />
       </Animated.View>
     </GestureDetector>
   );
@@ -178,6 +185,8 @@ const RotationHandle: React.FC<RotationHandleProps> = ({
   const startVecY = useSharedValue(0);
 
   const panGesture = Gesture.Pan()
+    .minDistance(0)
+    .hitSlop(8)
     .onStart(() => {
       const rot = activeRotation.value;
       startRotation.set(rot);
@@ -199,7 +208,7 @@ const RotationHandle: React.FC<RotationHandleProps> = ({
       }
       activeRotation.set(nextRot);
     })
-    .onEnd(() => {
+    .onFinalize(() => {
       runOnJS(onCommit)(
         activeX.value,
         activeY.value,
@@ -218,19 +227,24 @@ const RotationHandle: React.FC<RotationHandleProps> = ({
     const ry = ly * Math.cos(rot);
 
     return {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: 34,
+      height: 34,
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 30,
       transform: [
-        { translateX: cx + rx - 15 },
-        { translateY: cy + ry - 15 },
+        { translateX: cx + rx - 17 },
+        { translateY: cy + ry - 17 },
       ],
     };
   });
 
   return (
     <GestureDetector gesture={panGesture}>
-      <Animated.View
-        className="absolute top-0 left-0 w-[30px] h-[30px] items-center justify-center"
-        style={handleStyle}
-      >
+      <Animated.View style={handleStyle}>
         <View className="w-6 h-6 rounded-full bg-white border-[1.5px] border-inkPrimary items-center justify-center shadow-sm">
           <Feather name="rotate-cw" size={12} color={THEME.textPrimary} />
         </View>
@@ -394,6 +408,12 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
     const cy = activeY.value * displayScale;
 
     return {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      borderWidth: 1.5,
+      borderColor: THEME.textPrimary,
+      zIndex: 10,
       opacity: 1,
       width: w,
       height: h,
@@ -418,19 +438,39 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
     const ry = ly * Math.cos(rot);
 
     return {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: 34,
+      height: 34,
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 30,
       opacity: 1,
       transform: [
-        { translateX: cx + rx - 14 },
-        { translateY: cy + ry - 14 },
+        { translateX: cx + rx - 17 },
+        { translateY: cy + ry - 17 },
       ],
     };
   }, [selectedLayer?.id, selectedLayer?.height, displayScale]);
 
   const snapXStyle = useAnimatedStyle(() => ({
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 1,
+    backgroundColor: THEME.guideLine,
+    left: displayWidth / 2,
     opacity: showSnapX.value ? 0.85 : 0,
   }));
 
   const snapYStyle = useAnimatedStyle(() => ({
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: THEME.guideLine,
+    top: displayHeight / 2,
     opacity: showSnapY.value ? 0.85 : 0,
   }));
 
@@ -461,25 +501,14 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
       )}
 
       {/* Center alignment snap guidelines */}
-      <Animated.View
-        pointerEvents="none"
-        className="absolute top-0 bottom-0 w-[1px] bg-indigo-500"
-        style={[{ left: displayWidth / 2 }, snapXStyle]}
-      />
-      <Animated.View
-        pointerEvents="none"
-        className="absolute left-0 right-0 h-[1px] bg-indigo-500"
-        style={[{ top: displayHeight / 2 }, snapYStyle]}
-      />
+      <Animated.View pointerEvents="none" style={snapXStyle} />
+      <Animated.View pointerEvents="none" style={snapYStyle} />
 
       {/* Active selected layer bounding box & handles */}
       {selectedLayer ? (
         <>
           <GestureDetector gesture={selectedBodyGesture}>
-            <Animated.View
-              className="absolute top-0 left-0 border-[1.5px] border-inkPrimary"
-              style={selectedBoxStyle}
-            >
+            <Animated.View style={selectedBoxStyle}>
               <View
                 className="absolute -top-5 left-1/2 -ml-[0.75px] w-[1.5px] h-5 bg-inkPrimary"
                 pointerEvents="none"
@@ -531,10 +560,7 @@ export const GestureOverlay: React.FC<GestureOverlayProps> = ({
             onCommit={commitFromUI}
           />
 
-          <Animated.View
-            className="absolute top-0 left-0 w-[34px] h-[34px] items-center justify-center z-20"
-            style={deleteBadgeStyle}
-          >
+          <Animated.View style={deleteBadgeStyle}>
             <Pressable
               onPress={(e) => {
                 e.stopPropagation();

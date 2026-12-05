@@ -56,7 +56,8 @@ type ActivePanel =
   | 'shape-opacity'
   | 'sticker-color'
   | 'sticker-style'
-  | 'sticker-opacity';
+  | 'sticker-opacity'
+  | 'layer-size';
 
 type BackgroundTab = 'gradients' | 'backdrops' | 'patterns' | 'solids';
 
@@ -1148,6 +1149,42 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       }
     }
 
+    if (selectedLayer && panel === 'layer-size') {
+      return (
+        <View className="px-4 py-3 border-b border-canvasBorder bg-white">
+          <View className="flex-row items-center justify-between mb-2.5">
+            <Text className="text-[13px] font-bold text-inkPrimary">
+              Element Size · {Math.round(selectedLayer.scale * 100)}%
+            </Text>
+            <View className="flex-row items-center gap-3.5">
+              <Pressable
+                onPress={() => onUpdateLayer(selectedLayer.id, { scale: 1 })}
+                hitSlop={8}
+              >
+                <Text className="text-xs font-semibold text-inkSecondary">Reset 1x</Text>
+              </Pressable>
+              <Pressable onPress={() => setPanel(null)} hitSlop={8}>
+                <Feather name="x" size={16} color={THEME.textMuted} />
+              </Pressable>
+            </View>
+          </View>
+          <Slider
+            minimumValue={0.2}
+            maximumValue={4}
+            step={0.05}
+            value={selectedLayer.scale}
+            minimumTrackTintColor={THEME.accent}
+            maximumTrackTintColor={THEME.borderStrong}
+            thumbTintColor={THEME.accent}
+            onSlidingStart={onPushSnapshot}
+            onValueChange={(val) =>
+              onUpdateLayerTransient(selectedLayer.id, { scale: val })
+            }
+          />
+        </View>
+      );
+    }
+
     return null;
   };
 
@@ -1254,6 +1291,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             onPress={() => togglePanel('img-adjust')}
           />
           <ToolButton
+            icon="maximize-2"
+            label="Size"
+            active={panel === 'layer-size'}
+            onPress={() => togglePanel('layer-size')}
+          />
+          <ToolButton
             icon="sun"
             label="Opacity"
             active={panel === 'img-opacity'}
@@ -1291,6 +1334,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             onPress={() => togglePanel('sticker-style')}
           />
           <ToolButton
+            icon="maximize-2"
+            label="Size"
+            active={panel === 'layer-size'}
+            onPress={() => togglePanel('layer-size')}
+          />
+          <ToolButton
             icon="sun"
             label="Opacity"
             active={panel === 'sticker-opacity'}
@@ -1326,6 +1375,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           label="Stroke"
           active={panel === 'shape-stroke'}
           onPress={() => togglePanel('shape-stroke')}
+        />
+        <ToolButton
+          icon="maximize-2"
+          label="Size"
+          active={panel === 'layer-size'}
+          onPress={() => togglePanel('layer-size')}
         />
         <ToolButton
           icon="sun"
