@@ -68,6 +68,8 @@ interface BottomToolbarProps {
   onAddText: () => void;
   onAddShape: (shapeType: ShapeType) => void;
   onOpenStickers: () => void;
+  onOpenAiGenerate: () => void;
+  onOpenAiEdit: (layer: ImageLayer) => void;
   onSelectTopImageOrAlert: () => void;
   onChangeBackground: (color: string) => void;
   onChangeBackgroundGradient: (gradient: BackgroundGradient | null) => void;
@@ -150,6 +152,8 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onAddText,
   onAddShape,
   onOpenStickers,
+  onOpenAiGenerate,
+  onOpenAiEdit,
   onSelectTopImageOrAlert,
   onChangeBackground,
   onChangeBackgroundGradient,
@@ -1262,6 +1266,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       return (
         <>
           <ToolButton icon="image" label="Add Photo" onPress={onAddPhoto} />
+          <ToolButton icon="zap" label="AI Image" onPress={onOpenAiGenerate} />
           <ToolButton icon="type" label="Add Text" onPress={onAddText} />
           <ToolButton icon="star" label="Stickers" onPress={onOpenStickers} />
           <ToolButton
@@ -1342,6 +1347,11 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
     if (selectedLayer.type === 'image') {
       return (
         <>
+          <ToolButton
+            icon="zap"
+            label="AI Edit"
+            onPress={() => onOpenAiEdit(selectedLayer)}
+          />
           <ToolButton
             icon="crop"
             label="Crop/Rotate"

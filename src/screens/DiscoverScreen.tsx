@@ -38,6 +38,7 @@ export interface DiscoverScreenProps {
   onImportPhoto: () => void;
   onCreateBlankCanvas: (width: number, height: number, title: string) => void;
   onOpenStickersFlow: () => void;
+  onOpenAiFlow: () => void;
   onSelectGradientBackground: (gradient: BackgroundGradient) => void;
   onSelectBackdropBackground: (backdrop: CreativeBackdropPreset) => void;
   onSelectFontPreset: (fontFamily: FontFamilyOption, label: string) => void;
@@ -80,6 +81,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
   onImportPhoto,
   onCreateBlankCanvas,
   onOpenStickersFlow,
+  onOpenAiFlow,
   onSelectGradientBackground,
   onSelectBackdropBackground,
   onSelectFontPreset,
@@ -206,7 +208,7 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 Pick a photo, style bold typography, and customize aura backdrops.
               </Text>
 
-              <View className="flex-row items-center gap-2.5 mt-4">
+              <View className="flex-row flex-wrap items-center gap-2 mt-4">
                 <AnimatedScalePressable
                   onPress={() => onCreateBlankCanvas(1080, 1080, 'Creative Canvas')}
                   className="flex-row items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white"
@@ -224,6 +226,16 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                   <Feather name="image" size={15} color="#FFFFFF" />
                   <Text className="text-[13px] font-nunito-bold text-white">
                     Import Photo
+                  </Text>
+                </AnimatedScalePressable>
+
+                <AnimatedScalePressable
+                  onPress={onOpenAiFlow}
+                  className="flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 dark:bg-[#232B42] border border-white/25 dark:border-[#374366]"
+                >
+                  <Ionicons name="sparkles-outline" size={15} color="#FFFFFF" />
+                  <Text className="text-[13px] font-nunito-bold text-white">
+                    AI Image
                   </Text>
                 </AnimatedScalePressable>
               </View>
@@ -578,6 +590,27 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                 <Feather name="x" size={16} color={colors.textPrimary} />
               </Pressable>
             </View>
+
+            <Pressable
+              onPress={() => {
+                setCreateMenuVisible(false);
+                onOpenAiFlow();
+              }}
+              className="flex-row items-center p-3.5 rounded-2xl border border-gray-200 dark:border-[#272E3F] bg-gray-50/70 dark:bg-[#1C2230] mb-2.5"
+            >
+              <View className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/15 items-center justify-center mr-3">
+                <Ionicons name="sparkles" size={18} color={isDark ? '#C084FC' : '#7C3AED'} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-nunito-bold text-gray-900 dark:text-slate-100">
+                  AI Image Studio
+                </Text>
+                <Text className="text-xs font-nunito text-gray-500 dark:text-slate-400 mt-0.5">
+                  Generate new art or edit any photo with AI prompts
+                </Text>
+              </View>
+              <Feather name="chevron-right" size={18} color={colors.textMuted} />
+            </Pressable>
 
             <Pressable
               onPress={() => {

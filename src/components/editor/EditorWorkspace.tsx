@@ -27,6 +27,7 @@ import {
   type SkiaCanvasStageHandle,
 } from '@/components/canvas/SkiaCanvasStage';
 import { BottomToolbar } from '@/components/editor/BottomToolbar';
+import { AiImageModal, type AiModalTab } from '@/components/editor/AiImageModal';
 import { CropRotateModal } from '@/components/editor/CropRotateModal';
 import { LayersSheet } from '@/components/editor/LayersSheet';
 import { StickersModal } from '@/components/editor/StickersModal';
@@ -75,10 +76,15 @@ export default function EditorWorkspace() {
   const undo = useCanvasStore((s) => s.undo);
   const redo = useCanvasStore((s) => s.redo);
 
-  const { openStickers } = useLocalSearchParams<{ openStickers?: string }>();
+  const { openStickers, openAi } = useLocalSearchParams<{
+    openStickers?: string;
+    openAi?: string;
+  }>();
   const [stageLayout, setStageLayout] = useState({ width: 320, height: 420 });
   const [layersVisible, setLayersVisible] = useState(false);
   const [stickersVisible, setStickersVisible] = useState(openStickers === '1');
+  const [aiModalVisible, setAiModalVisible] = useState(openAi === '1');
+  const [aiInitialTab, setAiInitialTab] = useState<AiModalTab>('generate');
   const [exportVisible, setExportVisible] = useState(false);
   const [editingTextLayer, setEditingTextLayer] = useState<TextLayer | null>(null);
   const [croppingImageLayer, setCroppingImageLayer] = useState<ImageLayer | null>(null);
@@ -167,6 +173,12 @@ export default function EditorWorkspace() {
   const displayHeight = Math.round(canvasConfig.height * displayScale);
 
   const selectedLayer = layers.find((l) => l.id === selectedLayerId) ?? null;
+  const topVisibleImageLayer =
+    [...layers]
+      .filter((l): l is ImageLayer => l.type === 'image' && l.visible && !l.locked)
+      .sort((a, b) => b.zIndex - a.zIndex)[0] ?? null;
+  const targetAiImageLayer =
+    selectedLayer?.type === 'image' ? selectedLayer : topVisibleImageLayer;
 
   const handleBackAndSave = useCallback(async () => {
     try {
@@ -432,6 +444,14 @@ export default function EditorWorkspace() {
         onAddText={handleAddText}
         onAddShape={handleAddShape}
         onOpenStickers={() => setStickersVisible(true)}
+        onOpenAiGenerate={() => {
+          setAiInitialTab('generate');
+          setAiModalVisible(true);
+        }}
+        onOpenAiEdit={() => {
+          setAiInitialTab('edit');
+          setAiModalVisible(true);
+        }}
         onSelectTopImageOrAlert={handleSelectTopImageOrAlert}
         onChangeBackground={setBackgroundColor}
         onChangeBackgroundGradient={setBackgroundGradient}
@@ -522,6 +542,37 @@ export default function EditorWorkspace() {
           );
         }}
       />
+
+      {aiModalVisible ? (
+        <AiImageModal
+          key={aiInitialTab}
+          visible
+          initialTab={aiInitialTab}
+          targetImageLayer={targetAiImageLayer}
+          onClose={() => setAiModalVisible(false)}
+          onPickPhotoForEdit={() => {
+            void handleAddPhoto();
+          }}
+          onAddGeneratedLayer={(result, name) => {
+            addImageLayer({
+              uri: result.uri,
+              naturalWidth: result.width,
+              naturalHeight: result.height,
+              name: name ?? 'AI Image',
+            });
+          }}
+          onSetGeneratedAsBackground={(uri) => {
+            setBackgroundImage(uri, null);
+          }}
+          onReplaceTargetLayer={(layerId, result) => {
+            replaceImageSource(layerId, result.uri, result.width, result.height);
+          }}
+          onApplySmartLook={(layerId, preset) => {
+            setImageFilter(layerId, preset.filter);
+            updateImageAdjustments(layerId, preset.adjustments, false);
+          }}
+        />
+      ) : null}
 
       <ExportModal
         visible={exportVisible}

@@ -99,6 +99,19 @@ export default function IndexRoute() {
     router.push('/editor?openStickers=1');
   };
 
+  const handleOpenAiFlow = () => {
+    initNewCanvas(
+      {
+        width: 1080,
+        height: 1080,
+        backgroundColor: defaultAuraGradient.colors[0],
+        backgroundGradient: defaultAuraGradient,
+      },
+      'AI Studio Canvas'
+    );
+    router.push('/editor?openAi=1');
+  };
+
   const handleSelectGradientBackground = (gradient: BackgroundGradient) => {
     initNewCanvas(
       {
@@ -148,6 +161,7 @@ export default function IndexRoute() {
       onImportPhoto={() => void handleImportPhoto()}
       onCreateBlankCanvas={handleCreateBlankCanvas}
       onOpenStickersFlow={handleOpenStickersFlow}
+      onOpenAiFlow={handleOpenAiFlow}
       onSelectGradientBackground={handleSelectGradientBackground}
       onSelectBackdropBackground={handleSelectBackdropBackground}
       onSelectFontPreset={handleSelectFontPreset}

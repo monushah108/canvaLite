@@ -193,6 +193,28 @@ export async function deleteDraftDocument(draftId: string): Promise<void> {
   }
 }
 
+export async function persistBase64Image(
+  base64: string,
+  mimeType = 'image/png'
+): Promise<string> {
+  const cleanBase64 = base64.includes(',') ? base64.split(',').pop() ?? base64 : base64;
+  if (Platform.OS === 'web') {
+    return `data:${mimeType};base64,${cleanBase64}`;
+  }
+
+  const assetsDir = getAssetsDirectory();
+  const ext = mimeType.includes('jpeg') || mimeType.includes('jpg')
+    ? 'jpg'
+    : mimeType.includes('webp')
+      ? 'webp'
+      : 'png';
+  const fileName = `ai_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const destFile = new File(assetsDir, fileName);
+  const bytes = base64ToUint8Array(cleanBase64);
+  await destFile.write(bytes);
+  return destFile.uri;
+}
+
 export function base64ToUint8Array(base64: string): Uint8Array {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   const clean = base64.replace(/=+$/, '');
