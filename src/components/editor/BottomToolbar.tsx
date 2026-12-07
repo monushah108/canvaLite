@@ -29,8 +29,10 @@ import type {
   CanvasConfig,
   FilterPreset,
   ImageAdjustments,
+  ImageFrameShape,
   ImageLayer,
   Layer,
+  LayerAlignAction,
   ShapeLayer,
   ShapeType,
   StickerLayer,
@@ -50,6 +52,7 @@ type ActivePanel =
   | 'text-style'
   | 'img-filters'
   | 'img-adjust'
+  | 'img-frame'
   | 'img-opacity'
   | 'shape-fill'
   | 'shape-stroke'
@@ -57,6 +60,7 @@ type ActivePanel =
   | 'sticker-color'
   | 'sticker-style'
   | 'sticker-opacity'
+  | 'layer-position'
   | 'layer-size';
 
 type BackgroundTab = 'gradients' | 'backdrops' | 'patterns' | 'solids';
@@ -70,6 +74,7 @@ interface BottomToolbarProps {
   onOpenStickers: () => void;
   onOpenAiGenerate: () => void;
   onOpenAiEdit: (layer: ImageLayer) => void;
+  onOpenResize: () => void;
   onSelectTopImageOrAlert: () => void;
   onChangeBackground: (color: string) => void;
   onChangeBackgroundGradient: (gradient: BackgroundGradient | null) => void;
@@ -90,6 +95,9 @@ interface BottomToolbarProps {
   ) => void;
   onDuplicateLayer: (id: string) => void;
   onDeleteLayer: (id: string) => void;
+  onAlignLayer: (id: string, action: LayerAlignAction) => void;
+  onBringToFront: (id: string) => void;
+  onSendToBack: (id: string) => void;
 }
 
 interface ToolButtonProps {
@@ -154,6 +162,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onOpenStickers,
   onOpenAiGenerate,
   onOpenAiEdit,
+  onOpenResize,
   onSelectTopImageOrAlert,
   onChangeBackground,
   onChangeBackgroundGradient,
@@ -170,6 +179,9 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onUpdateImageAdjustments,
   onDuplicateLayer,
   onDeleteLayer,
+  onAlignLayer,
+  onBringToFront,
+  onSendToBack,
 }) => {
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
@@ -964,6 +976,113 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
         );
       }
 
+      if (panel === 'img-frame') {
+        const currentFrame = selectedLayer.frameShape ?? 'none';
+        const currentBorderColor = selectedLayer.borderColor ?? '#FFFFFF';
+        const currentBorderWidth = selectedLayer.borderWidth ?? 0;
+
+        const frameOptions: { id: ImageFrameShape; label: string }[] = [
+          { id: 'none', label: 'Original' },
+          { id: 'rounded', label: 'Rounded' },
+          { id: 'circle', label: 'Circle' },
+          { id: 'pill', label: 'Pill' },
+          { id: 'arch', label: 'Arch' },
+          { id: 'diamond', label: 'Diamond' },
+          { id: 'hexagon', label: 'Hexagon' },
+          { id: 'star', label: 'Star' },
+        ];
+
+        const borderPresets: { label: string; color: string; width: number }[] = [
+          { label: 'No Border', color: '#FFFFFF', width: 0 },
+          { label: 'White', color: '#FFFFFF', width: 10 },
+          { label: 'Dark', color: '#111827', width: 10 },
+          { label: 'Indigo', color: '#4F46E5', width: 10 },
+          { label: 'Gold', color: '#F59E0B', width: 10 },
+        ];
+
+        return (
+          <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
+            <View className="flex-row items-center justify-between mb-2.5">
+              <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
+                Photo Frame & Border
+              </Text>
+              <Pressable onPress={() => setPanel(null)} hitSlop={8}>
+                <Feather name="x" size={16} color={colors.textMuted} />
+              </Pressable>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-2 pr-2"
+            >
+              {frameOptions.map((item) => {
+                const active = currentFrame === item.id;
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => onUpdateLayer(selectedLayer.id, { frameShape: item.id })}
+                    className={`px-3.5 py-2 rounded-[10px] border ${
+                      active
+                        ? 'bg-inkPrimary dark:bg-slate-100 border-inkPrimary dark:border-slate-100'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
+                    }`}
+                  >
+                    <Text
+                      className={`text-[13px] font-nunito-semibold ${
+                        active
+                          ? 'text-white dark:text-slate-900'
+                          : 'text-inkPrimary dark:text-slate-100'
+                      }`}
+                    >
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-2 pr-2 mt-2.5"
+            >
+              {borderPresets.map((bp) => {
+                const active =
+                  bp.width === 0
+                    ? currentBorderWidth === 0
+                    : currentBorderWidth > 0 && currentBorderColor === bp.color;
+                return (
+                  <Pressable
+                    key={bp.label}
+                    onPress={() =>
+                      onUpdateLayer(selectedLayer.id, {
+                        borderColor: bp.color,
+                        borderWidth: bp.width,
+                      })
+                    }
+                    className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-full border ${
+                      active
+                        ? 'bg-indigo-50 dark:bg-cyan-950 border-indigo-400 dark:border-cyan-600'
+                        : 'bg-canvasSubtle dark:bg-[#1C2230] border-canvasBorder dark:border-[#272E3F]'
+                    }`}
+                  >
+                    {bp.width > 0 ? (
+                      <View
+                        className="w-3 h-3 rounded-full border border-black/15"
+                        style={{ backgroundColor: bp.color }}
+                      />
+                    ) : null}
+                    <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
+                      {bp.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        );
+      }
+
       if (panel === 'img-opacity') {
         return (
           <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
@@ -1220,6 +1339,99 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
       }
     }
 
+    if (selectedLayer && panel === 'layer-position') {
+      const alignButtons: {
+        action: LayerAlignAction;
+        label: string;
+        icon: keyof typeof Feather.glyphMap;
+      }[] = [
+        { action: 'left', label: 'Left', icon: 'align-left' },
+        { action: 'centerH', label: 'Center', icon: 'align-center' },
+        { action: 'right', label: 'Right', icon: 'align-right' },
+        { action: 'top', label: 'Top', icon: 'arrow-up' },
+        { action: 'centerV', label: 'Middle', icon: 'minus' },
+        { action: 'bottom', label: 'Bottom', icon: 'arrow-down' },
+      ];
+
+      return (
+        <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
+          <View className="flex-row items-center justify-between mb-2.5">
+            <Text className="text-[13px] font-nunito-bold text-inkPrimary dark:text-slate-100">
+              Position & Align
+            </Text>
+            <View className="flex-row items-center gap-3.5">
+              <Pressable
+                onPress={() => onUpdateLayer(selectedLayer.id, { rotation: 0 })}
+                hitSlop={8}
+              >
+                <Text className="text-xs font-nunito-semibold text-inkSecondary dark:text-slate-300">
+                  Reset Angle
+                </Text>
+              </Pressable>
+              <Pressable onPress={() => setPanel(null)} hitSlop={8}>
+                <Feather name="x" size={16} color={colors.textMuted} />
+              </Pressable>
+            </View>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-2 pr-2"
+          >
+            {alignButtons.map((btn) => (
+              <Pressable
+                key={btn.action}
+                onPress={() => onAlignLayer(selectedLayer.id, btn.action)}
+                className="flex-row items-center gap-1.5 px-3 py-2 rounded-[10px] border border-canvasBorder dark:border-[#272E3F] bg-canvasSubtle dark:bg-[#1C2230]"
+              >
+                <Feather name={btn.icon} size={14} color={colors.textPrimary} />
+                <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
+                  {btn.label}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-2 pr-2 mt-2"
+          >
+            <Pressable
+              onPress={() => onAlignLayer(selectedLayer.id, 'centerBoth')}
+              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-cyan-950 border border-indigo-200 dark:border-cyan-800"
+            >
+              <Feather name="crosshair" size={13} color={colors.textPrimary} />
+              <Text className="text-xs font-nunito-bold text-indigo-700 dark:text-cyan-300">
+                Center on Canvas
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => onBringToFront(selectedLayer.id)}
+              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]"
+            >
+              <Feather name="chevrons-up" size={13} color={colors.textPrimary} />
+              <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
+                To Front
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => onSendToBack(selectedLayer.id)}
+              className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]"
+            >
+              <Feather name="chevrons-down" size={13} color={colors.textPrimary} />
+              <Text className="text-xs font-nunito-semibold text-inkPrimary dark:text-slate-100">
+                To Back
+              </Text>
+            </Pressable>
+          </ScrollView>
+        </View>
+      );
+    }
+
     if (selectedLayer && panel === 'layer-size') {
       return (
         <View className="px-4 py-3 border-b border-canvasBorder dark:border-[#272E3F] bg-white dark:bg-[#141821]">
@@ -1286,6 +1498,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             active={panel === 'background'}
             onPress={() => togglePanel('background')}
           />
+          <ToolButton icon="maximize" label="Resize" onPress={onOpenResize} />
           <ToolButton icon="layers" label="Layers" onPress={onOpenLayers} />
         </>
       );
@@ -1330,6 +1543,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             onPress={() => togglePanel('text-style')}
           />
           <ToolButton
+            icon="crosshair"
+            label="Position"
+            active={panel === 'layer-position'}
+            onPress={() => togglePanel('layer-position')}
+          />
+          <ToolButton
             icon="copy"
             label="Duplicate"
             onPress={() => onDuplicateLayer(selectedLayer.id)}
@@ -1358,6 +1577,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             onPress={() => onOpenCropRotate(selectedLayer)}
           />
           <ToolButton
+            icon="grid"
+            label="Frame"
+            active={panel === 'img-frame'}
+            onPress={() => togglePanel('img-frame')}
+          />
+          <ToolButton
             icon="aperture"
             label="Filters"
             active={panel === 'img-filters'}
@@ -1368,6 +1593,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             label="Adjustments"
             active={panel === 'img-adjust'}
             onPress={() => togglePanel('img-adjust')}
+          />
+          <ToolButton
+            icon="crosshair"
+            label="Position"
+            active={panel === 'layer-position'}
+            onPress={() => togglePanel('layer-position')}
           />
           <ToolButton
             icon="maximize-2"
@@ -1419,6 +1650,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
             onPress={() => togglePanel('layer-size')}
           />
           <ToolButton
+            icon="crosshair"
+            label="Position"
+            active={panel === 'layer-position'}
+            onPress={() => togglePanel('layer-position')}
+          />
+          <ToolButton
             icon="sun"
             label="Opacity"
             active={panel === 'sticker-opacity'}
@@ -1460,6 +1697,12 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
           label="Size"
           active={panel === 'layer-size'}
           onPress={() => togglePanel('layer-size')}
+        />
+        <ToolButton
+          icon="crosshair"
+          label="Position"
+          active={panel === 'layer-position'}
+          onPress={() => togglePanel('layer-position')}
         />
         <ToolButton
           icon="sun"

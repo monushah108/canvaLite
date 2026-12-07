@@ -82,6 +82,25 @@ export type StickerId =
 
 export type StickerVariant = 'filled' | 'outline' | 'soft';
 
+export type ImageFrameShape =
+  | 'none'
+  | 'rounded'
+  | 'circle'
+  | 'pill'
+  | 'arch'
+  | 'diamond'
+  | 'hexagon'
+  | 'star';
+
+export type LayerAlignAction =
+  | 'left'
+  | 'centerH'
+  | 'right'
+  | 'top'
+  | 'centerV'
+  | 'bottom'
+  | 'centerBoth';
+
 export interface BaseLayer {
   id: string;
   name: string;
@@ -111,6 +130,9 @@ export interface ImageLayer extends BaseLayer {
   naturalHeight: number;
   filter: FilterPreset;
   adjustments: ImageAdjustments;
+  frameShape?: ImageFrameShape;
+  borderColor?: string;
+  borderWidth?: number;
 }
 
 export interface TextLayer extends BaseLayer {

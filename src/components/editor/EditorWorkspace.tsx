@@ -30,6 +30,7 @@ import { BottomToolbar } from '@/components/editor/BottomToolbar';
 import { AiImageModal, type AiModalTab } from '@/components/editor/AiImageModal';
 import { CropRotateModal } from '@/components/editor/CropRotateModal';
 import { LayersSheet } from '@/components/editor/LayersSheet';
+import { ResizeCanvasModal } from '@/components/editor/ResizeCanvasModal';
 import { StickersModal } from '@/components/editor/StickersModal';
 import { TextEditModal } from '@/components/editor/TextEditModal';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
@@ -69,6 +70,10 @@ export default function EditorWorkspace() {
   const toggleLayerLock = useCanvasStore((s) => s.toggleLayerLock);
   const bringForward = useCanvasStore((s) => s.bringForward);
   const sendBackward = useCanvasStore((s) => s.sendBackward);
+  const bringToFront = useCanvasStore((s) => s.bringToFront);
+  const sendToBack = useCanvasStore((s) => s.sendToBack);
+  const alignLayer = useCanvasStore((s) => s.alignLayer);
+  const resizeCanvas = useCanvasStore((s) => s.resizeCanvas);
   const setBackgroundColor = useCanvasStore((s) => s.setBackgroundColor);
   const setBackgroundGradient = useCanvasStore((s) => s.setBackgroundGradient);
   const setBackgroundPattern = useCanvasStore((s) => s.setBackgroundPattern);
@@ -85,6 +90,7 @@ export default function EditorWorkspace() {
   const [stickersVisible, setStickersVisible] = useState(openStickers === '1');
   const [aiModalVisible, setAiModalVisible] = useState(openAi === '1');
   const [aiInitialTab, setAiInitialTab] = useState<AiModalTab>('generate');
+  const [resizeVisible, setResizeVisible] = useState(false);
   const [exportVisible, setExportVisible] = useState(false);
   const [editingTextLayer, setEditingTextLayer] = useState<TextLayer | null>(null);
   const [croppingImageLayer, setCroppingImageLayer] = useState<ImageLayer | null>(null);
@@ -331,11 +337,17 @@ export default function EditorWorkspace() {
           </Pressable>
         </View>
 
-        <View className="px-2.5 py-[5px] rounded-full bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]">
+        <Pressable
+          onPress={() => setResizeVisible(true)}
+          className="flex-row items-center gap-1 px-2.5 py-[5px] rounded-full bg-canvasSubtle dark:bg-[#1C2230] border border-canvasBorder dark:border-[#272E3F]"
+          hitSlop={6}
+          accessibilityLabel="Resize canvas"
+        >
           <Text className="text-[11px] font-nunito-semibold text-inkSecondary dark:text-slate-300">
             {canvasConfig.width} × {canvasConfig.height}
           </Text>
-        </View>
+          <Feather name="chevron-down" size={11} color={colors.textMuted} />
+        </Pressable>
 
         <View className="flex-row items-center gap-1.5">
           <ThemeToggleButton compact />
@@ -452,6 +464,7 @@ export default function EditorWorkspace() {
           setAiInitialTab('edit');
           setAiModalVisible(true);
         }}
+        onOpenResize={() => setResizeVisible(true)}
         onSelectTopImageOrAlert={handleSelectTopImageOrAlert}
         onChangeBackground={setBackgroundColor}
         onChangeBackgroundGradient={setBackgroundGradient}
@@ -470,6 +483,9 @@ export default function EditorWorkspace() {
           duplicateLayer(id);
         }}
         onDeleteLayer={deleteLayer}
+        onAlignLayer={alignLayer}
+        onBringToFront={bringToFront}
+        onSendToBack={sendToBack}
       />
 
       {/* Sheets & Modals */}
@@ -571,6 +587,17 @@ export default function EditorWorkspace() {
             setImageFilter(layerId, preset.filter);
             updateImageAdjustments(layerId, preset.adjustments, false);
           }}
+        />
+      ) : null}
+
+      {resizeVisible ? (
+        <ResizeCanvasModal
+          key={`${canvasConfig.width}x${canvasConfig.height}`}
+          visible
+          currentWidth={canvasConfig.width}
+          currentHeight={canvasConfig.height}
+          onClose={() => setResizeVisible(false)}
+          onApply={(w, h, scaleLayers) => resizeCanvas(w, h, scaleLayers)}
         />
       ) : null}
 

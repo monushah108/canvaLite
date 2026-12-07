@@ -12,6 +12,7 @@ import type {
   ImageLayer,
   InstagramTemplate,
   Layer,
+  LayerAlignAction,
   ShapeLayer,
   ShapeType,
   StickerId,
@@ -119,6 +120,10 @@ export interface CanvasActions {
   toggleLayerLock: (id: string) => void;
   bringForward: (id: string) => void;
   sendBackward: (id: string) => void;
+  bringToFront: (id: string) => void;
+  sendToBack: (id: string) => void;
+  alignLayer: (id: string, action: LayerAlignAction) => void;
+  resizeCanvas: (width: number, height: number, scaleLayers?: boolean) => void;
 
   setBackgroundColor: (color: string) => void;
   setBackgroundGradient: (gradient: BackgroundGradient | null) => void;
@@ -662,6 +667,130 @@ export const useCanvasStore = create<CanvasStore>((set, get) => ({
       past: pushHistory(state),
       future: [],
       layers: swapped,
+    });
+  },
+
+  bringToFront: (id) => {
+    const state = get();
+    const sorted = normalizeZIndices(state.layers);
+    const target = sorted.find((l) => l.id === id);
+    if (!target) return;
+    const reordered = [...sorted.filter((l) => l.id !== id), target];
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: reordered.map((l, index) => ({ ...l, zIndex: index })),
+    });
+  },
+
+  sendToBack: (id) => {
+    const state = get();
+    const sorted = normalizeZIndices(state.layers);
+    const target = sorted.find((l) => l.id === id);
+    if (!target) return;
+    const reordered = [target, ...sorted.filter((l) => l.id !== id)];
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: reordered.map((l, index) => ({ ...l, zIndex: index })),
+    });
+  },
+
+  alignLayer: (id, action) => {
+    const state = get();
+    const target = state.layers.find((l) => l.id === id);
+    if (!target) return;
+
+    const { width: cw, height: ch } = state.canvasConfig;
+    const halfW = (target.width * target.scale) / 2;
+    const halfH = (target.height * target.scale) / 2;
+
+    let nextX = target.x;
+    let nextY = target.y;
+
+    if (action === 'left') nextX = halfW;
+    else if (action === 'centerH') nextX = cw / 2;
+    else if (action === 'right') nextX = cw - halfW;
+    else if (action === 'top') nextY = halfH;
+    else if (action === 'centerV') nextY = ch / 2;
+    else if (action === 'bottom') nextY = ch - halfH;
+    else if (action === 'centerBoth') {
+      nextX = cw / 2;
+      nextY = ch / 2;
+    }
+
+    if (Math.abs(nextX - target.x) < 0.5 && Math.abs(nextY - target.y) < 0.5) {
+      return;
+    }
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      layers: state.layers.map((layer) =>
+        layer.id === id ? { ...layer, x: nextX, y: nextY } : layer
+      ),
+    });
+  },
+
+  resizeCanvas: (nextWidth, nextHeight, scaleLayers = true) => {
+    const state = get();
+    const width = Math.min(4096, Math.max(200, Math.round(nextWidth)));
+    const height = Math.min(4096, Math.max(200, Math.round(nextHeight)));
+    const prevW = state.canvasConfig.width;
+    const prevH = state.canvasConfig.height;
+
+    if (width === prevW && height === prevH) return;
+
+    const uniformScale = Math.min(width / prevW, height / prevH);
+    const updatedLayers: Layer[] = scaleLayers
+      ? state.layers.map((layer) => {
+          const basePatch = {
+            x: width / 2 + (layer.x - prevW / 2) * uniformScale,
+            y: height / 2 + (layer.y - prevH / 2) * uniformScale,
+            width: Math.max(24, Math.round(layer.width * uniformScale)),
+            height: Math.max(24, Math.round(layer.height * uniformScale)),
+          };
+          if (layer.type === 'text') {
+            return {
+              ...layer,
+              ...basePatch,
+              fontSize: Math.max(14, Math.round(layer.fontSize * uniformScale)),
+            };
+          }
+          if (layer.type === 'shape') {
+            return {
+              ...layer,
+              ...basePatch,
+              strokeWidth: Math.round(layer.strokeWidth * uniformScale),
+              cornerRadius: Math.round(layer.cornerRadius * uniformScale),
+            };
+          }
+          if (layer.type === 'image') {
+            return {
+              ...layer,
+              ...basePatch,
+              borderWidth: layer.borderWidth
+                ? Math.max(1, Math.round(layer.borderWidth * uniformScale))
+                : layer.borderWidth,
+            };
+          }
+          return { ...layer, ...basePatch };
+        })
+      : state.layers.map((layer) => ({
+          ...layer,
+          x: width / 2 + (layer.x - prevW / 2),
+          y: height / 2 + (layer.y - prevH / 2),
+        }));
+
+    set({
+      past: pushHistory(state),
+      future: [],
+      canvasConfig: {
+        ...state.canvasConfig,
+        width,
+        height,
+      },
+      layers: updatedLayers,
     });
   },
 

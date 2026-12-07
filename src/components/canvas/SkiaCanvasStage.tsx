@@ -31,6 +31,7 @@ import type {
   BackgroundPattern,
   CanvasConfig,
   ExportMultiplier,
+  ImageFrameShape,
   ImageLayer,
   Layer,
   ShapeLayer,
@@ -407,6 +408,56 @@ interface ImageNodeProps {
   onImageLoaded?: (uri: string, image: SkImage) => void;
 }
 
+function buildImageFramePath(
+  shape: ImageFrameShape,
+  w: number,
+  h: number
+) {
+  const x = -w / 2;
+  const y = -h / 2;
+
+  if (shape === 'rounded') {
+    const r = Math.min(w, h) * 0.14;
+    const builder = Skia.PathBuilder.Make();
+    builder.addRRect(Skia.RRectXY(Skia.XYWHRect(x, y, w, h), r, r));
+    return builder.detach();
+  }
+
+  if (shape === 'pill') {
+    const r = Math.min(w, h) / 2;
+    const builder = Skia.PathBuilder.Make();
+    builder.addRRect(Skia.RRectXY(Skia.XYWHRect(x, y, w, h), r, r));
+    return builder.detach();
+  }
+
+  if (shape === 'circle') {
+    const d = Math.min(w, h);
+    const builder = Skia.PathBuilder.Make();
+    builder.addOval(Skia.XYWHRect(-d / 2, -d / 2, d, d));
+    return builder.detach();
+  }
+
+  if (shape === 'arch') {
+    return buildArchPath(w, h);
+  }
+
+  if (shape === 'diamond') {
+    return buildRegularPolygonPath(4, w, h);
+  }
+
+  if (shape === 'hexagon') {
+    return buildRegularPolygonPath(6, w, h);
+  }
+
+  if (shape === 'star') {
+    return buildStarPath(w, h);
+  }
+
+  const builder = Skia.PathBuilder.Make();
+  builder.addRect(Skia.XYWHRect(x, y, w, h));
+  return builder.detach();
+}
+
 const ImageNode: React.FC<ImageNodeProps> = ({
   layer,
   preloadedImage,
@@ -426,9 +477,18 @@ const ImageNode: React.FC<ImageNodeProps> = ({
     [layer.filter, layer.adjustments]
   );
 
+  const frameShape = layer.frameShape ?? 'none';
+  const borderWidth = layer.borderWidth ?? 0;
+  const borderColor = layer.borderColor ?? '#FFFFFF';
+
+  const framePath = useMemo(() => {
+    if (frameShape === 'none' && borderWidth <= 0) return null;
+    return buildImageFramePath(frameShape, layer.width, layer.height);
+  }, [frameShape, borderWidth, layer.width, layer.height]);
+
   if (!skImage) return null;
 
-  return (
+  const imgView = (
     <SkiaImageView
       image={skImage}
       x={-layer.width / 2}
@@ -442,6 +502,26 @@ const ImageNode: React.FC<ImageNodeProps> = ({
         <Blur blur={layer.adjustments.blur} mode="clamp" />
       ) : null}
     </SkiaImageView>
+  );
+
+  if (!framePath) {
+    return imgView;
+  }
+
+  return (
+    <>
+      <Group clip={frameShape !== 'none' ? framePath : undefined}>
+        {imgView}
+      </Group>
+      {borderWidth > 0 ? (
+        <Path
+          path={framePath}
+          color={borderColor}
+          style="stroke"
+          strokeWidth={borderWidth}
+        />
+      ) : null}
+    </>
   );
 };
 
